@@ -258,6 +258,7 @@
     if (!conteneur) return;
 
     conteneur.addEventListener("click", function (e) {
+      if (!adminOk()) return;
       var ligne = e.target.closest(".jour-ligne");
       if (!ligne) return;
       var date = ligne.getAttribute("data-date");
@@ -281,6 +282,7 @@
     if (form) {
       form.addEventListener("submit", function (e) {
         e.preventDefault();
+        if (!adminOk()) return;
         var date = document.getElementById("fr-date").value;
         var dateFin = document.getElementById("fr-datefin").value;
         var titre = document.getElementById("fr-titre").value.trim();
@@ -312,6 +314,7 @@
     var btnExport = document.getElementById("btn-export");
     if (btnExport) {
       btnExport.addEventListener("click", function () {
+        if (!adminOk()) return;
         var data = window.AGENDA;
         var exportData = {
           titre: data.titre,
