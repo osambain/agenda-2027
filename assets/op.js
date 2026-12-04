@@ -127,6 +127,7 @@
     document.getElementById("op-date").value = op.date || "";
     document.getElementById("op-datefin").value = op.dateFin || "";
     document.getElementById("op-facture").value = op.facture || "";
+    document.getElementById("op-commentaire").value = op.commentaire || "";
     remplirSocietes(op.societe || "");
     document.getElementById("btn-annuler").hidden = false;
     document.getElementById("titre-formulaire").textContent = "Modifier l'OP n° " + (opsTriees().indexOf(op) + 1);
@@ -140,6 +141,7 @@
     var dateFin = document.getElementById("op-datefin").value;
     var societe = document.getElementById("op-societe").value;
     var facture = document.getElementById("op-facture").value.trim();
+    var commentaire = document.getElementById("op-commentaire").value.trim();
     if (!date) return;
     if (dateFin && dateFin < date) {
       alert("Le dernier jour doit être postérieur ou égal au premier jour.");
@@ -148,10 +150,10 @@
     var ops = opsCourantes();
     if (id) {
       for (var i = 0; i < ops.length; i++) {
-        if (ops[i].id === id) { ops[i].date = date; ops[i].dateFin = dateFin; ops[i].societe = societe; ops[i].facture = facture; break; }
+        if (ops[i].id === id) { ops[i].date = date; ops[i].dateFin = dateFin; ops[i].societe = societe; ops[i].facture = facture; ops[i].commentaire = commentaire; break; }
       }
     } else {
-      ops.push({ id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, societe: societe });
+      ops.push({ id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, societe: societe, commentaire: commentaire });
     }
     enregistrerOps(ops);
     viderFormulaire();
@@ -180,7 +182,7 @@
       moisMasques: data.moisMasques || [],
       categories: data.categories,
       ops: opsTriees().map(function (op) {
-        return { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", societe: op.societe || "" };
+        return { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", societe: op.societe || "", commentaire: op.commentaire || "" };
       }),
       societes: societesCourantes(),
       evenements: ((data.evenements) || []).map(function (ev) {

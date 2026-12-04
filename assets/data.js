@@ -33,7 +33,7 @@ window.AGENDA = {
   // Fiches OP : numérotées automatiquement par ordre de date (la plus
   // proche du 01/01 = n° 1). societe et facture se complètent dans op.html.
   ops: [
-    { id: "op-2027-01", date: "2027-01-18", dateFin: "2027-01-22", facture: "", societe: "" }
+    { id: "op-2027-01", date: "2027-01-18", dateFin: "2027-01-22", facture: "", societe: "", commentaire: "" }
   ],
   // Liste évolutive des sociétés clientes
   societes: ["Netkin", "Quizzbox", "Apprcraft", "Bewi"]

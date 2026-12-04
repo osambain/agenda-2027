@@ -149,10 +149,10 @@
         date: op.date,
         dateFin: op.dateFin || "",
         heure: "",
-        titre: "OP " + (i + 1) + (op.societe ? " — " + op.societe : ""),
+        titre: op.commentaire ? op.commentaire : "OP " + (i + 1),
         lieu: "",
         categorie: "op",
-        description: op.facture ? "N° facture : " + op.facture : ""
+        description: ""
       });
     });
     return resultat;
