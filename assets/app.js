@@ -17,6 +17,7 @@
   var CLE_SUPPR = "agenda-2027-suppr";
   var CLE_ACCES = "agenda-2027-acces";
   var CLE_ADMIN = "agenda-2027-admin";
+  var CLE_MOIS = "agenda-2027-mois-masques";
 
   function lireJson(cle, defaut) {
     try {
@@ -112,7 +113,11 @@
   }
 
   function appliquerModeAdmin() {
-    document.body.classList.toggle("admin-mode", adminOk());
+    var mode = adminOk();
+    document.body.classList.toggle("admin-mode", mode);
+    document.querySelectorAll(".admin-seul").forEach(function (el) {
+      el.hidden = !mode;
+    });
   }
 
   function escapeHtml(texte) {
@@ -139,6 +144,15 @@
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
       return (a.heure || "") < (b.heure || "") ? -1 : 1;
     });
+  }
+
+  function moisMasques() { return lireJson(CLE_MOIS, []); }
+
+  function basculerMois(m) {
+    var liste = moisMasques();
+    var i = liste.indexOf(m);
+    if (i >= 0) liste.splice(i, 1); else liste.push(m);
+    ecrireJson(CLE_MOIS, liste);
   }
 
   function joursDansMois(annee, mois) {
@@ -206,12 +220,14 @@
       });
     });
 
+    var masques = moisMasques();
     var html = "";
     for (var m = 1; m <= 12; m++) {
       var nbJours = joursDansMois(data.annee, m);
       var couleur = COULEURS_MOIS[m - 1];
-      html += '<section class="mois-col" id="mois-' + m + '" style="--couleur-mois:' + couleur + '">';
-      html += '<h3>' + MOIS[m - 1] + '</h3>';
+      var estMasque = masques.indexOf(m) >= 0;
+      html += '<section class="mois-col' + (estMasque ? " masquee" : "") + '" id="mois-' + m + '" style="--couleur-mois:' + couleur + '">';
+      html += '<h3 class="clic" data-mois="' + m + '" title="Cliquer pour ' + (estMasque ? "afficher" : "masquer") + ' ce mois">' + MOIS[m - 1] + '</h3>';
 
       for (var j = 1; j <= nbJours; j++) {
         var iso = data.annee + "-" +
@@ -248,17 +264,6 @@
     }
     conteneur.innerHTML = html;
 
-    var legende = document.getElementById("legende");
-    if (legende) {
-      var cats = data.categories || {};
-      var htmlLeg = "";
-      Object.keys(cats).forEach(function (cle) {
-        htmlLeg += '<span class="legende-item">' +
-          '<span class="pastille" style="background:' + cats[cle].couleur + '"></span>' +
-          escapeHtml(cats[cle].label) + '</span>';
-      });
-      legende.innerHTML = htmlLeg;
-    }
   }
 
   function preRemplirForm(dateIso) {
@@ -277,6 +282,12 @@
     if (!conteneur) return;
 
     conteneur.addEventListener("click", function (e) {
+      var entete = e.target.closest("h3.clic");
+      if (entete) {
+        basculerMois(parseInt(entete.getAttribute("data-mois"), 10));
+        renderAnnee();
+        return;
+      }
       if (!adminOk()) return;
       var ligne = e.target.closest(".jour-ligne");
       if (!ligne) return;
@@ -327,6 +338,14 @@
         renderAnnee();
         var cellule = document.querySelector('.jour-ligne[data-date="' + date + '"]');
         if (cellule) cellule.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+
+    var champDate = document.getElementById("fr-date");
+    var champFin = document.getElementById("fr-datefin");
+    if (champDate && champFin) {
+      champDate.addEventListener("change", function () {
+        if (champDate.value) champFin.value = champDate.value;
       });
     }
 

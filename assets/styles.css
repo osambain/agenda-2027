@@ -86,8 +86,7 @@ h2.page-titre {
 }
 
 @media (max-width: 600px) {
-  .mois-col { min-width: 132px; }
-  .jour-ligne { font-size: 0.74rem; }
+  .jour-ligne { font-size: 0.68rem; }
 }
 
 /* ---------- Verrou d'accès ---------- */
@@ -191,53 +190,54 @@ body.admin-mode .barre-ajout { display: flex; }
 
 /* ---------- Planning annuel type tableur ---------- */
 .planner {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 0.25rem 0.25rem 1rem;
-  scroll-snap-type: x proximity;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0.15rem 0 0.5rem;
 }
 .mois-col {
-  flex: 0 0 auto;
-  min-width: 148px;
+  min-width: 0;
   background: var(--carte);
   border: 1px solid var(--bordure);
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: var(--ombre);
   overflow: hidden;
-  scroll-snap-align: start;
 }
 .mois-col h3 {
   margin: 0;
-  padding: 0.5rem 0.4rem;
+  padding: 0.4rem 0.2rem;
   text-align: center;
-  font-size: 0.95rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
   color: #fff;
   background: var(--couleur-mois, var(--bleu-fonce));
 }
+h3.clic { cursor: pointer; user-select: none; }
+h3.clic:hover { filter: brightness(1.15); }
+.mois-col.masquee h3::after { content: " ▸"; }
+.mois-col.masquee .jour-ligne { display: none; }
 .jour-ligne {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0.14rem 0.45rem;
-  font-size: 0.8rem;
+  gap: 3px;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.72rem;
   border-top: 1px solid #eef2f7;
-  min-height: 1.7em;
-  line-height: 1.35;
+  min-height: 1.6em;
+  line-height: 1.3;
 }
 .jour-ligne .jr {
   font-weight: 700;
-  width: 1.8em;
+  width: 1.7em;
   flex-shrink: 0;
   color: var(--texte-doux);
-  font-size: 0.72rem;
+  font-size: 0.62rem;
 }
 .jour-ligne .num {
   font-weight: 700;
-  width: 1.7em;
+  width: 1.5em;
   text-align: right;
   flex-shrink: 0;
   color: var(--texte);
@@ -268,31 +268,11 @@ body.admin-mode .barre-ajout { display: flex; }
   font-weight: 700;
 }
 
-/* ---------- Légende ---------- */
-.legende {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.2rem;
-  margin-top: 1rem;
-  padding: 0.7rem 1rem;
-  background: var(--carte);
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  box-shadow: var(--ombre);
-  font-size: 0.88rem;
-  color: var(--texte-doux);
-}
-.legende-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-weight: 600;
-}
-.legende .pastille {
-  display: inline-block;
-  width: 0.85em;
-  height: 0.85em;
-  border-radius: 3px;
+@media (max-width: 1000px) {
+  .planner {
+    grid-template-columns: repeat(12, minmax(140px, 1fr));
+    overflow-x: auto;
+  }
 }
 
 /* ---------- Vue mensuelle ---------- */

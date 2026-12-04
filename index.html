@@ -25,7 +25,7 @@
   </header>
 
   <main>
-    <div class="barre-ajout admin-seul">
+    <div class="barre-ajout admin-seul" hidden>
       <form id="form-rapide" class="form-rapide">
         <input type="date" id="fr-date" required title="Date de début">
         <input type="date" id="fr-datefin" title="Date de fin (optionnelle)">
@@ -36,10 +36,9 @@
       <button type="button" id="btn-export" class="btn-secondaire" title="Générer le data.js à publier pour que tous voient vos ajouts">⬇ Publier les changements</button>
       <a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>
     </div>
-    <p class="aide admin-seul">Cliquez sur une case vide pour y ajouter un événement · cliquez sur une case colorée pour le supprimer. Les changements sont visibles sur cet appareil ; utilisez « Publier les changements » puis remplacez <strong>assets/data.js</strong> dans le dépôt GitHub pour que tout le monde les voie.</p>
+    <p class="aide admin-seul" hidden>Cliquez sur une case vide pour y ajouter un événement · cliquez sur une case colorée pour le supprimer · cliquez sur le nom d'un mois pour le masquer ou l'afficher. Les changements sont visibles sur cet appareil ; utilisez « Publier les changements » puis remplacez <strong>assets/data.js</strong> dans le dépôt GitHub pour que tout le monde les voie.</p>
 
     <div id="planner" class="planner" aria-live="polite"></div>
-    <div id="legende" class="legende"></div>
   </main>
 
   <footer class="site">
