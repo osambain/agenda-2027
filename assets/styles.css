@@ -86,7 +86,7 @@ h2.page-titre {
 }
 
 @media (max-width: 600px) {
-  .planner { grid-template-columns: repeat(12, minmax(150px, 1fr)); }
+  .planner { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .jour-ligne { font-size: 0.75rem; }
 }
 
@@ -190,10 +190,31 @@ body:not(.admin-mode) .aide { display: none; }
 /* ---------- Planning annuel type tableur ---------- */
 .planner {
   display: grid;
-  grid-template-columns: repeat(12, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 8px;
   padding: 0.15rem 0 0.75rem;
   overflow-x: auto;
+}
+
+/* ---------- Liste des mois masqués (responsable) ---------- */
+.liste-mois-masques {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--carte);
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon);
+  padding: 0.5rem 0.8rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+}
+.liste-mois-masques[hidden] { display: none; }
+.liste-mois-masques .etiquette { color: var(--texte-doux); font-weight: 600; }
+.btn-mini {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  border-radius: 6px;
 }
 .mois-col {
   min-width: 0;
@@ -216,8 +237,6 @@ body:not(.admin-mode) .aide { display: none; }
 }
 h3.clic { cursor: pointer; user-select: none; }
 h3.clic:hover { filter: brightness(1.15); }
-.mois-col.masquee h3::after { content: " ▸"; }
-.mois-col.masquee .jour-ligne { display: none; }
 .jour-ligne {
   display: flex;
   align-items: center;
@@ -270,7 +289,7 @@ h3.clic:hover { filter: brightness(1.15); }
 
 @media (max-width: 1000px) {
   .planner {
-    grid-template-columns: repeat(12, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   }
 }
 

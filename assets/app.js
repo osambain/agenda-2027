@@ -31,6 +31,7 @@
       '<button type="button" id="btn-export" class="btn-secondaire" title="Générer le data.js à publier">⬇ Publier les changements</button>' +
       '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
     '</div>' +
+    '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
     '<p class="aide">Cliquez sur une case vide pour y ajouter un événement · cliquez sur une case colorée pour le supprimer · cliquez sur le nom d\'un mois pour le masquer (il disparaîtra aussi chez les visiteurs après publication). Les changements sont visibles sur cet appareil ; utilisez « Publier les changements » puis remplacez <strong>assets/data.js</strong> dans le dépôt GitHub pour que tout le monde les voie.</p>';
 
   function lireJson(cle, defaut) {
@@ -174,12 +175,13 @@
     var html = "";
     for (var m = 1; m <= 12; m++) {
       var estMasque = moisMasque(m);
+      if (estMasque) continue;
       var couleur = COULEURS_MOIS[m - 1];
-      html += '<section class="mois-col' + (estMasque ? " masquee" : "") + '" id="mois-' + m + '" style="--couleur-mois:' + couleur + '">';
+      html += '<section class="mois-col" id="mois-' + m + '" style="--couleur-mois:' + couleur + '">';
       html += '<h3 class="' + (adminOk() ? "clic" : "") + '" data-mois="' + m + '" title="' +
-        (adminOk() ? "Cliquer pour " + (estMasque ? "afficher" : "masquer") + " ce mois" : escapeHtml(MOIS[m - 1])) + '">' +
+        (adminOk() ? "Cliquer pour masquer ce mois" : escapeHtml(MOIS[m - 1])) + '">' +
         MOIS[m - 1] + '</h3>';
-      if (!estMasque) {
+      {
         var nbJours = joursDansMois(data.annee, m);
         for (var j = 1; j <= nbJours; j++) {
           var iso = data.annee + "-" +
@@ -216,6 +218,34 @@
       html += '</section>';
     }
     conteneur.innerHTML = html;
+    majListeMoisMasques();
+  }
+
+  function majListeMoisMasques() {
+    var panneau = document.getElementById("liste-mois-masques");
+    if (!panneau) return;
+    if (!adminOk() || !masquesRuntime || !masquesRuntime.length) {
+      panneau.hidden = true;
+      panneau.innerHTML = "";
+      return;
+    }
+    var boutons = masquesRuntime.slice().sort(function (a, b) { return a - b; }).map(function (m) {
+      return '<button type="button" class="btn-secondaire btn-mini" data-mois="' + m + '">' +
+        MOIS[m - 1] + ' ✕</button>';
+    }).join("");
+    panneau.innerHTML = '<span class="etiquette">Mois masqués (cliquer pour réafficher) :</span>' + boutons;
+    panneau.hidden = false;
+  }
+
+  function installerListeMoisMasques() {
+    var panneau = document.getElementById("liste-mois-masques");
+    if (!panneau) return;
+    panneau.addEventListener("click", function (e) {
+      var bouton = e.target.closest("button[data-mois]");
+      if (!bouton) return;
+      basculerMois(parseInt(bouton.getAttribute("data-mois"), 10));
+      renderAnnee();
+    });
   }
 
   function remplirCategories() {
@@ -274,6 +304,7 @@
     var main = document.querySelector("main");
     if (!main || document.getElementById("form-rapide")) return;
     main.insertAdjacentHTML("afterbegin", HTML_BARRE);
+    installerListeMoisMasques();
     remplirCategories();
 
     var form = document.getElementById("form-rapide");
