@@ -274,6 +274,8 @@
     if (verrou) verrou.hidden = false;
     var champ = document.getElementById("code-acces");
     if (champ) champ.focus();
+    var barre = document.querySelector(".barre-ajout");
+    if (barre) barre.remove();
   }
 
   var params = new URLSearchParams(window.location.search);

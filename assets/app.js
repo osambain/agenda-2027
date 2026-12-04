@@ -366,6 +366,12 @@
         alert("La date de fin doit être postérieure ou égale à la date de début.");
         return;
       }
+      if (categorie === "op") {
+        window.open("op.html?date=" + encodeURIComponent(date), "_blank");
+        document.getElementById("fr-titre").value = "";
+        document.getElementById("fr-datefin").value = "";
+        return;
+      }
       var ajouts = ajoutsLocaux();
       ajouts.push({
         id: "local-" + Date.now(),
@@ -388,6 +394,17 @@
     var champFin = document.getElementById("fr-datefin");
     champDate.addEventListener("change", function () {
       if (champDate.value) champFin.value = champDate.value;
+    });
+
+    var champTitre = document.getElementById("fr-titre");
+    document.getElementById("fr-categorie").addEventListener("change", function () {
+      if (this.value === "op") {
+        champTitre.removeAttribute("required");
+        champTitre.placeholder = "Numérotation automatique — la fiche s'ouvre à l'ajout";
+      } else {
+        champTitre.setAttribute("required", "");
+        champTitre.placeholder = "Titre de l'événement";
+      }
     });
 
     function construireContenuData() {
