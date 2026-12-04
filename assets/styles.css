@@ -85,81 +85,116 @@ h2.page-titre {
   margin: 0.5rem 0 1.25rem;
 }
 
-/* ---------- Grille annuelle ---------- */
-.grille-annee {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1rem;
+@media (max-width: 600px) {
+  .mois-col { min-width: 132px; }
+  .jour-ligne { font-size: 0.74rem; }
 }
-.carte-mois {
+
+/* ---------- Planning annuel type tableur ---------- */
+.planner {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0.25rem 0.25rem 1rem;
+  scroll-snap-type: x proximity;
+}
+.mois-col {
+  flex: 0 0 auto;
+  min-width: 148px;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  box-shadow: var(--ombre);
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+.mois-col h3 {
+  margin: 0;
+  padding: 0.5rem 0.4rem;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--couleur-mois, var(--bleu-fonce));
+}
+.jour-ligne {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.14rem 0.45rem;
+  font-size: 0.8rem;
+  border-top: 1px solid #eef2f7;
+  min-height: 1.7em;
+  line-height: 1.35;
+}
+.jour-ligne .jr {
+  font-weight: 700;
+  width: 1.8em;
+  flex-shrink: 0;
+  color: var(--texte-doux);
+  font-size: 0.72rem;
+}
+.jour-ligne .num {
+  font-weight: 700;
+  width: 1.7em;
+  text-align: right;
+  flex-shrink: 0;
+  color: var(--texte);
+}
+.jour-ligne .txt {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jour-ligne.weekend {
+  background: #f1f5f9;
+}
+.jour-ligne.weekend .jr,
+.jour-ligne.weekend .num {
+  color: #94a3b8;
+}
+.jour-ligne.evenement {
+  background: var(--ev, var(--bleu));
+  color: #fff;
+  font-weight: 600;
+}
+.jour-ligne.evenement .jr,
+.jour-ligne.evenement .num {
+  color: rgba(255, 255, 255, 0.85);
+}
+.jour-ligne.evenement .txt {
+  font-weight: 700;
+}
+
+/* ---------- Légende ---------- */
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
   background: var(--carte);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
   box-shadow: var(--ombre);
-  padding: 1.1rem 1.2rem;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.carte-mois:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
-}
-.carte-mois h3 {
-  margin: 0 0 0.75rem;
-  font-size: 1.15rem;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  text-transform: capitalize;
-}
-.carte-mois h3 a {
-  color: inherit;
-  text-decoration: none;
-}
-.carte-mois h3 .nb {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--bleu);
-  background: #eff6ff;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-}
-.carte-mois ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  flex: 1;
-}
-.carte-mois li {
-  display: flex;
-  gap: 0.6rem;
-  align-items: baseline;
-  padding: 0.35rem 0;
-  font-size: 0.93rem;
-}
-.carte-mois li .jour {
-  font-weight: 700;
-  color: var(--bleu-fonce);
-  min-width: 2.2rem;
-  text-align: right;
-  flex-shrink: 0;
-}
-.carte-mois li .titre-ev { flex: 1; }
-.carte-mois .vide {
+  font-size: 0.88rem;
   color: var(--texte-doux);
-  font-style: italic;
-  font-size: 0.9rem;
-  padding: 0.35rem 0;
 }
-.carte-mois .lien-voir {
-  margin-top: 0.7rem;
-  font-size: 0.85rem;
-  color: var(--bleu);
-  text-decoration: none;
+.legende-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-weight: 600;
 }
-.carte-mois .lien-voir:hover { text-decoration: underline; }
+.legende .pastille {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 3px;
+}
 
 /* ---------- Vue mensuelle ---------- */
 .liste-evenements {
