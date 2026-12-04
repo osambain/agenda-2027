@@ -18,6 +18,7 @@
   var CLE_ACCES = "agenda-2027-acces";
   var CLE_ADMIN = "agenda-2027-admin";
   var CLE_MOIS = "agenda-2027-mois-masques";
+  var CLE_TOKEN = "agenda-2027-token";
 
   var HTML_BARRE =
     '<div class="barre-ajout">' +
@@ -28,7 +29,8 @@
         '<select id="fr-categorie" title="Catégorie"></select>' +
         '<button type="submit" class="btn-primaire">+ Ajouter</button>' +
       '</form>' +
-      '<button type="button" id="btn-export" class="btn-secondaire" title="Générer le data.js à publier">⬇ Publier les changements</button>' +
+      '<button type="button" id="btn-sauvegarde" class="btn-secondaire" title="Télécharger une copie de secours du data.js">⬇ Sauvegarde locale</button>' +
+      '<button type="button" id="btn-export" class="btn-primaire" title="Envoyer les changements sur GitHub pour tous les visiteurs">⬆ Publier sur GitHub</button>' +
       '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
     '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
@@ -344,8 +346,7 @@
       if (champDate.value) champFin.value = champDate.value;
     });
 
-    document.getElementById("btn-export").addEventListener("click", function () {
-      if (!adminOk()) return;
+    function construireContenuData() {
       var data = window.AGENDA;
       var exportData = {
         titre: data.titre,
@@ -362,12 +363,15 @@
           };
         })
       };
-      var contenu = "// =====================================================================\n" +
+      return "// =====================================================================\n" +
         "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING\n" +
-        "// Remplacer assets/data.js du dépôt GitHub par ce fichier.\n" +
         "// =====================================================================\n\n" +
         "window.AGENDA = " + JSON.stringify(exportData, null, 2) + ";\n";
-      var blob = new Blob([contenu], { type: "text/javascript;charset=utf-8" });
+    }
+
+    function telechargerSauvegarde() {
+      if (!adminOk()) return;
+      var blob = new Blob([construireContenuData()], { type: "text/javascript;charset=utf-8" });
       var lien = document.createElement("a");
       lien.href = URL.createObjectURL(blob);
       lien.download = "data.js";
@@ -375,8 +379,74 @@
       lien.click();
       document.body.removeChild(lien);
       URL.revokeObjectURL(lien.href);
-      alert("Fichier data.js téléchargé.\n\nPour publier : sur github.com/osambain/agenda-2027, ouvrez assets/data.js, cliquez sur le crayon (Edit), remplacez tout le contenu par le fichier téléchargé, puis Commit changes.\n\nAprès publication, les visiteurs verront le planning avec les événements et les mois masqués à jour.");
-    });
+      alert("Copie de secours data.js téléchargée.\n\nPour publier manuellement : remplacez assets/data.js sur GitHub par ce fichier.");
+    }
+
+    function obtenirToken() {
+      var token = "";
+      try { token = localStorage.getItem(CLE_TOKEN) || ""; } catch (e) { /* ignore */ }
+      if (token) return token;
+      var saisie = prompt("Publication directe sur GitHub\n\n" +
+        "Collez votre jeton d'accès personnel (il commence par github_pat_...).\n" +
+        "Il sera stocké uniquement sur cet appareil.\n\n" +
+        "Création du jeton (une seule fois) :\n" +
+        "1. github.com/settings/personal-access-tokens/new\n" +
+        "2. Repository access : Only select repositories → osambain/agenda-2027\n" +
+        "3. Permissions : Contents → Read and write\n" +
+        "4. Generate → copier le jeton");
+      if (saisie == null) return null;
+      token = saisie.trim();
+      if (!token) return null;
+      try { localStorage.setItem(CLE_TOKEN, token); } catch (e) { /* ignore */ }
+      return token;
+    }
+
+    function publierSurGitHub() {
+      if (!adminOk()) return;
+      var token = obtenirToken();
+      if (!token) return;
+      var contenu = construireContenuData();
+      var bouton = document.getElementById("btn-export");
+      bouton.disabled = true;
+      bouton.textContent = "Publication en cours…";
+      var entetes = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+      };
+      var url = "https://api.github.com/repos/osambain/agenda-2027/contents/assets/data.js";
+      fetch(url, { headers: entetes })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
+        .then(function (rep) {
+          if (!rep.ok && rep.json.message !== "Not Found") {
+            throw new Error(rep.json.message || "Accès refusé (jeton ?)");
+          }
+          var corps = {
+            message: "Mise à jour du planning depuis la page web",
+            content: btoa(unescape(encodeURIComponent(contenu)))
+          };
+          if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
+          return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+        })
+        .then(function (rep) {
+          if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");
+          alert("✅ Publié sur GitHub !\n\nLes visiteurs verront la mise à jour dans environ 1 minute.");
+        })
+        .catch(function (err) {
+          alert("Publication impossible : " + err.message + "\n\n" +
+            "Vérifiez : jeton valide et non expiré, permission Contents = Read and write, dépôt osambain/agenda-2027 sélectionné.\n" +
+            "Le jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
+          try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
+        })
+        .then(function () {
+          bouton.disabled = false;
+          bouton.textContent = "⬆ Publier sur GitHub";
+        });
+    }
+
+    document.getElementById("btn-export").addEventListener("click", publierSurGitHub);
+    document.getElementById("btn-sauvegarde").addEventListener("click", telechargerSauvegarde);
   }
 
   function installerVerrou() {
