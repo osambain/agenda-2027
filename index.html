@@ -14,12 +14,23 @@
   </header>
 
   <main>
+    <div class="barre-ajout">
+      <form id="form-rapide" class="form-rapide">
+        <input type="date" id="fr-date" required title="Date de l'événement">
+        <input type="text" id="fr-titre" required maxlength="60" placeholder="Titre de l'événement">
+        <select id="fr-categorie" title="Catégorie"></select>
+        <button type="submit" class="btn-primaire">+ Ajouter</button>
+      </form>
+      <button type="button" id="btn-export" class="btn-secondaire" title="Générer le data.js à publier pour que tous voient vos ajouts">⬇ Publier les changements</button>
+    </div>
+    <p class="aide">Cliquez sur une case vide pour y ajouter un événement · cliquez sur une case colorée pour le supprimer. Les changements sont visibles sur cet appareil ; utilisez « Publier les changements » puis remplacez <strong>assets/data.js</strong> dans le dépôt GitHub pour que tout le monde les voie.</p>
+
     <div id="planner" class="planner" aria-live="polite"></div>
     <div id="legende" class="legende"></div>
   </main>
 
   <footer class="site">
-    <p>Planning 2027 — consulté librement par tous. <a href="admin.html">Espace de mise à jour</a></p>
+    <p>Planning 2027 — consulté librement par tous. <a href="admin.html">Espace de mise à jour complet</a></p>
   </footer>
 
   <script src="assets/data.js"></script>

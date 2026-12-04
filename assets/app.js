@@ -13,6 +13,25 @@
     "#155e63", "#6e3a52", "#3a5a40", "#5a4632", "#43385f", "#5f3636"
   ];
 
+  var CLE_AJOUTS = "agenda-2027-ajouts";
+  var CLE_SUPPR = "agenda-2027-suppr";
+
+  function lireJson(cle, defaut) {
+    try {
+      var v = JSON.parse(localStorage.getItem(cle));
+      return v == null ? defaut : v;
+    } catch (e) {
+      return defaut;
+    }
+  }
+
+  function ecrireJson(cle, valeur) {
+    try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* stockage indisponible */ }
+  }
+
+  function ajoutsLocaux() { return lireJson(CLE_AJOUTS, []); }
+  function supprLocales() { return lireJson(CLE_SUPPR, []); }
+
   function escapeHtml(texte) {
     return String(texte == null ? "" : texte)
       .replace(/&/g, "&amp;")
@@ -47,6 +66,24 @@
     return JOURS[new Date(annee, mois - 1, jour).getDay()];
   }
 
+  function evenementsFusionnes() {
+    var suppr = {};
+    supprLocales().forEach(function (id) { suppr[id] = true; });
+    var base = ((window.AGENDA && window.AGENDA.evenements) || []).filter(function (ev) {
+      return !suppr[ev.id];
+    });
+    return base.concat(ajoutsLocaux());
+  }
+
+  function remplirCategories() {
+    var select = document.getElementById("fr-categorie");
+    if (!select) return;
+    var cats = window.AGENDA.categories || {};
+    select.innerHTML = Object.keys(cats).map(function (cle) {
+      return '<option value="' + cle + '">' + escapeHtml(cats[cle].label) + '</option>';
+    }).join("");
+  }
+
   function renderAnnee() {
     var data = window.AGENDA;
     var conteneur = document.getElementById("planner");
@@ -59,8 +96,10 @@
     if (anneeEl) anneeEl.textContent = data.annee;
 
     var parDate = {};
-    (data.evenements || []).forEach(function (ev) {
-      if (ev.date) parDate[ev.date] = ev;
+    evenementsFusionnes().forEach(function (ev) {
+      if (!ev.date) return;
+      if (!parDate[ev.date]) parDate[ev.date] = [];
+      parDate[ev.date].push(ev);
     });
 
     var html = "";
@@ -76,18 +115,22 @@
           (j < 10 ? "0" + j : j);
         var abrev = abregeJour(data.annee, m, j);
         var weekend = (abrev === "SA" || abrev === "DI") ? " weekend" : "";
-        var ev = parDate[iso];
-        if (ev) {
+        var evs = parDate[iso];
+
+        if (evs && evs.length) {
+          var ev = evs[0];
           var couleurEv = couleurCategorie(ev.categorie);
-          var texte = ev.titre + (ev.lieu ? " — " + ev.lieu : "");
-          html += '<div class="jour-ligne evenement" style="--ev:' + couleurEv + '" title="' +
-            escapeHtml(ev.titre) + '">' +
+          var titres = evs.map(function (e) { return e.titre; }).join(" · ");
+          var texte = titres + (ev.lieu ? " — " + ev.lieu : "");
+          html += '<div class="jour-ligne evenement clic" style="--ev:' + couleurEv + '" data-date="' + iso + '"' +
+            ' data-ev-id="' + escapeHtml(ev.id) + '" title="Cliquer pour supprimer : ' + escapeHtml(titres) + '">' +
             '<span class="jr">' + abrev + '</span>' +
             '<span class="num">' + j + '</span>' +
             '<span class="txt">' + escapeHtml(texte) + '</span>' +
             '</div>';
         } else {
-          html += '<div class="jour-ligne' + weekend + '">' +
+          html += '<div class="jour-ligne' + weekend + ' clic" data-date="' + iso + '"' +
+            ' title="Cliquer pour ajouter un événement le ' + j + '/' + m + '">' +
             '<span class="jr">' + abrev + '</span>' +
             '<span class="num">' + j + '</span>' +
             '<span class="txt"></span>' +
@@ -111,9 +154,97 @@
     }
   }
 
+  function preRemplirForm(dateIso) {
+    var champDate = document.getElementById("fr-date");
+    var champTitre = document.getElementById("fr-titre");
+    if (champDate) champDate.value = dateIso || "";
+    if (champTitre) { champTitre.focus(); }
+    var barre = document.querySelector(".barre-ajout");
+    if (barre) barre.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function installerInteractions() {
+    var conteneur = document.getElementById("planner");
+    if (!conteneur) return;
+
+    conteneur.addEventListener("click", function (e) {
+      var ligne = e.target.closest(".jour-ligne");
+      if (!ligne) return;
+      var date = ligne.getAttribute("data-date");
+      var evId = ligne.getAttribute("data-ev-id");
+
+      if (evId) {
+        if (!confirm("Supprimer l'événement du " + date + " ?")) return;
+        if (evId.indexOf("local-") === 0) {
+          ecrireJson(CLE_AJOUTS, ajoutsLocaux().filter(function (ev) { return ev.id !== evId; }));
+        } else {
+          var suppr = supprLocales();
+          if (suppr.indexOf(evId) < 0) { suppr.push(evId); ecrireJson(CLE_SUPPR, suppr); }
+        }
+        renderAnnee();
+      } else {
+        preRemplirForm(date);
+      }
+    });
+
+    var form = document.getElementById("form-rapide");
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var date = document.getElementById("fr-date").value;
+        var titre = document.getElementById("fr-titre").value.trim();
+        var categorie = document.getElementById("fr-categorie").value;
+        if (!date || !titre) return;
+        var ajouts = ajoutsLocaux();
+        ajouts.push({
+          id: "local-" + Date.now(),
+          date: date,
+          heure: "",
+          titre: titre,
+          lieu: "",
+          categorie: categorie,
+          description: ""
+        });
+        ecrireJson(CLE_AJOUTS, ajouts);
+        document.getElementById("fr-titre").value = "";
+        renderAnnee();
+        var cellule = document.querySelector('.jour-ligne[data-date="' + date + '"]');
+        if (cellule) cellule.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+
+    var btnExport = document.getElementById("btn-export");
+    if (btnExport) {
+      btnExport.addEventListener("click", function () {
+        var data = window.AGENDA;
+        var exportData = {
+          titre: data.titre,
+          annee: data.annee,
+          categories: data.categories,
+          evenements: trierEvenements(evenementsFusionnes())
+        };
+        var contenu = "// =====================================================================\n" +
+          "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING\n" +
+          "// Remplacer assets/data.js du dépôt GitHub par ce fichier.\n" +
+          "// =====================================================================\n\n" +
+          "window.AGENDA = " + JSON.stringify(exportData, null, 2) + ";\n";
+        var blob = new Blob([contenu], { type: "text/javascript;charset=utf-8" });
+        var lien = document.createElement("a");
+        lien.href = URL.createObjectURL(blob);
+        lien.download = "data.js";
+        document.body.appendChild(lien);
+        lien.click();
+        document.body.removeChild(lien);
+        URL.revokeObjectURL(lien.href);
+        alert("Fichier data.js téléchargé.\n\nPour publier : sur github.com/osambain/agenda-2027, ouvrez assets/data.js, cliquez sur le crayon (Edit), remplacez tout le contenu par le fichier téléchargé, puis Commit changes.");
+      });
+    }
+  }
+
   window.AgendaUI = {
     renderAnnee: renderAnnee,
     trierEvenements: trierEvenements,
+    evenementsFusionnes: evenementsFusionnes,
     escapeHtml: escapeHtml,
     couleurCategorie: couleurCategorie,
     labelCategorie: labelCategorie,
@@ -122,8 +253,14 @@
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", renderAnnee);
+    document.addEventListener("DOMContentLoaded", function () {
+      remplirCategories();
+      renderAnnee();
+      installerInteractions();
+    });
   } else {
+    remplirCategories();
     renderAnnee();
+    installerInteractions();
   }
 })();

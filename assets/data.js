@@ -10,15 +10,9 @@ window.AGENDA = {
   titre: "Agenda annuel 2027",
   annee: 2027,
   categories: {
-    option:    { label: "Option",    couleur: "#e07a3f" },
-    op:        { label: "OP",        couleur: "#2e7d32" },
-    perso:     { label: "Perso",     couleur: "#2563eb" },
-    reunion:   { label: "Réunion",   couleur: "#2563eb" },
-    evenement: { label: "Événement", couleur: "#7c3aed" },
-    deadline:  { label: "Échéance",  couleur: "#dc2626" },
-    formation: { label: "Formation", couleur: "#059669" },
-    vacances:  { label: "Vacances",  couleur: "#d97706" },
-    autre:     { label: "Autre",     couleur: "#64748b" }
+    option:    { label: "Option", couleur: "#e07a3f" },
+    op:        { label: "OP",      couleur: "#2e7d32" },
+    perso:     { label: "Perso",   couleur: "#2563eb" }
   },
   evenements: [
     { id: "p-20270116", date: "2027-01-16", heure: "", titre: "Perso",     lieu: "", categorie: "perso",  description: "" },
