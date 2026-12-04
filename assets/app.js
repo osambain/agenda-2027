@@ -70,6 +70,25 @@
     });
   }
 
+  function installerDeconnexion() {
+    var lien = document.getElementById("lien-deconnexion");
+    if (!lien) return;
+    lien.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (!confirm("Se déconnecter de cet appareil ?\n\nIl faudra ressaisir le code d'accès pour consulter le planning.")) return;
+      try {
+        localStorage.removeItem(CLE_ACCES);
+        localStorage.removeItem(CLE_ADMIN);
+      } catch (err) { /* ignore */ }
+      document.body.classList.remove("admin-mode");
+      document.body.classList.add("verrouille");
+      var verrou = document.getElementById("verrou");
+      if (verrou) verrou.hidden = false;
+      var champ = document.getElementById("code-acces");
+      if (champ) { champ.value = ""; champ.focus(); }
+    });
+  }
+
   function installerModeAdmin() {
     var lien = document.getElementById("lien-responsable");
     if (!lien) return;
@@ -358,16 +377,22 @@
     JOURS: JOURS
   };
 
+  var interactionsInstallees = false;
+
   function demarrerApplication() {
     remplirCategories();
     renderAnnee();
-    installerInteractions();
+    if (!interactionsInstallees) {
+      installerInteractions();
+      interactionsInstallees = true;
+    }
     appliquerModeAdmin();
   }
 
   function initialiser() {
     installerVerrou();
     installerModeAdmin();
+    installerDeconnexion();
     if (!accesOk()) {
       document.body.classList.add("verrouille");
       var verrou = document.getElementById("verrou");
