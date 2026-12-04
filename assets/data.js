@@ -7,10 +7,7 @@ window.AGENDA = {
   "annee": 2027,
   "codeAcces": "agenda2027",
   "codeAdmin": "admin2027",
-  "moisMasques": [
-    1,
-    2
-  ],
+  "moisMasques": [],
   "categories": {
     "option": {
       "label": "Option",
