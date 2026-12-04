@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiches OP — Agenda 2027</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Espace responsable</h2>
+      <p>Gestion des OP — réservé au responsable.<br>Merci de saisir le code responsable.</p>
+      <input type="password" id="code-acces" placeholder="Code responsable" autocomplete="off" required>
+      <button type="submit" class="btn-primaire">Ouvrir les fiches OP</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
+  <header class="site">
+    <h1>Fiches OP</h1>
+    <p class="sous-titre">Numérotation automatique : l'OP la plus proche du 01/01/2027 est la n° 1</p>
+  </header>
+
+  <main>
+    <div class="barre-ajout">
+      <a class="btn-secondaire btn" href="index.html">← Retour au planning</a>
+      <button type="button" id="btn-export" class="btn-primaire">⬆ Publier sur GitHub</button>
+    </div>
+
+    <div class="admin-layout">
+      <section class="panneau">
+        <h2 id="titre-formulaire">Nouvelle OP</h2>
+        <form id="form-op">
+          <input type="hidden" id="op-id">
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="op-date">Premier jour *</label>
+              <input type="date" id="op-date" required>
+            </div>
+            <div class="champ">
+              <label for="op-datefin">Dernier jour</label>
+              <input type="date" id="op-datefin">
+            </div>
+          </div>
+          <div class="champ">
+            <label for="op-societe">Société cliente</label>
+            <div class="champ-ligne">
+              <select id="op-societe"></select>
+              <button type="button" id="btn-nouvelle-societe" class="btn-secondaire">+ Nouvelle société</button>
+            </div>
+          </div>
+          <div class="champ">
+            <label for="op-facture">N° de facture (à compléter plus tard)</label>
+            <input type="text" id="op-facture" maxlength="40" placeholder="Laisser vide pour l'instant">
+          </div>
+          <div class="boutons">
+            <button type="submit" class="btn-primaire" id="btn-enregistrer">Enregistrer l'OP</button>
+            <button type="button" class="btn-secondaire" id="btn-annuler" hidden>Annuler</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panneau">
+        <h2>Tableau des OP (<span id="compteur">0</span>)</h2>
+        <div style="overflow-x:auto;">
+          <table class="table-evenements">
+            <thead>
+              <tr>
+                <th>N° OP</th>
+                <th>Premier jour</th>
+                <th>Dernier jour</th>
+                <th>Société cliente</th>
+                <th>N° Facture</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-ops"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    <p>Les OP apparaissent sur le planning avec leur numéro à jour. Publiez pour que les visiteurs voient les changements.</p>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/op.js"></script>
+</body>
+</html>

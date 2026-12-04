@@ -24,11 +24,17 @@ window.AGENDA = {
   },
   evenements: [
     { id: "p-20270116",  date: "2027-01-16", dateFin: "", titre: "Perso",     lieu: "", categorie: "perso",  description: "" },
-    { id: "o6-20270118", date: "2027-01-18", dateFin: "2027-01-22", titre: "Op 06", lieu: "", categorie: "op", description: "5 journées" },
     { id: "p-20270130",  date: "2027-01-30", dateFin: "", titre: "Perso",     lieu: "", categorie: "perso",  description: "" },
     { id: "o59-20270315", date: "2027-03-15", dateFin: "2027-03-17", titre: "Option 59", lieu: "", categorie: "option", description: "3 journées" },
     { id: "o59-20270607", date: "2027-06-07", dateFin: "2027-06-10", titre: "Option 59", lieu: "", categorie: "option", description: "4 journées" },
     { id: "o59-20271115", date: "2027-11-15", dateFin: "2027-11-18", titre: "Option 59", lieu: "", categorie: "option", description: "4 journées" },
     { id: "o38-20271120", date: "2027-11-20", dateFin: "2027-11-21", titre: "Option 38", lieu: "", categorie: "option", description: "2 journées" }
-  ]
+  ],
+  // Fiches OP : numérotées automatiquement par ordre de date (la plus
+  // proche du 01/01 = n° 1). societe et facture se complètent dans op.html.
+  ops: [
+    { id: "op-2027-01", date: "2027-01-18", dateFin: "2027-01-22", facture: "", societe: "" }
+  ],
+  // Liste évolutive des sociétés clientes
+  societes: ["Netkin", "Quizzbox", "Apprcraft", "Bewi"]
 };

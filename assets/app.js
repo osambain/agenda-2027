@@ -19,6 +19,8 @@
   var CLE_ADMIN = "agenda-2027-admin";
   var CLE_MOIS = "agenda-2027-mois-masques";
   var CLE_TOKEN = "agenda-2027-token";
+  var CLE_OPS = "agenda-2027-ops";
+  var CLE_SOCIETES = "agenda-2027-societes";
 
   var HTML_BARRE =
     '<div class="barre-ajout">' +
@@ -31,6 +33,7 @@
       '</form>' +
       '<button type="button" id="btn-sauvegarde" class="btn-secondaire" title="Télécharger une copie de secours du data.js">⬇ Sauvegarde locale</button>' +
       '<button type="button" id="btn-export" class="btn-primaire" title="Envoyer les changements sur GitHub pour tous les visiteurs">⬆ Publier sur GitHub</button>' +
+      '<a class="btn-secondaire btn" href="op.html">Fiches OP</a>' +
       '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
     '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
@@ -51,6 +54,25 @@
 
   function ajoutsLocaux() { return lireJson(CLE_AJOUTS, []); }
   function supprLocales() { return lireJson(CLE_SUPPR, []); }
+
+  function getOps() {
+    var locaux = lireJson(CLE_OPS, null);
+    if (locaux && locaux.length) return locaux;
+    return ((window.AGENDA && window.AGENDA.ops) || []).slice();
+  }
+
+  function getSocietes() {
+    var locaux = lireJson(CLE_SOCIETES, null);
+    if (locaux && locaux.length) return locaux;
+    return ((window.AGENDA && window.AGENDA.societes) || []).slice();
+  }
+
+  function opsTriees() {
+    return getOps().slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.id || "") < (b.id || "") ? -1 : 1;
+    });
+  }
 
   function codeAccesValeur() { return String((window.AGENDA && window.AGENDA.codeAcces) || "").trim(); }
   function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
@@ -118,7 +140,22 @@
     var base = ((window.AGENDA && window.AGENDA.evenements) || []).filter(function (ev) {
       return !suppr[ev.id];
     });
-    return base.concat(ajoutsLocaux());
+    var resultat = base.concat(ajoutsLocaux());
+    opsTriees().forEach(function (op, i) {
+      var id = "op:" + op.id;
+      if (suppr[id]) return;
+      resultat.push({
+        id: id,
+        date: op.date,
+        dateFin: op.dateFin || "",
+        heure: "",
+        titre: "OP " + (i + 1) + (op.societe ? " — " + op.societe : ""),
+        lieu: "",
+        categorie: "op",
+        description: op.facture ? "N° facture : " + op.facture : ""
+      });
+    });
+    return resultat;
   }
 
   var masquesRuntime = null;
@@ -201,8 +238,11 @@
             var infobulle = ev.dateFin && ev.dateFin !== ev.date
               ? titres + " (du " + ev.date + " au " + ev.dateFin + ")"
               : titres;
+            var action = ev.id && ev.id.indexOf("op:") === 0
+              ? "cliquer pour ouvrir la fiche OP"
+              : "cliquer pour supprimer";
             html += '<div class="jour-ligne evenement clic" style="--ev:' + couleurEv + '" data-date="' + iso + '"' +
-              ' data-ev-id="' + escapeHtml(ev.id) + '" title="' + escapeHtml(infobulle) + ' — cliquer pour supprimer">' +
+              ' data-ev-id="' + escapeHtml(ev.id) + '" title="' + escapeHtml(infobulle) + ' — ' + action + '">' +
               '<span class="jr">' + abrev + '</span>' +
               '<span class="num">' + j + '</span>' +
               '<span class="txt">' + escapeHtml(texte) + '</span>' +
@@ -277,6 +317,10 @@
       var evId = ligne.getAttribute("data-ev-id");
 
       if (evId) {
+        if (evId.indexOf("op:") === 0) {
+          window.open("op.html", "_blank");
+          return;
+        }
         if (!confirm("Supprimer l'événement du " + date + " ?")) return;
         if (evId.indexOf("local-") === 0) {
           ecrireJson(CLE_AJOUTS, ajoutsLocaux().filter(function (ev) { return ev.id !== evId; }));
@@ -355,6 +399,8 @@
         codeAdmin: data.codeAdmin,
         moisMasques: masquesRuntime.slice().sort(function (a, b) { return a - b; }),
         categories: data.categories,
+        ops: getOps(),
+        societes: getSocietes(),
         evenements: trierEvenements(evenementsFusionnes()).map(function (ev) {
           return {
             id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
