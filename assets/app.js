@@ -15,6 +15,8 @@
 
   var CLE_AJOUTS = "agenda-2027-ajouts";
   var CLE_SUPPR = "agenda-2027-suppr";
+  var CLE_ACCES = "agenda-2027-acces";
+  var CLE_ADMIN = "agenda-2027-admin";
 
   function lireJson(cle, defaut) {
     try {
@@ -31,6 +33,68 @@
 
   function ajoutsLocaux() { return lireJson(CLE_AJOUTS, []); }
   function supprLocales() { return lireJson(CLE_SUPPR, []); }
+
+  function codeAccesValeur() { return String((window.AGENDA && window.AGENDA.codeAcces) || "").trim(); }
+  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
+
+  function accesOk() {
+    var code = codeAccesValeur();
+    if (!code) return true;
+    try { return localStorage.getItem(CLE_ACCES) === code; } catch (e) { return true; }
+  }
+
+  function adminOk() {
+    var code = codeAdminValeur();
+    if (!code) return false;
+    try { return localStorage.getItem(CLE_ADMIN) === code; } catch (e) { return false; }
+  }
+
+  function installerVerrou() {
+    var verrou = document.getElementById("verrou");
+    var form = document.getElementById("form-verrou");
+    if (!verrou || !form) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var champ = document.getElementById("code-acces");
+      var erreur = document.getElementById("verrou-erreur");
+      if (champ.value === codeAccesValeur()) {
+        try { localStorage.setItem(CLE_ACCES, champ.value); } catch (err) { /* stockage indisponible */ }
+        document.body.classList.remove("verrouille");
+        verrou.hidden = true;
+        demarrerApplication();
+      } else {
+        if (erreur) erreur.textContent = "Code incorrect. Demandez le code à l'organisateur.";
+        champ.value = "";
+        champ.focus();
+      }
+    });
+  }
+
+  function installerModeAdmin() {
+    var lien = document.getElementById("lien-responsable");
+    if (!lien) return;
+    lien.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (adminOk()) {
+        if (!confirm("Le mode responsable est déjà actif sur cet appareil.\n\nOK : le désactiver sur cet appareil.")) return;
+        try { localStorage.removeItem(CLE_ADMIN); } catch (err) { /* ignore */ }
+        appliquerModeAdmin();
+        return;
+      }
+      var saisie = prompt("Espace responsable\n\nSaisissez le code responsable :");
+      if (saisie == null) return;
+      if (saisie === codeAdminValeur()) {
+        try { localStorage.setItem(CLE_ADMIN, saisie); } catch (err) { /* ignore */ }
+        appliquerModeAdmin();
+      } else {
+        alert("Code responsable incorrect.");
+      }
+    });
+  }
+
+  function appliquerModeAdmin() {
+    document.body.classList.toggle("admin-mode", adminOk());
+  }
 
   function escapeHtml(texte) {
     return String(texte == null ? "" : texte)
@@ -291,15 +355,30 @@
     JOURS: JOURS
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      remplirCategories();
-      renderAnnee();
-      installerInteractions();
-    });
-  } else {
+  function demarrerApplication() {
     remplirCategories();
     renderAnnee();
     installerInteractions();
+    appliquerModeAdmin();
+  }
+
+  function initialiser() {
+    installerVerrou();
+    installerModeAdmin();
+    if (!accesOk()) {
+      document.body.classList.add("verrouille");
+      var verrou = document.getElementById("verrou");
+      if (verrou) verrou.hidden = false;
+      var champ = document.getElementById("code-acces");
+      if (champ) champ.focus();
+      return;
+    }
+    demarrerApplication();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialiser);
+  } else {
+    initialiser();
   }
 })();

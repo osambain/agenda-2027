@@ -7,6 +7,16 @@
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Espace responsable</h2>
+      <p>Cet espace est réservé au responsable du planning.<br>Merci de saisir le code responsable.</p>
+      <input type="password" id="code-acces" placeholder="Code responsable" autocomplete="off" required>
+      <button type="submit" class="btn-primaire">Ouvrir l'éditeur</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
   <header class="site">
     <h1>Mise à jour de l'agenda</h1>
     <p class="sous-titre">Ajoutez, modifiez ou supprimez des événements, puis téléchargez le fichier data.js</p>

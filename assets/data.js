@@ -10,6 +10,11 @@
 window.AGENDA = {
   titre: "Agenda annuel 2027",
   annee: 2027,
+  // Codes d'accès : modifiez-les ici puis republiez.
+  // codeAcces  : demandé aux visiteurs pour consulter la page.
+  // codeAdmin  : demandé pour afficher la barre d'ajout / l'éditeur.
+  codeAcces: "agenda2027",
+  codeAdmin: "admin2027",
   categories: {
     option:    { label: "Option", couleur: "#e07a3f" },
     op:        { label: "OP",      couleur: "#2e7d32" },

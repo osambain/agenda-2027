@@ -90,6 +90,59 @@ h2.page-titre {
   .jour-ligne { font-size: 0.74rem; }
 }
 
+/* ---------- Verrou d'accès ---------- */
+.verrou {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu));
+  padding: 1rem;
+}
+.verrou[hidden] { display: none; }
+.verrou-carte {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  padding: 2rem 1.6rem;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+}
+.verrou-carte h2 { margin: 0 0 0.5rem; }
+.verrou-carte p {
+  color: var(--texte-doux);
+  font-size: 0.92rem;
+  margin: 0 0 1rem;
+}
+.verrou-carte input {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  font: inherit;
+  text-align: center;
+  margin-bottom: 0.8rem;
+}
+.verrou-carte button { width: 100%; }
+.verrou-erreur {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  min-height: 1.2em;
+  margin: 0.6rem 0 0;
+  font-weight: 600;
+}
+body.verrouille > header.site,
+body.verrouille > main,
+body.verrouille > footer.site { display: none; }
+
+/* ---------- Éléments réservés au responsable ---------- */
+.admin-seul { display: none; }
+body.admin-mode .admin-seul { display: block; }
+body.admin-mode .barre-ajout { display: flex; }
+
 /* ---------- Barre d'ajout rapide ---------- */
 .barre-ajout {
   display: flex;

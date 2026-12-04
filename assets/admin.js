@@ -1,6 +1,37 @@
 (function () {
   "use strict";
 
+  var CLE_ADMIN = "agenda-2027-admin";
+
+  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
+
+  function adminOk() {
+    var code = codeAdminValeur();
+    if (!code) return false;
+    try { return localStorage.getItem(CLE_ADMIN) === code; } catch (e) { return false; }
+  }
+
+  function installerVerrouAdmin() {
+    var verrou = document.getElementById("verrou");
+    var form = document.getElementById("form-verrou");
+    if (!verrou || !form) return false;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var champ = document.getElementById("code-acces");
+      var erreur = document.getElementById("verrou-erreur");
+      if (champ.value === codeAdminValeur()) {
+        try { localStorage.setItem(CLE_ADMIN, champ.value); } catch (err) { /* ignore */ }
+        document.body.classList.remove("verrouille");
+        verrou.hidden = true;
+      } else {
+        if (erreur) erreur.textContent = "Code incorrect.";
+        champ.value = "";
+        champ.focus();
+      }
+    });
+    return true;
+  }
+
   var form = document.getElementById("form-evenement");
   var tbody = document.querySelector("#table-evenements tbody");
   var message = document.getElementById("message");
@@ -171,6 +202,15 @@
     lecteur.readAsText(fichier);
     e.target.value = "";
   });
+
+  installerVerrouAdmin();
+  if (!adminOk()) {
+    document.body.classList.add("verrouille");
+    var verrou = document.getElementById("verrou");
+    if (verrou) verrou.hidden = false;
+    var champ = document.getElementById("code-acces");
+    if (champ) champ.focus();
+  }
 
   remplirCategories();
   renderTable();
