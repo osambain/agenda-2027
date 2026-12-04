@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mise à jour de l'agenda — Admin</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site">
+    <h1>Mise à jour de l'agenda</h1>
+    <p class="sous-titre">Ajoutez, modifiez ou supprimez des événements, puis téléchargez le fichier data.js</p>
+  </header>
+
+  <main>
+    <div id="message" class="message" role="status"></div>
+
+    <div class="admin-layout">
+      <section class="panneau">
+        <h2 id="titre-formulaire">Ajouter un événement</h2>
+        <form id="form-evenement">
+          <input type="hidden" id="ev-id">
+          <div class="champ">
+            <label for="ev-date">Date *</label>
+            <input type="date" id="ev-date" required>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="ev-heure">Heure</label>
+              <input type="time" id="ev-heure">
+            </div>
+            <div class="champ">
+              <label for="ev-categorie">Catégorie</label>
+              <select id="ev-categorie"></select>
+            </div>
+          </div>
+          <div class="champ">
+            <label for="ev-titre">Titre *</label>
+            <input type="text" id="ev-titre" required maxlength="120" placeholder="Ex. : Réunion générale">
+          </div>
+          <div class="champ">
+            <label for="ev-lieu">Lieu</label>
+            <input type="text" id="ev-lieu" maxlength="120" placeholder="Ex. : Salle polyvalente">
+          </div>
+          <div class="champ">
+            <label for="ev-description">Description</label>
+            <textarea id="ev-description" rows="4" placeholder="Informations complémentaires visibles par les visiteurs"></textarea>
+          </div>
+          <div class="boutons">
+            <button type="submit" class="btn-primaire" id="btn-enregistrer">Enregistrer</button>
+            <button type="button" class="btn-secondaire" id="btn-annuler" hidden>Annuler la modification</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panneau">
+        <h2>Événements de l'année (<span id="compteur">0</span>)</h2>
+        <div style="overflow-x:auto;">
+          <table class="table-evenements" id="table-evenements">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Titre</th>
+                <th>Catégorie</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="boutons" style="margin-top:1.2rem;">
+          <button type="button" class="btn-primaire" id="btn-export">⬇ Télécharger data.js</button>
+          <label class="btn btn-secondaire" for="btn-import" style="cursor:pointer;">
+            ⬆ Importer un data.js
+            <input type="file" id="btn-import" accept=".js,.json" hidden>
+          </label>
+          <a class="btn btn-secondaire" href="index.html">Voir l'agenda</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    <p>Après téléchargement, remplacez le fichier <strong>assets/data.js</strong> du site par le fichier téléchargé, puis republiez : les visiteurs verront la nouvelle version.</p>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>
