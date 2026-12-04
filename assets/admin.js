@@ -29,6 +29,14 @@
     return p[2] + "/" + p[1] + "/" + p[0];
   }
 
+  function formaterPeriode(ev) {
+    var texte = formaterDate(ev.date);
+    if (ev.dateFin && ev.dateFin !== ev.date) {
+      texte += " → " + formaterDate(ev.dateFin);
+    }
+    return texte;
+  }
+
   function genererId() {
     return "ev-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
   }
@@ -47,7 +55,7 @@
     tbody.innerHTML = evs.map(function (ev) {
       var couleur = AgendaUI.couleurCategorie(ev.categorie);
       return '<tr>' +
-        '<td>' + AgendaUI.escapeHtml(formaterDate(ev.date)) + (ev.heure ? ' ' + AgendaUI.escapeHtml(ev.heure) : '') + '</td>' +
+        '<td>' + AgendaUI.escapeHtml(formaterPeriode(ev)) + (ev.heure ? ' ' + AgendaUI.escapeHtml(ev.heure) : '') + '</td>' +
         '<td>' + AgendaUI.escapeHtml(ev.titre) + (ev.lieu ? '<br><small style="color:#64748b;">📍 ' + AgendaUI.escapeHtml(ev.lieu) + '</small>' : '') + '</td>' +
         '<td><span class="badge" style="--couleur-categorie:' + couleur + ';">' + AgendaUI.escapeHtml(AgendaUI.labelCategorie(ev.categorie)) + '</span></td>' +
         '<td class="actions">' +
@@ -76,6 +84,7 @@
     if (!ev) return;
     document.getElementById("ev-id").value = ev.id;
     document.getElementById("ev-date").value = ev.date || "";
+    document.getElementById("ev-datefin").value = ev.dateFin || "";
     document.getElementById("ev-heure").value = ev.heure || "";
     document.getElementById("ev-titre").value = ev.titre || "";
     document.getElementById("ev-lieu").value = ev.lieu || "";
@@ -93,6 +102,7 @@
     var donnees = {
       id: id || genererId(),
       date: document.getElementById("ev-date").value,
+      dateFin: document.getElementById("ev-datefin").value || "",
       heure: document.getElementById("ev-heure").value,
       titre: document.getElementById("ev-titre").value.trim(),
       lieu: document.getElementById("ev-lieu").value.trim(),
@@ -100,7 +110,11 @@
       description: document.getElementById("ev-description").value.trim()
     };
     if (!donnees.date || !donnees.titre) {
-      afficherMessage("La date et le titre sont obligatoires.", "erreur");
+      afficherMessage("La date de début et le titre sont obligatoires.", "erreur");
+      return;
+    }
+    if (donnees.dateFin && donnees.dateFin < donnees.date) {
+      afficherMessage("La date de fin doit être postérieure ou égale à la date de début.", "erreur");
       return;
     }
     if (id) {

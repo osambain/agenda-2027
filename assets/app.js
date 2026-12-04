@@ -66,6 +66,26 @@
     return JOURS[new Date(annee, mois - 1, jour).getDay()];
   }
 
+  function enIso(d) {
+    return d.getFullYear() + "-" +
+      (d.getMonth() + 1 < 10 ? "0" + (d.getMonth() + 1) : d.getMonth() + 1) + "-" +
+      (d.getDate() < 10 ? "0" + d.getDate() : d.getDate());
+  }
+
+  function joursEvenement(ev) {
+    if (!ev.date) return [];
+    var dates = [ev.date];
+    if (ev.dateFin && ev.dateFin >= ev.date) {
+      var courant = new Date(ev.date + "T00:00:00");
+      var fin = new Date(ev.dateFin + "T00:00:00");
+      while (enIso(courant) < ev.dateFin) {
+        courant.setDate(courant.getDate() + 1);
+        dates.push(enIso(courant));
+      }
+    }
+    return dates;
+  }
+
   function evenementsFusionnes() {
     var suppr = {};
     supprLocales().forEach(function (id) { suppr[id] = true; });
@@ -97,9 +117,10 @@
 
     var parDate = {};
     evenementsFusionnes().forEach(function (ev) {
-      if (!ev.date) return;
-      if (!parDate[ev.date]) parDate[ev.date] = [];
-      parDate[ev.date].push(ev);
+      joursEvenement(ev).forEach(function (iso) {
+        if (!parDate[iso]) parDate[iso] = [];
+        parDate[iso].push(ev);
+      });
     });
 
     var html = "";
@@ -122,8 +143,11 @@
           var couleurEv = couleurCategorie(ev.categorie);
           var titres = evs.map(function (e) { return e.titre; }).join(" · ");
           var texte = titres + (ev.lieu ? " — " + ev.lieu : "");
+          var infobulle = ev.dateFin && ev.dateFin !== ev.date
+            ? titres + " (du " + ev.date + " au " + ev.dateFin + ")"
+            : titres;
           html += '<div class="jour-ligne evenement clic" style="--ev:' + couleurEv + '" data-date="' + iso + '"' +
-            ' data-ev-id="' + escapeHtml(ev.id) + '" title="Cliquer pour supprimer : ' + escapeHtml(titres) + '">' +
+            ' data-ev-id="' + escapeHtml(ev.id) + '" title="' + escapeHtml(infobulle) + ' — cliquer pour supprimer">' +
             '<span class="jr">' + abrev + '</span>' +
             '<span class="num">' + j + '</span>' +
             '<span class="txt">' + escapeHtml(texte) + '</span>' +
@@ -157,7 +181,9 @@
   function preRemplirForm(dateIso) {
     var champDate = document.getElementById("fr-date");
     var champTitre = document.getElementById("fr-titre");
+    var champFin = document.getElementById("fr-datefin");
     if (champDate) champDate.value = dateIso || "";
+    if (champFin) champFin.value = dateIso || "";
     if (champTitre) { champTitre.focus(); }
     var barre = document.querySelector(".barre-ajout");
     if (barre) barre.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -192,14 +218,19 @@
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         var date = document.getElementById("fr-date").value;
+        var dateFin = document.getElementById("fr-datefin").value;
         var titre = document.getElementById("fr-titre").value.trim();
         var categorie = document.getElementById("fr-categorie").value;
         if (!date || !titre) return;
+        if (dateFin && dateFin < date) {
+          alert("La date de fin doit être postérieure ou égale à la date de début.");
+          return;
+        }
         var ajouts = ajoutsLocaux();
         ajouts.push({
           id: "local-" + Date.now(),
           date: date,
-          heure: "",
+          dateFin: dateFin || "",
           titre: titre,
           lieu: "",
           categorie: categorie,
@@ -207,6 +238,7 @@
         });
         ecrireJson(CLE_AJOUTS, ajouts);
         document.getElementById("fr-titre").value = "";
+        document.getElementById("fr-datefin").value = "";
         renderAnnee();
         var cellule = document.querySelector('.jour-ligne[data-date="' + date + '"]');
         if (cellule) cellule.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -221,7 +253,14 @@
           titre: data.titre,
           annee: data.annee,
           categories: data.categories,
-          evenements: trierEvenements(evenementsFusionnes())
+          evenements: trierEvenements(evenementsFusionnes()).map(function (ev) {
+            var copie = {
+              id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
+              heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
+              categorie: ev.categorie, description: ev.description || ""
+            };
+            return copie;
+          })
         };
         var contenu = "// =====================================================================\n" +
           "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING\n" +

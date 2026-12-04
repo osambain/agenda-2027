@@ -1,9 +1,10 @@
 // =====================================================================
 // DONNÉES DE L'AGENDA — ANNÉE 2027
 // Planning repris du tableur Google Sheets (capture du 04/12).
-// Pour mettre l'agenda à jour : ouvrez admin.html, modifiez les
-// événements, cliquez sur « Télécharger data.js » puis remplacez ce
-// fichier avant de republier le site.
+// Chaque événement a une date (date) et, pour les blocs de plusieurs
+// jours, une date de fin optionnelle (dateFin).
+// Pour mettre l'agenda à jour : ouvrez admin.html ou utilisez la barre
+// d'ajout de la page, puis publiez le nouveau data.js.
 // =====================================================================
 
 window.AGENDA = {
@@ -15,25 +16,12 @@ window.AGENDA = {
     perso:     { label: "Perso",   couleur: "#2563eb" }
   },
   evenements: [
-    { id: "p-20270116", date: "2027-01-16", heure: "", titre: "Perso",     lieu: "", categorie: "perso",  description: "" },
-    { id: "o6-20270118", date: "2027-01-18", heure: "", titre: "Op 06",   lieu: "", categorie: "op", description: "Journée 1 sur 5" },
-    { id: "o6-20270119", date: "2027-01-19", heure: "", titre: "Op 06",   lieu: "", categorie: "op", description: "Journée 2 sur 5" },
-    { id: "o6-20270120", date: "2027-01-20", heure: "", titre: "Op 06",   lieu: "", categorie: "op", description: "Journée 3 sur 5" },
-    { id: "o6-20270121", date: "2027-01-21", heure: "", titre: "Op 06",   lieu: "", categorie: "op", description: "Journée 4 sur 5" },
-    { id: "o6-20270122", date: "2027-01-22", heure: "", titre: "Op 06",   lieu: "", categorie: "op", description: "Journée 5 sur 5" },
-    { id: "p-20270130", date: "2027-01-30", heure: "", titre: "Perso",    lieu: "", categorie: "perso",  description: "" },
-    { id: "o59-20270315", date: "2027-03-15", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 1 sur 3" },
-    { id: "o59-20270316", date: "2027-03-16", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 2 sur 3" },
-    { id: "o59-20270317", date: "2027-03-17", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 3 sur 3" },
-    { id: "o59-20270607", date: "2027-06-07", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 1 sur 4" },
-    { id: "o59-20270608", date: "2027-06-08", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 2 sur 4" },
-    { id: "o59-20270609", date: "2027-06-09", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 3 sur 4" },
-    { id: "o59-20270610", date: "2027-06-10", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 4 sur 4" },
-    { id: "o59-20271115", date: "2027-11-15", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 1 sur 4" },
-    { id: "o59-20271116", date: "2027-11-16", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 2 sur 4" },
-    { id: "o59-20271117", date: "2027-11-17", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 3 sur 4" },
-    { id: "o59-20271118", date: "2027-11-18", heure: "", titre: "Option 59", lieu: "", categorie: "option", description: "Journée 4 sur 4" },
-    { id: "o38-20271120", date: "2027-11-20", heure: "", titre: "Option 38", lieu: "", categorie: "option", description: "Journée 1 sur 2" },
-    { id: "o38-20271121", date: "2027-11-21", heure: "", titre: "Option 38", lieu: "", categorie: "option", description: "Journée 2 sur 2" }
+    { id: "p-20270116",  date: "2027-01-16", dateFin: "", titre: "Perso",     lieu: "", categorie: "perso",  description: "" },
+    { id: "o6-20270118", date: "2027-01-18", dateFin: "2027-01-22", titre: "Op 06", lieu: "", categorie: "op", description: "5 journées" },
+    { id: "p-20270130",  date: "2027-01-30", dateFin: "", titre: "Perso",     lieu: "", categorie: "perso",  description: "" },
+    { id: "o59-20270315", date: "2027-03-15", dateFin: "2027-03-17", titre: "Option 59", lieu: "", categorie: "option", description: "3 journées" },
+    { id: "o59-20270607", date: "2027-06-07", dateFin: "2027-06-10", titre: "Option 59", lieu: "", categorie: "option", description: "4 journées" },
+    { id: "o59-20271115", date: "2027-11-15", dateFin: "2027-11-18", titre: "Option 59", lieu: "", categorie: "option", description: "4 journées" },
+    { id: "o38-20271120", date: "2027-11-20", dateFin: "2027-11-21", titre: "Option 38", lieu: "", categorie: "option", description: "2 journées" }
   ]
 };
