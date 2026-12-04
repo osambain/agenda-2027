@@ -375,7 +375,7 @@
       lien.click();
       document.body.removeChild(lien);
       URL.revokeObjectURL(lien.href);
-      alert("Fichier data.js téléchargé.\n\nPour publier : sur github.com/osambain/agenda-2027, ouvrez assets/data.js, cliquez sur le crayon (Edit), remplacez tout le contenu par le fichier téléchargé, puis Commit changes.");
+      alert("Fichier data.js téléchargé.\n\nPour publier : sur github.com/osambain/agenda-2027, ouvrez assets/data.js, cliquez sur le crayon (Edit), remplacez tout le contenu par le fichier téléchargé, puis Commit changes.\n\nAprès publication, les visiteurs verront le planning avec les événements et les mois masqués à jour.");
     });
   }
 
@@ -451,6 +451,7 @@
       var aide = document.querySelector(".aide");
       if (barre) barre.remove();
       if (aide) aide.remove();
+      masquesRuntime = ((window.AGENDA && window.AGENDA.moisMasques) || []).slice();
     }
     renderAnnee();
   }
