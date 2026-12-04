@@ -138,9 +138,7 @@ body.verrouille > main,
 body.verrouille > footer.site { display: none; }
 
 /* ---------- Éléments réservés au responsable ---------- */
-.admin-seul { display: none; }
-body.admin-mode .admin-seul { display: block; }
-body.admin-mode .barre-ajout { display: flex; }
+body:not(.admin-mode) .aide { display: none; }
 
 /* ---------- Barre d'ajout rapide ---------- */
 .barre-ajout {

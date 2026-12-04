@@ -15,6 +15,8 @@ window.AGENDA = {
   // codeAdmin  : demandé pour afficher la barre d'ajout / l'éditeur.
   codeAcces: "agenda2027",
   codeAdmin: "admin2027",
+  // Mois masqués pour tous (géré par le responsable, publié avec data.js)
+  moisMasques: [],
   categories: {
     option:    { label: "Option", couleur: "#e07a3f" },
     op:        { label: "OP",      couleur: "#2e7d32" },

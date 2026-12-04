@@ -19,6 +19,20 @@
   var CLE_ADMIN = "agenda-2027-admin";
   var CLE_MOIS = "agenda-2027-mois-masques";
 
+  var HTML_BARRE =
+    '<div class="barre-ajout">' +
+      '<form id="form-rapide" class="form-rapide">' +
+        '<input type="date" id="fr-date" required title="Date de début">' +
+        '<input type="date" id="fr-datefin" title="Date de fin (optionnelle)">' +
+        '<input type="text" id="fr-titre" required maxlength="60" placeholder="Titre de l\'événement">' +
+        '<select id="fr-categorie" title="Catégorie"></select>' +
+        '<button type="submit" class="btn-primaire">+ Ajouter</button>' +
+      '</form>' +
+      '<button type="button" id="btn-export" class="btn-secondaire" title="Générer le data.js à publier">⬇ Publier les changements</button>' +
+      '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
+    '</div>' +
+    '<p class="aide">Cliquez sur une case vide pour y ajouter un événement · cliquez sur une case colorée pour le supprimer · cliquez sur le nom d\'un mois pour le masquer (il disparaîtra aussi chez les visiteurs après publication). Les changements sont visibles sur cet appareil ; utilisez « Publier les changements » puis remplacez <strong>assets/data.js</strong> dans le dépôt GitHub pour que tout le monde les voie.</p>';
+
   function lireJson(cle, defaut) {
     try {
       var v = JSON.parse(localStorage.getItem(cle));
@@ -50,76 +64,6 @@
     try { return localStorage.getItem(CLE_ADMIN) === code; } catch (e) { return false; }
   }
 
-  function installerVerrou() {
-    var verrou = document.getElementById("verrou");
-    var form = document.getElementById("form-verrou");
-    if (!verrou || !form) return;
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var champ = document.getElementById("code-acces");
-      var erreur = document.getElementById("verrou-erreur");
-      if (champ.value === codeAccesValeur()) {
-        try { localStorage.setItem(CLE_ACCES, champ.value); } catch (err) { /* stockage indisponible */ }
-        document.body.classList.remove("verrouille");
-        verrou.hidden = true;
-        demarrerApplication();
-      } else {
-        if (erreur) erreur.textContent = "Code incorrect. Demandez le code à l'organisateur.";
-        champ.value = "";
-        champ.focus();
-      }
-    });
-  }
-
-  function installerDeconnexion() {
-    var lien = document.getElementById("lien-deconnexion");
-    if (!lien) return;
-    lien.addEventListener("click", function (e) {
-      e.preventDefault();
-      if (!confirm("Se déconnecter de cet appareil ?\n\nIl faudra ressaisir le code d'accès pour consulter le planning.")) return;
-      try {
-        localStorage.removeItem(CLE_ACCES);
-        localStorage.removeItem(CLE_ADMIN);
-      } catch (err) { /* ignore */ }
-      document.body.classList.remove("admin-mode");
-      document.body.classList.add("verrouille");
-      var verrou = document.getElementById("verrou");
-      if (verrou) verrou.hidden = false;
-      var champ = document.getElementById("code-acces");
-      if (champ) { champ.value = ""; champ.focus(); }
-    });
-  }
-
-  function installerModeAdmin() {
-    var lien = document.getElementById("lien-responsable");
-    if (!lien) return;
-    lien.addEventListener("click", function (e) {
-      e.preventDefault();
-      if (adminOk()) {
-        if (!confirm("Le mode responsable est déjà actif sur cet appareil.\n\nOK : le désactiver sur cet appareil.")) return;
-        try { localStorage.removeItem(CLE_ADMIN); } catch (err) { /* ignore */ }
-        appliquerModeAdmin();
-        return;
-      }
-      var saisie = prompt("Espace responsable\n\nSaisissez le code responsable :");
-      if (saisie == null) return;
-      if (saisie === codeAdminValeur()) {
-        try { localStorage.setItem(CLE_ADMIN, saisie); } catch (err) { /* ignore */ }
-        appliquerModeAdmin();
-      } else {
-        alert("Code responsable incorrect.");
-      }
-    });
-  }
-
-  function appliquerModeAdmin() {
-    var mode = adminOk();
-    document.body.classList.toggle("admin-mode", mode);
-    document.querySelectorAll(".admin-seul").forEach(function (el) {
-      el.hidden = !mode;
-    });
-  }
-
   function escapeHtml(texte) {
     return String(texte == null ? "" : texte)
       .replace(/&/g, "&amp;")
@@ -146,23 +90,6 @@
     });
   }
 
-  function moisMasques() { return lireJson(CLE_MOIS, []); }
-
-  function basculerMois(m) {
-    var liste = moisMasques();
-    var i = liste.indexOf(m);
-    if (i >= 0) liste.splice(i, 1); else liste.push(m);
-    ecrireJson(CLE_MOIS, liste);
-  }
-
-  function joursDansMois(annee, mois) {
-    return new Date(annee, mois, 0).getDate();
-  }
-
-  function abregeJour(annee, mois, jour) {
-    return JOURS[new Date(annee, mois - 1, jour).getDay()];
-  }
-
   function enIso(d) {
     return d.getFullYear() + "-" +
       (d.getMonth() + 1 < 10 ? "0" + (d.getMonth() + 1) : d.getMonth() + 1) + "-" +
@@ -174,7 +101,6 @@
     var dates = [ev.date];
     if (ev.dateFin && ev.dateFin >= ev.date) {
       var courant = new Date(ev.date + "T00:00:00");
-      var fin = new Date(ev.dateFin + "T00:00:00");
       while (enIso(courant) < ev.dateFin) {
         courant.setDate(courant.getDate() + 1);
         dates.push(enIso(courant));
@@ -192,13 +118,38 @@
     return base.concat(ajoutsLocaux());
   }
 
-  function remplirCategories() {
-    var select = document.getElementById("fr-categorie");
-    if (!select) return;
-    var cats = window.AGENDA.categories || {};
-    select.innerHTML = Object.keys(cats).map(function (cle) {
-      return '<option value="' + cle + '">' + escapeHtml(cats[cle].label) + '</option>';
-    }).join("");
+  var masquesRuntime = null;
+
+  function initMasques() {
+    var publies = ((window.AGENDA && window.AGENDA.moisMasques) || []).slice();
+    if (adminOk()) {
+      var locaux = lireJson(CLE_MOIS, null);
+      if (locaux && locaux.length) {
+        locaux.forEach(function (m) {
+          if (publies.indexOf(m) < 0) publies.push(m);
+        });
+      }
+    }
+    masquesRuntime = publies;
+  }
+
+  function moisMasque(m) {
+    return masquesRuntime && masquesRuntime.indexOf(m) >= 0;
+  }
+
+  function basculerMois(m) {
+    if (!adminOk()) return;
+    var i = masquesRuntime.indexOf(m);
+    if (i >= 0) masquesRuntime.splice(i, 1); else masquesRuntime.push(m);
+    ecrireJson(CLE_MOIS, masquesRuntime);
+  }
+
+  function joursDansMois(annee, mois) {
+    return new Date(annee, mois, 0).getDate();
+  }
+
+  function abregeJour(annee, mois, jour) {
+    return JOURS[new Date(annee, mois - 1, jour).getDay()];
   }
 
   function renderAnnee() {
@@ -220,75 +171,74 @@
       });
     });
 
-    var masques = moisMasques();
     var html = "";
     for (var m = 1; m <= 12; m++) {
-      var nbJours = joursDansMois(data.annee, m);
+      var estMasque = moisMasque(m);
       var couleur = COULEURS_MOIS[m - 1];
-      var estMasque = masques.indexOf(m) >= 0;
       html += '<section class="mois-col' + (estMasque ? " masquee" : "") + '" id="mois-' + m + '" style="--couleur-mois:' + couleur + '">';
-      html += '<h3 class="clic" data-mois="' + m + '" title="Cliquer pour ' + (estMasque ? "afficher" : "masquer") + ' ce mois">' + MOIS[m - 1] + '</h3>';
+      html += '<h3 class="' + (adminOk() ? "clic" : "") + '" data-mois="' + m + '" title="' +
+        (adminOk() ? "Cliquer pour " + (estMasque ? "afficher" : "masquer") + " ce mois" : escapeHtml(MOIS[m - 1])) + '">' +
+        MOIS[m - 1] + '</h3>';
+      if (!estMasque) {
+        var nbJours = joursDansMois(data.annee, m);
+        for (var j = 1; j <= nbJours; j++) {
+          var iso = data.annee + "-" +
+            (m < 10 ? "0" + m : m) + "-" +
+            (j < 10 ? "0" + j : j);
+          var abrev = abregeJour(data.annee, m, j);
+          var weekend = (abrev === "SA" || abrev === "DI") ? " weekend" : "";
+          var evs = parDate[iso];
 
-      for (var j = 1; j <= nbJours; j++) {
-        var iso = data.annee + "-" +
-          (m < 10 ? "0" + m : m) + "-" +
-          (j < 10 ? "0" + j : j);
-        var abrev = abregeJour(data.annee, m, j);
-        var weekend = (abrev === "SA" || abrev === "DI") ? " weekend" : "";
-        var evs = parDate[iso];
-
-        if (evs && evs.length) {
-          var ev = evs[0];
-          var couleurEv = couleurCategorie(ev.categorie);
-          var titres = evs.map(function (e) { return e.titre; }).join(" · ");
-          var texte = titres + (ev.lieu ? " — " + ev.lieu : "");
-          var infobulle = ev.dateFin && ev.dateFin !== ev.date
-            ? titres + " (du " + ev.date + " au " + ev.dateFin + ")"
-            : titres;
-          html += '<div class="jour-ligne evenement clic" style="--ev:' + couleurEv + '" data-date="' + iso + '"' +
-            ' data-ev-id="' + escapeHtml(ev.id) + '" title="' + escapeHtml(infobulle) + ' — cliquer pour supprimer">' +
-            '<span class="jr">' + abrev + '</span>' +
-            '<span class="num">' + j + '</span>' +
-            '<span class="txt">' + escapeHtml(texte) + '</span>' +
-            '</div>';
-        } else {
-          html += '<div class="jour-ligne' + weekend + ' clic" data-date="' + iso + '"' +
-            ' title="Cliquer pour ajouter un événement le ' + j + '/' + m + '">' +
-            '<span class="jr">' + abrev + '</span>' +
-            '<span class="num">' + j + '</span>' +
-            '<span class="txt"></span>' +
-            '</div>';
+          if (evs && evs.length) {
+            var ev = evs[0];
+            var couleurEv = couleurCategorie(ev.categorie);
+            var titres = evs.map(function (e) { return e.titre; }).join(" · ");
+            var texte = titres + (ev.lieu ? " — " + ev.lieu : "");
+            var infobulle = ev.dateFin && ev.dateFin !== ev.date
+              ? titres + " (du " + ev.date + " au " + ev.dateFin + ")"
+              : titres;
+            html += '<div class="jour-ligne evenement clic" style="--ev:' + couleurEv + '" data-date="' + iso + '"' +
+              ' data-ev-id="' + escapeHtml(ev.id) + '" title="' + escapeHtml(infobulle) + ' — cliquer pour supprimer">' +
+              '<span class="jr">' + abrev + '</span>' +
+              '<span class="num">' + j + '</span>' +
+              '<span class="txt">' + escapeHtml(texte) + '</span>' +
+              '</div>';
+          } else {
+            html += '<div class="jour-ligne' + weekend + ' clic" data-date="' + iso + '"' +
+              ' title="Cliquer pour ajouter un événement le ' + j + '/' + m + '">' +
+              '<span class="jr">' + abrev + '</span>' +
+              '<span class="num">' + j + '</span>' +
+              '<span class="txt"></span>' +
+              '</div>';
+          }
         }
       }
       html += '</section>';
     }
     conteneur.innerHTML = html;
-
   }
 
-  function preRemplirForm(dateIso) {
-    var champDate = document.getElementById("fr-date");
-    var champTitre = document.getElementById("fr-titre");
-    var champFin = document.getElementById("fr-datefin");
-    if (champDate) champDate.value = dateIso || "";
-    if (champFin) champFin.value = dateIso || "";
-    if (champTitre) { champTitre.focus(); }
-    var barre = document.querySelector(".barre-ajout");
-    if (barre) barre.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  function remplirCategories() {
+    var select = document.getElementById("fr-categorie");
+    if (!select) return;
+    var cats = window.AGENDA.categories || {};
+    select.innerHTML = Object.keys(cats).map(function (cle) {
+      return '<option value="' + cle + '">' + escapeHtml(cats[cle].label) + '</option>';
+    }).join("");
   }
 
-  function installerInteractions() {
+  function installerClicsPlanner() {
     var conteneur = document.getElementById("planner");
     if (!conteneur) return;
 
     conteneur.addEventListener("click", function (e) {
+      if (!adminOk()) return;
       var entete = e.target.closest("h3.clic");
       if (entete) {
         basculerMois(parseInt(entete.getAttribute("data-mois"), 10));
         renderAnnee();
         return;
       }
-      if (!adminOk()) return;
       var ligne = e.target.closest(".jour-ligne");
       if (!ligne) return;
       var date = ligne.getAttribute("data-date");
@@ -307,104 +257,177 @@
         preRemplirForm(date);
       }
     });
+  }
+
+  function preRemplirForm(dateIso) {
+    var champDate = document.getElementById("fr-date");
+    var champTitre = document.getElementById("fr-titre");
+    var champFin = document.getElementById("fr-datefin");
+    if (champDate) champDate.value = dateIso || "";
+    if (champFin) champFin.value = dateIso || "";
+    if (champTitre) champTitre.focus();
+    var barre = document.querySelector(".barre-ajout");
+    if (barre) barre.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function installerBarreAdmin() {
+    var main = document.querySelector("main");
+    if (!main || document.getElementById("form-rapide")) return;
+    main.insertAdjacentHTML("afterbegin", HTML_BARRE);
+    remplirCategories();
 
     var form = document.getElementById("form-rapide");
-    if (form) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (!adminOk()) return;
-        var date = document.getElementById("fr-date").value;
-        var dateFin = document.getElementById("fr-datefin").value;
-        var titre = document.getElementById("fr-titre").value.trim();
-        var categorie = document.getElementById("fr-categorie").value;
-        if (!date || !titre) return;
-        if (dateFin && dateFin < date) {
-          alert("La date de fin doit être postérieure ou égale à la date de début.");
-          return;
-        }
-        var ajouts = ajoutsLocaux();
-        ajouts.push({
-          id: "local-" + Date.now(),
-          date: date,
-          dateFin: dateFin || "",
-          titre: titre,
-          lieu: "",
-          categorie: categorie,
-          description: ""
-        });
-        ecrireJson(CLE_AJOUTS, ajouts);
-        document.getElementById("fr-titre").value = "";
-        document.getElementById("fr-datefin").value = "";
-        renderAnnee();
-        var cellule = document.querySelector('.jour-ligne[data-date="' + date + '"]');
-        if (cellule) cellule.scrollIntoView({ behavior: "smooth", block: "center" });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!adminOk()) return;
+      var date = document.getElementById("fr-date").value;
+      var dateFin = document.getElementById("fr-datefin").value;
+      var titre = document.getElementById("fr-titre").value.trim();
+      var categorie = document.getElementById("fr-categorie").value;
+      if (!date || !titre) return;
+      if (dateFin && dateFin < date) {
+        alert("La date de fin doit être postérieure ou égale à la date de début.");
+        return;
+      }
+      var ajouts = ajoutsLocaux();
+      ajouts.push({
+        id: "local-" + Date.now(),
+        date: date,
+        dateFin: dateFin || "",
+        titre: titre,
+        lieu: "",
+        categorie: categorie,
+        description: ""
       });
-    }
+      ecrireJson(CLE_AJOUTS, ajouts);
+      document.getElementById("fr-titre").value = "";
+      document.getElementById("fr-datefin").value = "";
+      renderAnnee();
+      var cellule = document.querySelector('.jour-ligne[data-date="' + date + '"]');
+      if (cellule) cellule.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
 
     var champDate = document.getElementById("fr-date");
     var champFin = document.getElementById("fr-datefin");
-    if (champDate && champFin) {
-      champDate.addEventListener("change", function () {
-        if (champDate.value) champFin.value = champDate.value;
-      });
-    }
+    champDate.addEventListener("change", function () {
+      if (champDate.value) champFin.value = champDate.value;
+    });
 
-    var btnExport = document.getElementById("btn-export");
-    if (btnExport) {
-      btnExport.addEventListener("click", function () {
-        if (!adminOk()) return;
-        var data = window.AGENDA;
-        var exportData = {
-          titre: data.titre,
-          annee: data.annee,
-          categories: data.categories,
-          evenements: trierEvenements(evenementsFusionnes()).map(function (ev) {
-            var copie = {
-              id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
-              heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
-              categorie: ev.categorie, description: ev.description || ""
-            };
-            return copie;
-          })
-        };
-        var contenu = "// =====================================================================\n" +
-          "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING\n" +
-          "// Remplacer assets/data.js du dépôt GitHub par ce fichier.\n" +
-          "// =====================================================================\n\n" +
-          "window.AGENDA = " + JSON.stringify(exportData, null, 2) + ";\n";
-        var blob = new Blob([contenu], { type: "text/javascript;charset=utf-8" });
-        var lien = document.createElement("a");
-        lien.href = URL.createObjectURL(blob);
-        lien.download = "data.js";
-        document.body.appendChild(lien);
-        lien.click();
-        document.body.removeChild(lien);
-        URL.revokeObjectURL(lien.href);
-        alert("Fichier data.js téléchargé.\n\nPour publier : sur github.com/osambain/agenda-2027, ouvrez assets/data.js, cliquez sur le crayon (Edit), remplacez tout le contenu par le fichier téléchargé, puis Commit changes.");
-      });
-    }
+    document.getElementById("btn-export").addEventListener("click", function () {
+      if (!adminOk()) return;
+      var data = window.AGENDA;
+      var exportData = {
+        titre: data.titre,
+        annee: data.annee,
+        codeAcces: data.codeAcces,
+        codeAdmin: data.codeAdmin,
+        moisMasques: masquesRuntime.slice().sort(function (a, b) { return a - b; }),
+        categories: data.categories,
+        evenements: trierEvenements(evenementsFusionnes()).map(function (ev) {
+          return {
+            id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
+            heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
+            categorie: ev.categorie, description: ev.description || ""
+          };
+        })
+      };
+      var contenu = "// =====================================================================\n" +
+        "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING\n" +
+        "// Remplacer assets/data.js du dépôt GitHub par ce fichier.\n" +
+        "// =====================================================================\n\n" +
+        "window.AGENDA = " + JSON.stringify(exportData, null, 2) + ";\n";
+      var blob = new Blob([contenu], { type: "text/javascript;charset=utf-8" });
+      var lien = document.createElement("a");
+      lien.href = URL.createObjectURL(blob);
+      lien.download = "data.js";
+      document.body.appendChild(lien);
+      lien.click();
+      document.body.removeChild(lien);
+      URL.revokeObjectURL(lien.href);
+      alert("Fichier data.js téléchargé.\n\nPour publier : sur github.com/osambain/agenda-2027, ouvrez assets/data.js, cliquez sur le crayon (Edit), remplacez tout le contenu par le fichier téléchargé, puis Commit changes.");
+    });
   }
 
-  window.AgendaUI = {
-    renderAnnee: renderAnnee,
-    trierEvenements: trierEvenements,
-    evenementsFusionnes: evenementsFusionnes,
-    escapeHtml: escapeHtml,
-    couleurCategorie: couleurCategorie,
-    labelCategorie: labelCategorie,
-    MOIS: MOIS,
-    JOURS: JOURS
-  };
+  function installerVerrou() {
+    var verrou = document.getElementById("verrou");
+    var form = document.getElementById("form-verrou");
+    if (!verrou || !form) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var champ = document.getElementById("code-acces");
+      var erreur = document.getElementById("verrou-erreur");
+      if (champ.value === codeAccesValeur()) {
+        try { localStorage.setItem(CLE_ACCES, champ.value); } catch (err) { /* stockage indisponible */ }
+        document.body.classList.remove("verrouille");
+        verrou.hidden = true;
+        demarrerApplication();
+      } else {
+        if (erreur) erreur.textContent = "Code incorrect. Demandez le code à l'organisateur.";
+        champ.value = "";
+        champ.focus();
+      }
+    });
+  }
 
-  var interactionsInstallees = false;
+  function installerModeAdmin() {
+    var lien = document.getElementById("lien-responsable");
+    if (!lien) return;
+    lien.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (adminOk()) {
+        if (!confirm("Le mode responsable est déjà actif sur cet appareil.\n\nOK : le désactiver sur cet appareil.")) return;
+        try { localStorage.removeItem(CLE_ADMIN); } catch (err) { /* ignore */ }
+        appliquerModeAdmin();
+        return;
+      }
+      var saisie = prompt("Espace responsable\n\nSaisissez le code responsable :");
+      if (saisie == null) return;
+      if (saisie === codeAdminValeur()) {
+        try { localStorage.setItem(CLE_ADMIN, saisie); } catch (err) { /* ignore */ }
+        appliquerModeAdmin();
+      } else {
+        alert("Code responsable incorrect.");
+      }
+    });
+  }
+
+  function installerDeconnexion() {
+    var lien = document.getElementById("lien-deconnexion");
+    if (!lien) return;
+    lien.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (!confirm("Se déconnecter de cet appareil ?\n\nIl faudra ressaisir le code d'accès pour consulter le planning.")) return;
+      try {
+        localStorage.removeItem(CLE_ACCES);
+        localStorage.removeItem(CLE_ADMIN);
+      } catch (err) { /* ignore */ }
+      appliquerModeAdmin();
+      document.body.classList.add("verrouille");
+      var verrou = document.getElementById("verrou");
+      if (verrou) verrou.hidden = false;
+      var champ = document.getElementById("code-acces");
+      if (champ) { champ.value = ""; champ.focus(); }
+    });
+  }
+
+  function appliquerModeAdmin() {
+    var mode = adminOk();
+    if (mode) {
+      initMasques();
+      installerBarreAdmin();
+    } else {
+      var barre = document.querySelector(".barre-ajout");
+      var aide = document.querySelector(".aide");
+      if (barre) barre.remove();
+      if (aide) aide.remove();
+    }
+    renderAnnee();
+  }
 
   function demarrerApplication() {
-    remplirCategories();
+    initMasques();
     renderAnnee();
-    if (!interactionsInstallees) {
-      installerInteractions();
-      interactionsInstallees = true;
-    }
+    installerClicsPlanner();
     appliquerModeAdmin();
   }
 
@@ -422,6 +445,17 @@
     }
     demarrerApplication();
   }
+
+  window.AgendaUI = {
+    renderAnnee: renderAnnee,
+    trierEvenements: trierEvenements,
+    evenementsFusionnes: evenementsFusionnes,
+    escapeHtml: escapeHtml,
+    couleurCategorie: couleurCategorie,
+    labelCategorie: labelCategorie,
+    MOIS: MOIS,
+    JOURS: JOURS
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initialiser);
