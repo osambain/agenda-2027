@@ -294,7 +294,9 @@
     var select = document.getElementById("fr-categorie");
     if (!select) return;
     var cats = window.AGENDA.categories || {};
-    select.innerHTML = Object.keys(cats).map(function (cle) {
+    select.innerHTML = Object.keys(cats).filter(function (cle) {
+      return cle !== "op";
+    }).map(function (cle) {
       return '<option value="' + cle + '">' + escapeHtml(cats[cle].label) + '</option>';
     }).join("");
   }

@@ -297,6 +297,10 @@
     document.getElementById(id).addEventListener("input", majCalculs);
   });
 
+  document.getElementById("op-date").addEventListener("change", function () {
+    if (this.value) document.getElementById("op-datefin").value = this.value;
+  });
+
   document.getElementById("btn-nouveau-client").addEventListener("click", function () {
     var nom = prompt("Nouveau client :");
     if (nom == null) return;
