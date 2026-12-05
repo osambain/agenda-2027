@@ -43,7 +43,7 @@
 
   function enregistrerOps(liste) { ecrireJson(CLE_OPS, liste); }
 
-  var CHAMPS_CLIENT = ["societe", "contact", "ville", "lieu", "region", "forfait", "frais"];
+  var CHAMPS_CLIENT = ["societe", "ville", "lieu", "region", "forfait", "frais"];
 
   function normaliserClient(c) {
     if (typeof c === "string") c = { nom: c };
@@ -199,7 +199,6 @@
         '<td>' + escapeHtml(formaterDate(op.dateFin) || "—") + '</td>' +
         '<td>' + escapeHtml(op.client || "—") + '</td>' +
         '<td>' + escapeHtml(op.societe || "—") + '</td>' +
-        '<td>' + escapeHtml(op.contact || "—") + '</td>' +
         '<td>' + escapeHtml(op.ville || "—") + '</td>' +
         '<td>' + escapeHtml(op.forfait || "—") + '</td>' +
         '<td>' + escapeHtml(op.frais || "—") + '</td>' +

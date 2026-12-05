@@ -33,16 +33,16 @@ window.AGENDA = {
   // Fiches OP : numérotées automatiquement par ordre de date (la plus
   // proche du 01/01 = n° 1). Seul le commentaire apparaît sur le planning.
   ops: [
-    { id: "op-1796401093241", date: "2027-01-06", dateFin: "2027-01-06", facture: "", client: "Netkin", societe: "", commentaire: "OP TEST 2", contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
-    { id: "op-2027-01", date: "2027-01-18", dateFin: "2027-01-22", facture: "", client: "", societe: "", commentaire: "OP 06", contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" }
+    { id: "op-1796401093241", date: "2027-01-06", dateFin: "2027-01-06", facture: "", client: "Netkin", societe: "", commentaire: "OP TEST 2", ville: "", lieu: "", region: "", forfait: "", frais: "" },
+    { id: "op-2027-01", date: "2027-01-18", dateFin: "2027-01-22", facture: "", client: "", societe: "", commentaire: "OP 06", ville: "", lieu: "", region: "", forfait: "", frais: "" }
   ],
-  // Fiche de chaque client : ces informations (société, contact, ville,
-  // lieu, région, forfait, frais) remplissent automatiquement le
-  // formulaire OP quand le client est choisi.
+  // Fiche de chaque client : ces informations (société, ville, lieu,
+  // région, forfait, frais) remplissent automatiquement le formulaire
+  // OP quand le client est choisi.
   clients: [
-    { nom: "Netkin",    societe: "", contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
-    { nom: "Quizzbox",  societe: "", contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
-    { nom: "Apprcraft", societe: "", contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
-    { nom: "Bewi",      societe: "", contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" }
+    { nom: "Netkin",    societe: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
+    { nom: "Quizzbox",  societe: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
+    { nom: "Apprcraft", societe: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
+    { nom: "Bewi",      societe: "", ville: "", lieu: "", region: "", forfait: "", frais: "" }
   ]
 };
