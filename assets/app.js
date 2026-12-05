@@ -418,7 +418,9 @@
         categories: data.categories,
         ops: getOps(),
         societes: getSocietes(),
-        evenements: trierEvenements(evenementsFusionnes()).map(function (ev) {
+        evenements: trierEvenements(evenementsFusionnes()).filter(function (ev) {
+          return !(ev.id && ev.id.indexOf("op:") === 0);
+        }).map(function (ev) {
           return {
             id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
             heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",

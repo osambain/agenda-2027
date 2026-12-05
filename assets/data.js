@@ -31,9 +31,10 @@ window.AGENDA = {
     { id: "o38-20271120", date: "2027-11-20", dateFin: "2027-11-21", titre: "Option 38", lieu: "", categorie: "option", description: "2 journées" }
   ],
   // Fiches OP : numérotées automatiquement par ordre de date (la plus
-  // proche du 01/01 = n° 1). societe et facture se complètent dans op.html.
+  // proche du 01/01 = n° 1). Seul le commentaire apparaît sur le planning.
   ops: [
-    { id: "op-2027-01", date: "2027-01-18", dateFin: "2027-01-22", facture: "", societe: "", commentaire: "" }
+    { id: "op-1796401093241", date: "2027-01-06", dateFin: "2027-01-06", facture: "", societe: "Netkin", commentaire: "OP TEST 2", contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
+    { id: "op-2027-01", date: "2027-01-18", dateFin: "2027-01-22", facture: "", societe: "", commentaire: "OP 06", contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" }
   ],
   // Fiche de chaque société cliente : ces informations remplissent
   // automatiquement le formulaire OP quand la société est choisie.
