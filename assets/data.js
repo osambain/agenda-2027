@@ -35,6 +35,12 @@ window.AGENDA = {
   ops: [
     { id: "op-2027-01", date: "2027-01-18", dateFin: "2027-01-22", facture: "", societe: "", commentaire: "" }
   ],
-  // Liste évolutive des sociétés clientes
-  societes: ["Netkin", "Quizzbox", "Apprcraft", "Bewi"]
+  // Fiche de chaque société cliente : ces informations remplissent
+  // automatiquement le formulaire OP quand la société est choisie.
+  societes: [
+    { nom: "Netkin",    contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
+    { nom: "Quizzbox",  contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
+    { nom: "Apprcraft", contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" },
+    { nom: "Bewi",      contact: "", ville: "", lieu: "", region: "", forfait: "", frais: "" }
+  ]
 };

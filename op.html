@@ -49,6 +49,37 @@
             <div class="champ-ligne">
               <select id="op-societe"></select>
               <button type="button" id="btn-nouvelle-societe" class="btn-secondaire">+ Nouvelle société</button>
+              <button type="button" id="btn-memoriser-societe" class="btn-secondaire" title="Enregistrer ces informations comme fiche de la société">💾 Fiche société</button>
+            </div>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="op-contact">Nom contact</label>
+              <input type="text" id="op-contact" maxlength="60" placeholder="Rempli par la société choisie">
+            </div>
+            <div class="champ">
+              <label for="op-ville">Ville</label>
+              <input type="text" id="op-ville" maxlength="60" placeholder="Rempli par la société choisie">
+            </div>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="op-lieu">Lieu</label>
+              <input type="text" id="op-lieu" maxlength="60" placeholder="Rempli par la société choisie">
+            </div>
+            <div class="champ">
+              <label for="op-region">Région</label>
+              <input type="text" id="op-region" maxlength="60" placeholder="Rempli par la société choisie">
+            </div>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="op-forfait">Forfait (€)</label>
+              <input type="text" id="op-forfait" maxlength="20" inputmode="decimal" placeholder="Rempli par la société choisie">
+            </div>
+            <div class="champ">
+              <label for="op-frais">Frais prévu (€)</label>
+              <input type="text" id="op-frais" maxlength="20" inputmode="decimal" placeholder="Rempli par la société choisie">
             </div>
           </div>
           <div class="champ">
@@ -76,6 +107,10 @@
                 <th>Premier jour</th>
                 <th>Dernier jour</th>
                 <th>Société cliente</th>
+                <th>Contact</th>
+                <th>Ville</th>
+                <th>Forfait (€)</th>
+                <th>Frais prévu (€)</th>
                 <th>N° Facture</th>
                 <th>Actions</th>
               </tr>
