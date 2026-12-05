@@ -91,6 +91,54 @@
       var el = document.getElementById("op-" + cle);
       if (el) el.value = c ? (c[cle] || "") : "";
     });
+    majCalculs();
+  }
+
+  function parserMontant(v) {
+    if (v == null) return null;
+    var s = String(v).replace(/[\s€]/g, "").replace(",", ".");
+    if (!s) return null;
+    var n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+
+  function formaterEuro(n) {
+    return n.toFixed(2).replace(".", ",") + " €";
+  }
+
+  var TAUX_TVA = 0.20;
+  var TAUX_CHARGES = 0.256;
+
+  function calculsOp(op) {
+    var forfait = parserMontant(op.forfait);
+    if (forfait == null) return null;
+    var frais = parserMontant(op.frais) || 0;
+    var tva = forfait * TAUX_TVA;
+    var charges = forfait * TAUX_CHARGES;
+    return {
+      totalHt: forfait + frais,
+      tva: tva,
+      montant: forfait + frais + tva,
+      charges: charges,
+      benefice: forfait - charges
+    };
+  }
+
+  function majCalculs() {
+    var c = calculsOp({
+      forfait: document.getElementById("op-forfait").value,
+      frais: document.getElementById("op-frais").value
+    });
+    ["op-total-ht", "op-tva", "op-montant", "op-charges", "op-benefice"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    if (!c) return;
+    document.getElementById("op-total-ht").value = formaterEuro(c.totalHt);
+    document.getElementById("op-tva").value = formaterEuro(c.tva);
+    document.getElementById("op-montant").value = formaterEuro(c.montant);
+    document.getElementById("op-charges").value = formaterEuro(c.charges);
+    document.getElementById("op-benefice").value = formaterEuro(c.benefice);
   }
 
   function collecterChampsClient() {
@@ -144,6 +192,7 @@
     var ops = opsTriees();
     document.getElementById("compteur").textContent = ops.length;
     tbody.innerHTML = ops.map(function (op, i) {
+      var calc = calculsOp(op);
       return '<tr>' +
         '<td><strong>' + (i + 1) + '</strong></td>' +
         '<td>' + escapeHtml(formaterDate(op.date)) + '</td>' +
@@ -154,6 +203,11 @@
         '<td>' + escapeHtml(op.ville || "—") + '</td>' +
         '<td>' + escapeHtml(op.forfait || "—") + '</td>' +
         '<td>' + escapeHtml(op.frais || "—") + '</td>' +
+        '<td>' + (calc ? escapeHtml(formaterEuro(calc.totalHt)) : "—") + '</td>' +
+        '<td>' + (calc ? escapeHtml(formaterEuro(calc.tva)) : "—") + '</td>' +
+        '<td>' + (calc ? escapeHtml(formaterEuro(calc.montant)) : "—") + '</td>' +
+        '<td>' + (calc ? escapeHtml(formaterEuro(calc.charges)) : "—") + '</td>' +
+        '<td><strong>' + (calc ? escapeHtml(formaterEuro(calc.benefice)) : "—") + '</strong></td>' +
         '<td>' + escapeHtml(op.facture || "à venir") + '</td>' +
         '<td class="actions">' +
           '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + escapeHtml(op.id) + '">✏️</button> ' +
@@ -194,6 +248,7 @@
       var el = document.getElementById("op-" + cle);
       if (el) el.value = op[cle] || "";
     });
+    majCalculs();
     document.getElementById("btn-annuler").hidden = false;
     document.getElementById("titre-formulaire").textContent = "Modifier l'OP n° " + (opsTriees().indexOf(op) + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -237,6 +292,10 @@
 
   document.getElementById("op-client").addEventListener("change", function () {
     remplirChampsClient(this.value);
+  });
+
+  ["op-forfait", "op-frais"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", majCalculs);
   });
 
   document.getElementById("btn-nouveau-client").addEventListener("click", function () {
@@ -389,5 +448,6 @@
   }
 
   remplirClients("");
+  majCalculs();
   renderTable();
 })();

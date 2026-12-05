@@ -86,6 +86,30 @@
             <label for="op-frais">Frais prévu (€)</label>
             <input type="text" id="op-frais" maxlength="20" inputmode="decimal" placeholder="Rempli par le client choisi">
           </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="op-total-ht">Forfait + Frais</label>
+              <input type="text" id="op-total-ht" readonly>
+            </div>
+            <div class="champ">
+              <label for="op-tva">TVA collectée 20 %</label>
+              <input type="text" id="op-tva" readonly>
+            </div>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="op-montant">Montant facture</label>
+              <input type="text" id="op-montant" readonly>
+            </div>
+            <div class="champ">
+              <label for="op-charges">Charges sociales (25,6 %)</label>
+              <input type="text" id="op-charges" readonly>
+            </div>
+          </div>
+          <div class="champ">
+            <label for="op-benefice">Bénéfice</label>
+            <input type="text" id="op-benefice" readonly>
+          </div>
           <div class="champ">
             <label for="op-facture">N° de facture (à compléter plus tard)</label>
             <input type="text" id="op-facture" maxlength="40" placeholder="Laisser vide pour l'instant">
@@ -116,6 +140,11 @@
                 <th>Ville</th>
                 <th>Forfait (€)</th>
                 <th>Frais prévu (€)</th>
+                <th>Forfait + Frais</th>
+                <th>TVA 20 %</th>
+                <th>Montant facture</th>
+                <th>Charges sociales</th>
+                <th>Bénéfice</th>
                 <th>N° Facture</th>
                 <th>Actions</th>
               </tr>

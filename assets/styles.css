@@ -458,6 +458,7 @@ button,
 .btn-secondaire:hover { background: var(--fond); }
 .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
 .btn-danger:hover { background: #fecaca; }
+.champ input[readonly] { background: #f1f5f9; color: #475569; }
 .table-evenements {
   width: 100%;
   border-collapse: collapse;
