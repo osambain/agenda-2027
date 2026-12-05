@@ -45,42 +45,46 @@
             </div>
           </div>
           <div class="champ">
-            <label for="op-societe">Société cliente</label>
+            <label for="op-client">Client</label>
             <div class="champ-ligne">
-              <select id="op-societe"></select>
-              <button type="button" id="btn-nouvelle-societe" class="btn-secondaire">+ Nouvelle société</button>
-              <button type="button" id="btn-memoriser-societe" class="btn-secondaire" title="Enregistrer ces informations comme fiche de la société">💾 Fiche société</button>
+              <select id="op-client"></select>
+              <button type="button" id="btn-nouveau-client" class="btn-secondaire">+ Nouveau client</button>
+              <button type="button" id="btn-memoriser-client" class="btn-secondaire" title="Enregistrer ces informations comme fiche du client">💾 Fiche client</button>
             </div>
           </div>
           <div class="champ-ligne">
+            <div class="champ">
+              <label for="op-societe">Société</label>
+              <input type="text" id="op-societe" maxlength="60" placeholder="Rempli par le client choisi">
+            </div>
             <div class="champ">
               <label for="op-contact">Nom contact</label>
-              <input type="text" id="op-contact" maxlength="60" placeholder="Rempli par la société choisie">
+              <input type="text" id="op-contact" maxlength="60" placeholder="Rempli par le client choisi">
             </div>
+          </div>
+          <div class="champ-ligne">
             <div class="champ">
               <label for="op-ville">Ville</label>
-              <input type="text" id="op-ville" maxlength="60" placeholder="Rempli par la société choisie">
+              <input type="text" id="op-ville" maxlength="60" placeholder="Rempli par le client choisi">
             </div>
-          </div>
-          <div class="champ-ligne">
             <div class="champ">
               <label for="op-lieu">Lieu</label>
-              <input type="text" id="op-lieu" maxlength="60" placeholder="Rempli par la société choisie">
-            </div>
-            <div class="champ">
-              <label for="op-region">Région</label>
-              <input type="text" id="op-region" maxlength="60" placeholder="Rempli par la société choisie">
+              <input type="text" id="op-lieu" maxlength="60" placeholder="Rempli par le client choisi">
             </div>
           </div>
           <div class="champ-ligne">
             <div class="champ">
-              <label for="op-forfait">Forfait (€)</label>
-              <input type="text" id="op-forfait" maxlength="20" inputmode="decimal" placeholder="Rempli par la société choisie">
+              <label for="op-region">Région</label>
+              <input type="text" id="op-region" maxlength="60" placeholder="Rempli par le client choisi">
             </div>
             <div class="champ">
-              <label for="op-frais">Frais prévu (€)</label>
-              <input type="text" id="op-frais" maxlength="20" inputmode="decimal" placeholder="Rempli par la société choisie">
+              <label for="op-forfait">Forfait (€)</label>
+              <input type="text" id="op-forfait" maxlength="20" inputmode="decimal" placeholder="Rempli par le client choisi">
             </div>
+          </div>
+          <div class="champ">
+            <label for="op-frais">Frais prévu (€)</label>
+            <input type="text" id="op-frais" maxlength="20" inputmode="decimal" placeholder="Rempli par le client choisi">
           </div>
           <div class="champ">
             <label for="op-facture">N° de facture (à compléter plus tard)</label>
@@ -106,7 +110,8 @@
                 <th>N° OP</th>
                 <th>Premier jour</th>
                 <th>Dernier jour</th>
-                <th>Société cliente</th>
+                <th>Client</th>
+                <th>Société</th>
                 <th>Contact</th>
                 <th>Ville</th>
                 <th>Forfait (€)</th>

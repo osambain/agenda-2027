@@ -26,67 +26,76 @@
     try { return localStorage.getItem(CLE_ADMIN) === code; } catch (e) { return false; }
   }
 
+  function migrerOp(op) {
+    var out = {};
+    for (var k in op) out[k] = op[k];
+    if (!out.client && out.societe) { out.client = out.societe; out.societe = ""; }
+    out.client = out.client || "";
+    out.societe = out.societe || "";
+    return out;
+  }
+
   function opsCourantes() {
     var loc = lireJson(CLE_OPS, null);
-    if (loc && loc.length !== undefined) return loc;
-    return ((window.AGENDA && window.AGENDA.ops) || []).slice();
+    var base = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.ops) || []).slice();
+    return base.map(migrerOp);
   }
 
   function enregistrerOps(liste) { ecrireJson(CLE_OPS, liste); }
 
-  var CHAMPS_SOCIETE = ["contact", "ville", "lieu", "region", "forfait", "frais"];
+  var CHAMPS_CLIENT = ["societe", "contact", "ville", "lieu", "region", "forfait", "frais"];
 
-  function normaliserSociete(s) {
-    if (typeof s === "string") s = { nom: s };
-    var out = { nom: s.nom || "" };
-    CHAMPS_SOCIETE.forEach(function (cle) { out[cle] = s[cle] || ""; });
+  function normaliserClient(c) {
+    if (typeof c === "string") c = { nom: c };
+    var out = { nom: c.nom || "" };
+    CHAMPS_CLIENT.forEach(function (cle) { out[cle] = c[cle] || ""; });
     return out;
   }
 
-  function societesCourantes() {
-    var base = ((window.AGENDA && window.AGENDA.societes) || []).map(normaliserSociete);
+  function clientsCourants() {
+    var base = ((window.AGENDA && (window.AGENDA.clients || window.AGENDA.societes)) || []).map(normaliserClient);
     var loc = lireJson(CLE_SOCIETES, null);
     if (loc) {
-      loc.map(normaliserSociete).forEach(function (s) {
+      loc.map(normaliserClient).forEach(function (c) {
         for (var i = 0; i < base.length; i++) {
-          if (base[i].nom === s.nom) { base[i] = s; return; }
+          if (base[i].nom === c.nom) { base[i] = c; return; }
         }
-        base.push(s);
+        base.push(c);
       });
     }
     return base;
   }
 
-  function trouverSociete(nom) {
+  function trouverClient(nom) {
     if (!nom) return null;
-    var liste = societesCourantes();
+    var liste = clientsCourants();
     for (var i = 0; i < liste.length; i++) {
       if (liste[i].nom === nom) return liste[i];
     }
     return null;
   }
 
-  function enregistrerSociete(s) {
-    var liste = societesCourantes();
+  function enregistrerClient(c) {
+    var liste = clientsCourants();
     var trouve = false;
     for (var i = 0; i < liste.length; i++) {
-      if (liste[i].nom === s.nom) { liste[i] = s; trouve = true; break; }
+      if (liste[i].nom === c.nom) { liste[i] = c; trouve = true; break; }
     }
-    if (!trouve) liste.push(s);
+    if (!trouve) liste.push(c);
     ecrireJson(CLE_SOCIETES, liste);
   }
 
-  function remplirChampsSociete(nom) {
-    var s = trouverSociete(nom);
-    CHAMPS_SOCIETE.forEach(function (cle) {
+  function remplirChampsClient(nom) {
+    var c = trouverClient(nom);
+    CHAMPS_CLIENT.forEach(function (cle) {
       var el = document.getElementById("op-" + cle);
-      if (el) el.value = s ? (s[cle] || "") : "";
+      if (el) el.value = c ? (c[cle] || "") : "";
     });
   }
 
-  function collecterChampsSociete() {
+  function collecterChampsClient() {
     var vals = {};
-    CHAMPS_SOCIETE.forEach(function (cle) {
+    CHAMPS_CLIENT.forEach(function (cle) {
       var el = document.getElementById("op-" + cle);
       vals[cle] = el ? el.value.trim() : "";
     });
@@ -114,10 +123,10 @@
   var form = document.getElementById("form-op");
   var tbody = document.getElementById("tbody-ops");
 
-  function remplirSocietes(selection) {
-    var select = document.getElementById("op-societe");
-    select.innerHTML = '<option value="">— Choisir —</option>' + societesCourantes().map(function (s) {
-      return '<option value="' + escapeHtml(s.nom) + '">' + escapeHtml(s.nom) + '</option>';
+  function remplirClients(selection) {
+    var select = document.getElementById("op-client");
+    select.innerHTML = '<option value="">— Choisir —</option>' + clientsCourants().map(function (c) {
+      return '<option value="' + escapeHtml(c.nom) + '">' + escapeHtml(c.nom) + '</option>';
     }).join("");
     if (selection) select.value = selection;
   }
@@ -127,8 +136,8 @@
     document.getElementById("op-id").value = "";
     document.getElementById("btn-annuler").hidden = true;
     document.getElementById("titre-formulaire").textContent = "Nouvelle OP";
-    remplirSocietes("");
-    remplirChampsSociete("");
+    remplirClients("");
+    remplirChampsClient("");
   }
 
   function renderTable() {
@@ -139,6 +148,7 @@
         '<td><strong>' + (i + 1) + '</strong></td>' +
         '<td>' + escapeHtml(formaterDate(op.date)) + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.dateFin) || "—") + '</td>' +
+        '<td>' + escapeHtml(op.client || "—") + '</td>' +
         '<td>' + escapeHtml(op.societe || "—") + '</td>' +
         '<td>' + escapeHtml(op.contact || "—") + '</td>' +
         '<td>' + escapeHtml(op.ville || "—") + '</td>' +
@@ -179,8 +189,8 @@
     document.getElementById("op-datefin").value = op.dateFin || "";
     document.getElementById("op-facture").value = op.facture || "";
     document.getElementById("op-commentaire").value = op.commentaire || "";
-    remplirSocietes(op.societe || "");
-    CHAMPS_SOCIETE.forEach(function (cle) {
+    remplirClients(op.client || "");
+    CHAMPS_CLIENT.forEach(function (cle) {
       var el = document.getElementById("op-" + cle);
       if (el) el.value = op[cle] || "";
     });
@@ -194,10 +204,10 @@
     var id = document.getElementById("op-id").value;
     var date = document.getElementById("op-date").value;
     var dateFin = document.getElementById("op-datefin").value;
-    var societe = document.getElementById("op-societe").value;
+    var client = document.getElementById("op-client").value;
     var facture = document.getElementById("op-facture").value.trim();
     var commentaire = document.getElementById("op-commentaire").value.trim();
-    var extra = collecterChampsSociete();
+    var extra = collecterChampsClient();
     if (!date) return;
     if (dateFin && dateFin < date) {
       alert("Le dernier jour doit être postérieur ou égal au premier jour.");
@@ -207,15 +217,15 @@
     if (id) {
       for (var i = 0; i < ops.length; i++) {
         if (ops[i].id === id) {
-          ops[i].date = date; ops[i].dateFin = dateFin; ops[i].societe = societe;
+          ops[i].date = date; ops[i].dateFin = dateFin; ops[i].client = client;
           ops[i].facture = facture; ops[i].commentaire = commentaire;
-          CHAMPS_SOCIETE.forEach(function (cle) { ops[i][cle] = extra[cle]; });
+          CHAMPS_CLIENT.forEach(function (cle) { ops[i][cle] = extra[cle]; });
           break;
         }
       }
     } else {
-      var nouvelle = { id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, societe: societe, commentaire: commentaire };
-      CHAMPS_SOCIETE.forEach(function (cle) { nouvelle[cle] = extra[cle]; });
+      var nouvelle = { id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, client: client, commentaire: commentaire };
+      CHAMPS_CLIENT.forEach(function (cle) { nouvelle[cle] = extra[cle]; });
       ops.push(nouvelle);
     }
     enregistrerOps(ops);
@@ -225,39 +235,39 @@
 
   document.getElementById("btn-annuler").addEventListener("click", viderFormulaire);
 
-  document.getElementById("op-societe").addEventListener("change", function () {
-    remplirChampsSociete(this.value);
+  document.getElementById("op-client").addEventListener("change", function () {
+    remplirChampsClient(this.value);
   });
 
-  document.getElementById("btn-nouvelle-societe").addEventListener("click", function () {
-    var nom = prompt("Nouvelle société cliente :");
+  document.getElementById("btn-nouveau-client").addEventListener("click", function () {
+    var nom = prompt("Nouveau client :");
     if (nom == null) return;
     nom = nom.trim();
     if (!nom) return;
-    if (trouverSociete(nom)) {
-      alert("Cette société existe déjà dans la liste.");
-      remplirSocietes(nom);
-      remplirChampsSociete(nom);
+    if (trouverClient(nom)) {
+      alert("Ce client existe déjà dans la liste.");
+      remplirClients(nom);
+      remplirChampsClient(nom);
       return;
     }
     var loc = lireJson(CLE_SOCIETES, []);
-    loc.push(normaliserSociete({ nom: nom }));
+    loc.push(normaliserClient({ nom: nom }));
     ecrireJson(CLE_SOCIETES, loc);
-    remplirSocietes(nom);
-    remplirChampsSociete(nom);
+    remplirClients(nom);
+    remplirChampsClient(nom);
   });
 
-  document.getElementById("btn-memoriser-societe").addEventListener("click", function () {
-    var nom = document.getElementById("op-societe").value;
+  document.getElementById("btn-memoriser-client").addEventListener("click", function () {
+    var nom = document.getElementById("op-client").value;
     if (!nom) {
-      alert("Choisissez d'abord une société dans la liste.");
+      alert("Choisissez d'abord un client dans la liste.");
       return;
     }
-    var s = trouverSociete(nom) || { nom: nom };
-    var extra = collecterChampsSociete();
-    CHAMPS_SOCIETE.forEach(function (cle) { s[cle] = extra[cle]; });
-    enregistrerSociete(s);
-    alert("Fiche société « " + nom + " » enregistrée.\n\nCes informations rempliront automatiquement les prochaines OP de cette société.");
+    var c = trouverClient(nom) || { nom: nom };
+    var extra = collecterChampsClient();
+    CHAMPS_CLIENT.forEach(function (cle) { c[cle] = extra[cle]; });
+    enregistrerClient(c);
+    alert("Fiche client « " + nom + " » enregistrée.\n\nCes informations rempliront automatiquement les prochaines OP de ce client.");
   });
 
   // ----- Publication directe sur GitHub -----
@@ -271,11 +281,11 @@
       moisMasques: data.moisMasques || [],
       categories: data.categories,
       ops: opsTriees().map(function (op) {
-        var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", societe: op.societe || "", commentaire: op.commentaire || "" };
-        CHAMPS_SOCIETE.forEach(function (cle) { out[cle] = op[cle] || ""; });
+        var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "" };
+        CHAMPS_CLIENT.forEach(function (cle) { out[cle] = op[cle] || ""; });
         return out;
       }),
-      societes: societesCourantes(),
+      clients: clientsCourants(),
       evenements: ((data.evenements) || []).map(function (ev) {
         return {
           id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
@@ -378,6 +388,6 @@
     document.getElementById("op-datefin").value = dateInitiale;
   }
 
-  remplirSocietes("");
+  remplirClients("");
   renderTable();
 })();

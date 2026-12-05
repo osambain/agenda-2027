@@ -61,10 +61,10 @@
     return ((window.AGENDA && window.AGENDA.ops) || []).slice();
   }
 
-  function getSocietes() {
+  function getClients() {
     var locaux = lireJson(CLE_SOCIETES, null);
     if (locaux && locaux.length) return locaux;
-    return ((window.AGENDA && window.AGENDA.societes) || []).slice();
+    return ((window.AGENDA && (window.AGENDA.clients || window.AGENDA.societes)) || []).slice();
   }
 
   function opsTriees() {
@@ -417,7 +417,7 @@
         moisMasques: masquesRuntime.slice().sort(function (a, b) { return a - b; }),
         categories: data.categories,
         ops: getOps(),
-        societes: getSocietes(),
+        clients: getClients(),
         evenements: trierEvenements(evenementsFusionnes()).filter(function (ev) {
           return !(ev.id && ev.id.indexOf("op:") === 0);
         }).map(function (ev) {
