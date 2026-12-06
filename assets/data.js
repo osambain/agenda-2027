@@ -1,14 +1,14 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE BACK OFFICE
+// DONNEES DE L'AGENDA 2027
 // =====================================================================
 
 window.AGENDA = {
   "titre": "Agenda annuel 2027",
   "annee": 2027,
   "codeAcces": "",
-  "codeAdmin": "Samlop2509",
-  "loginAdmin": "",
-  "dateMaj": "2026-12-06T17:59:34.983Z",
+  "codeAdmin": "Sambain2027",
+  "loginAdmin": "Sambain",
+  "dateMaj": "2026-12-06T18:08:07.885Z",
   "moisMasques": [],
   "categories": {
     "option": {
