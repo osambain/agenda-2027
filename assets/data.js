@@ -1,13 +1,14 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE BACK OFFICE
 // =====================================================================
 
 window.AGENDA = {
   "titre": "Agenda annuel 2027",
   "annee": 2027,
   "codeAcces": "",
-  "codeAdmin": "admin2027",
-  "dateMaj": "2026-12-06T17:55:47.753Z",
+  "codeAdmin": "Samlop2509",
+  "loginAdmin": "",
+  "dateMaj": "2026-12-06T17:59:34.983Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -27,6 +28,10 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
+    },
+    {
+      "nom": "Olivier",
+      "code": "60562372Uk"
     }
   ],
   "ops": [
