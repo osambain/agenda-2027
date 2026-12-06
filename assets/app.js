@@ -726,13 +726,8 @@
     var verrou = document.getElementById("verrou");
     var form = document.getElementById("form-verrou");
     if (!verrou || !form) return;
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var champNom = document.getElementById("nom-acces");
-      var champ = document.getElementById("code-acces");
-      var erreur = document.getElementById("verrou-erreur");
-      var nomSaisi = String(champNom.value || "").trim();
-      var codeSaisi = String(champ.value || "").trim();
+
+    function traiterConnexion(nomSaisi, codeSaisi) {
       var v = visiteurParNom(nomSaisi);
       if (v && v.code === codeSaisi) {
         // Connexion nominative : nom enregistré au back office + code personnel
@@ -743,16 +738,10 @@
         document.body.classList.remove("verrouille");
         verrou.hidden = true;
         demarrerApplication();
-        majPiedPage();
         enregistrerConsultation();
-      } else if (v) {
-        if (erreur) erreur.textContent = "Code incorrect pour ce nom. Demandez le code à l'organisateur.";
-        champ.value = "";
-        champ.focus();
-      } else if (nomSaisi) {
-        if (erreur) erreur.textContent = "Nom inconnu. Demandez à l'organisateur de créer votre accès.";
-        champNom.focus();
-      } else if (codeSaisi === codeAdminValeur() && (!nomSaisi || (loginAdminValeur() && slugVisiteur(nomSaisi) === slugVisiteur(loginAdminValeur())))) {
+        return true;
+      }
+      if (codeSaisi === codeAdminValeur() && (!nomSaisi || (loginAdminValeur() && slugVisiteur(nomSaisi) === slugVisiteur(loginAdminValeur())))) {
         // Responsable : son identifiant + son code responsable (ou le code seul)
         try {
           localStorage.setItem(CLE_ACCES, codeSaisi);
@@ -762,12 +751,45 @@
         document.body.classList.remove("verrouille");
         verrou.hidden = true;
         demarrerApplication();
-        majPiedPage();
-      } else {
-        if (erreur) erreur.textContent = "Code incorrect. Demandez le code à l'organisateur.";
-        champ.value = "";
-        champ.focus();
+        return true;
       }
+      return false;
+    }
+
+    function montrerErreur(nomSaisi, codeSaisi) {
+      var erreur = document.getElementById("verrou-erreur");
+      var champNom = document.getElementById("nom-acces");
+      var champ = document.getElementById("code-acces");
+      var v = visiteurParNom(nomSaisi);
+      if (erreur) {
+        if (v) erreur.textContent = "Code incorrect pour ce nom. Demandez le code à l'organisateur.";
+        else if (nomSaisi) erreur.textContent = "Nom inconnu ou code incorrect. Demandez à l'organisateur de créer votre accès.";
+        else erreur.textContent = "Code incorrect. Demandez le code à l'organisateur.";
+      }
+      if (champ) champ.value = "";
+      if (nomSaisi && champNom) champNom.focus();
+      else if (champ) champ.focus();
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var champNom = document.getElementById("nom-acces");
+      var champ = document.getElementById("code-acces");
+      var erreur = document.getElementById("verrou-erreur");
+      if (erreur) erreur.textContent = "";
+      var nomSaisi = String((champNom && champNom.value) || "").trim();
+      var codeSaisi = String((champ && champ.value) || "").trim();
+      if (traiterConnexion(nomSaisi, codeSaisi)) return;
+      // 2e chance : recharger les données publiées à jour (cache navigateur périmé ?)
+      chargerAgendaFrais()
+        .then(function (frais) {
+          window.AGENDA = frais;
+          if (traiterConnexion(nomSaisi, codeSaisi)) return;
+          montrerErreur(nomSaisi, codeSaisi);
+        })
+        .catch(function () {
+          montrerErreur(nomSaisi, codeSaisi);
+        });
     });
   }
 

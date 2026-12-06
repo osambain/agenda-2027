@@ -369,23 +369,54 @@
 
   // ===== Verrou =====
 
+  function chargerDonneesFrais() {
+    return fetch("assets/data.js?maj=" + Date.now(), { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("fichier data.js inaccessible");
+        return r.text();
+      })
+      .then(function (code) {
+        var contexte = { AGENDA: null };
+        new Function("window", code + "\n;return window.AGENDA;")(contexte);
+        if (!contexte.AGENDA) throw new Error("format de données inattendu");
+        return contexte.AGENDA;
+      });
+  }
+
   function installerVerrouAdmin() {
     var verrou = document.getElementById("verrou");
     var formVerrou = document.getElementById("form-verrou");
     if (!verrou || !formVerrou) return;
+
+    function essayerCode(code) {
+      if (String(code || "") !== codeAdminValeur()) return false;
+      try { localStorage.setItem(CLE_ADMIN, code); } catch (err) { /* ignore */ }
+      document.body.classList.remove("verrouille");
+      verrou.hidden = true;
+      demarrer();
+      return true;
+    }
+
     formVerrou.addEventListener("submit", function (e) {
       e.preventDefault();
       var champ = document.getElementById("code-acces");
       var erreur = document.getElementById("verrou-erreur");
-      if (champ.value === codeAdminValeur()) {
-        try { localStorage.setItem(CLE_ADMIN, champ.value); } catch (err) { /* ignore */ }
-        document.body.classList.remove("verrouille");
-        verrou.hidden = true;
-      } else {
-        if (erreur) erreur.textContent = "Code incorrect.";
-        champ.value = "";
-        champ.focus();
-      }
+      if (erreur) erreur.textContent = "";
+      if (essayerCode(champ.value)) return;
+      // 2e chance : recharger les données publiées à jour (cache navigateur périmé ?)
+      chargerDonneesFrais()
+        .then(function (frais) {
+          window.AGENDA = frais;
+          if (essayerCode(champ.value)) return;
+          if (erreur) erreur.textContent = "Code incorrect.";
+          champ.value = "";
+          champ.focus();
+        })
+        .catch(function () {
+          if (erreur) erreur.textContent = "Code incorrect.";
+          champ.value = "";
+          champ.focus();
+        });
     });
   }
 
