@@ -40,23 +40,6 @@ window.AGENDA = {
       "envoi": "",
       "paiement": "",
       "urssaf": "Trimestre 1"
-    },
-    {
-      "id": "op-1796547541588",
-      "date": "2027-01-25",
-      "dateFin": "2027-01-26",
-      "facture": "",
-      "client": "Netkin",
-      "commentaire": "OP TEST 6",
-      "envoi": "",
-      "paiement": "",
-      "urssaf": "",
-      "societe": "TEST",
-      "ville": "Paris",
-      "lieu": "Hotel Mariott",
-      "region": "Île-de-France",
-      "forfait": "1000",
-      "frais": ""
     }
   ],
   "clients": [
@@ -139,16 +122,6 @@ window.AGENDA = {
     }
   ],
   "evenements": [
-    {
-      "id": "local-1796551175804",
-      "date": "2027-01-04",
-      "dateFin": "2027-01-04",
-      "heure": "",
-      "titre": "TEST",
-      "lieu": "",
-      "categorie": "perso",
-      "description": ""
-    },
     {
       "id": "local-1796548062383",
       "date": "2027-01-16",
