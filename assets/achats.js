@@ -4,6 +4,7 @@
   var CLE_ADMIN = "agenda-2027-admin";
   var CLE_TOKEN = "agenda-2027-token";
   var CLE_ACHATS = "agenda-2027-achats";
+  var CLE_CHARGES = "agenda-2027-charges";
 
   function lireJson(cle, defaut) {
     try {
@@ -217,6 +218,11 @@
       moisMasques: data.moisMasques || [],
       categories: data.categories,
       achats: achatsTriees(),
+      charges: (function () {
+        var loc = lireJson(CLE_CHARGES, null);
+        if (loc && loc.length !== undefined) return loc;
+        return ((window.AGENDA && window.AGENDA.charges) || []).slice();
+      })(),
       ops: (((data.ops) || []).map(migrerOp)).sort(function (a, b) {
         if (a.date !== b.date) return a.date < b.date ? -1 : 1;
         return (a.id || "") < (b.id || "") ? -1 : 1;

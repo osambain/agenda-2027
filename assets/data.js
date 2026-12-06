@@ -39,6 +39,14 @@ window.AGENDA = {
   // Achats professionnels : HT, TVA et TTC. La somme des TVA est la
   // TVA déductible à reporter sur une future déclaration.
   achats: [],
+  // Charges professionnelles : récurrence « Mois » = ×12 par an,
+  // « Année » ou un mois précis = ×1. La ligne Achats est automatique.
+  charges: [
+    { id: "charge-1", objet: "Assurance perte salaire", fournisseur: "Swisslife", prix: "85,24", recurrence: "Mois" },
+    { id: "charge-2", objet: "Responsabilité Civile", fournisseur: "Hiscox", prix: "41,00", recurrence: "Mois" },
+    { id: "charge-3", objet: "Abonnement SNCF", fournisseur: "SNCF", prix: "299,00", recurrence: "Septembre" },
+    { id: "charge-4", objet: "CFE", fournisseur: "Impot", prix: "510,00", recurrence: "Décembre" }
+  ],
   // Fiche de chaque client : ces informations (société, ville, lieu,
   // région, forfait, frais) remplissent automatiquement le formulaire
   // OP quand le client est choisi.

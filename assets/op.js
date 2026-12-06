@@ -7,6 +7,7 @@
   var CLE_SOCIETES = "agenda-2027-societes";
   var CLE_SUPPR = "agenda-2027-suppr";
   var CLE_ACHATS = "agenda-2027-achats";
+  var CLE_CHARGES = "agenda-2027-charges";
 
   function lireJson(cle, defaut) {
     try {
@@ -383,10 +384,17 @@
     return ((window.AGENDA && window.AGENDA.achats) || []).slice();
   }
 
+  function chargesPourExport() {
+    var loc = lireJson(CLE_CHARGES, null);
+    if (loc && loc.length !== undefined) return loc;
+    return ((window.AGENDA && window.AGENDA.charges) || []).slice();
+  }
+
   function construireContenuData() {
     var data = window.AGENDA;
     var exportData = {
       achats: achatsPourExport(),
+      charges: chargesPourExport(),
       titre: data.titre,
       annee: data.annee,
       codeAcces: data.codeAcces,

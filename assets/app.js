@@ -22,6 +22,7 @@
   var CLE_OPS = "agenda-2027-ops";
   var CLE_SOCIETES = "agenda-2027-societes";
   var CLE_ACHATS = "agenda-2027-achats";
+  var CLE_CHARGES = "agenda-2027-charges";
 
   var HTML_BARRE =
     '<div class="barre-ajout">' +
@@ -37,6 +38,7 @@
       '<a class="btn-secondaire btn" href="op.html">Fiches OP</a>' +
       '<a class="btn-secondaire btn" href="tableau-de-bord.html">Tableau de bord</a>' +
       '<a class="btn-secondaire btn" href="achats.html">Achats</a>' +
+      '<a class="btn-secondaire btn" href="charges.html">Charges</a>' +
       '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
     '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
@@ -74,6 +76,12 @@
     var locaux = lireJson(CLE_ACHATS, null);
     if (locaux && locaux.length !== undefined) return locaux;
     return ((window.AGENDA && window.AGENDA.achats) || []).slice();
+  }
+
+  function getCharges() {
+    var locaux = lireJson(CLE_CHARGES, null);
+    if (locaux && locaux.length !== undefined) return locaux;
+    return ((window.AGENDA && window.AGENDA.charges) || []).slice();
   }
 
   function opsTriees() {
@@ -430,6 +438,7 @@
         ops: getOps(),
         clients: getClients(),
         achats: getAchats(),
+        charges: getCharges(),
         evenements: trierEvenements(evenementsFusionnes()).filter(function (ev) {
           return !(ev.id && ev.id.indexOf("op:") === 0);
         }).map(function (ev) {

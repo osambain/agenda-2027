@@ -1,0 +1,319 @@
+(function () {
+  "use strict";
+
+  var CLE_ADMIN = "agenda-2027-admin";
+  var CLE_TOKEN = "agenda-2027-token";
+  var CLE_CHARGES = "agenda-2027-charges";
+  var CLE_ACHATS = "agenda-2027-achats";
+  var CLE_OPS = "agenda-2027-ops";
+
+  function lireJson(cle, defaut) {
+    try {
+      var v = JSON.parse(localStorage.getItem(cle));
+      return v == null ? defaut : v;
+    } catch (e) { return defaut; }
+  }
+
+  function ecrireJson(cle, valeur) {
+    try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* ignore */ }
+  }
+
+  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
+
+  function adminOk() {
+    var code = codeAdminValeur();
+    if (!code) return false;
+    try { return localStorage.getItem(CLE_ADMIN) === code; } catch (e) { return false; }
+  }
+
+  function chargesCourantes() {
+    var loc = lireJson(CLE_CHARGES, null);
+    if (loc && loc.length !== undefined) return loc;
+    return ((window.AGENDA && window.AGENDA.charges) || []).slice();
+  }
+
+  function achatsHT() {
+    var loc = lireJson(CLE_ACHATS, null);
+    var achats = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []);
+    var total = 0;
+    achats.forEach(function (a) { total += parserMontant(a.ht) || 0; });
+    return total;
+  }
+
+  function parserMontant(v) {
+    if (v == null) return null;
+    var s = String(v).replace(/[\s€]/g, "").replace(",", ".");
+    if (!s) return null;
+    var n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+
+  function formaterEuro(n) {
+    return n.toFixed(2).replace(".", ",") + " €";
+  }
+
+  function formaterMontantSaisi(v) {
+    var n = parserMontant(v);
+    return n == null ? "" : n.toFixed(2).replace(".", ",");
+  }
+
+  function escapeHtml(t) {
+    return String(t == null ? "" : t)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function multiplicateur(rec) {
+    return rec === "Mois" ? 12 : 1;
+  }
+
+  function totalLigne(c) {
+    return (parserMontant(c.prix) || 0) * multiplicateur(c.recurrence);
+  }
+
+  var form = document.getElementById("form-charge");
+  var tbody = document.getElementById("tbody-charges");
+  var tfoot = document.getElementById("tfoot-charges");
+
+  function remplirFournisseurs() {
+    var dl = document.getElementById("liste-fournisseurs");
+    if (!dl) return;
+    var noms = [];
+    chargesCourantes().forEach(function (c) {
+      var f = (c.fournisseur || "").trim();
+      if (f && noms.indexOf(f) < 0) noms.push(f);
+    });
+    dl.innerHTML = noms.map(function (n) {
+      return '<option value="' + escapeHtml(n) + '">';
+    }).join("");
+  }
+
+  function renderTable() {
+    var charges = chargesCourantes();
+    var annee = (window.AGENDA && window.AGENDA.annee) || "";
+    var anneeEl = document.getElementById("annee-charges");
+    if (anneeEl) anneeEl.textContent = annee;
+
+    var totalAuto = achatsHT();
+    var totalGeneral = totalAuto;
+
+    tbody.innerHTML = charges.map(function (c) {
+      var total = totalLigne(c);
+      totalGeneral += total;
+      return '<tr>' +
+        '<td>' + escapeHtml(c.objet || "—") + '</td>' +
+        '<td>' + escapeHtml(c.fournisseur || "—") + '</td>' +
+        '<td>' + escapeHtml(c.prix ? formaterEuro(parserMontant(c.prix)) : "—") + '</td>' +
+        '<td>' + escapeHtml(c.recurrence || "—") + '</td>' +
+        '<td><strong>' + formaterEuro(total) + '</strong></td>' +
+        '<td class="actions">' +
+          '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + escapeHtml(c.id) + '">&#9998;&#65039;</button> ' +
+          '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + escapeHtml(c.id) + '">&#128465;</button>' +
+        '</td>' +
+      '</tr>';
+    }).join("") +
+    '<tr class="ligne-auto">' +
+      '<td><strong>Achats HT et frais de déplacement</strong></td>' +
+      '<td>—</td><td>—</td><td>Année (auto)</td>' +
+      '<td><strong>' + formaterEuro(totalAuto) + '</strong></td>' +
+      '<td></td>' +
+    '</tr>';
+
+    tfoot.innerHTML = '<tr><td colspan="4"><strong>Total</strong></td>' +
+      '<td><strong>' + formaterEuro(totalGeneral) + '</strong></td><td></td></tr>' +
+      '<tr><td colspan="4">Par Mois</td>' +
+      '<td><strong>' + formaterEuro(totalGeneral / 12) + '</strong></td><td></td></tr>';
+
+    remplirFournisseurs();
+  }
+
+  tbody.addEventListener("click", function (e) {
+    var bouton = e.target.closest("button[data-action]");
+    if (!bouton) return;
+    var id = bouton.getAttribute("data-id");
+    var charges = chargesCourantes();
+    var charge = null;
+    for (var i = 0; i < charges.length; i++) { if (charges[i].id === id) { charge = charges[i]; break; } }
+    if (!charge) return;
+
+    if (bouton.getAttribute("data-action") === "supprimer") {
+      if (!confirm("Supprimer cette charge ?")) return;
+      ecrireJson(CLE_CHARGES, charges.filter(function (c) { return c.id !== id; }));
+      renderTable();
+      return;
+    }
+
+    document.getElementById("charge-id").value = charge.id;
+    document.getElementById("c-objet").value = charge.objet || "";
+    document.getElementById("c-fournisseur").value = charge.fournisseur || "";
+    document.getElementById("c-prix").value = formaterMontantSaisi(charge.prix);
+    document.getElementById("c-recurrence").value = charge.recurrence || "Mois";
+    document.getElementById("btn-annuler").hidden = false;
+    document.getElementById("titre-formulaire").textContent = "Modifier la charge";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  function viderFormulaire() {
+    form.reset();
+    document.getElementById("charge-id").value = "";
+    document.getElementById("btn-annuler").hidden = true;
+    document.getElementById("titre-formulaire").textContent = "Nouvelle charge";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = document.getElementById("charge-id").value;
+    var objet = document.getElementById("c-objet").value.trim();
+    var prix = document.getElementById("c-prix").value.trim();
+    if (!objet || !prix) return;
+    var chargeData = {
+      objet: objet,
+      fournisseur: document.getElementById("c-fournisseur").value.trim(),
+      prix: prix,
+      recurrence: document.getElementById("c-recurrence").value
+    };
+    var charges = chargesCourantes();
+    if (id) {
+      for (var i = 0; i < charges.length; i++) {
+        if (charges[i].id === id) { chargeData.id = id; charges[i] = chargeData; break; }
+      }
+    } else {
+      chargeData.id = "charge-" + Date.now();
+      charges.push(chargeData);
+    }
+    ecrireJson(CLE_CHARGES, charges);
+    viderFormulaire();
+    renderTable();
+  });
+
+  document.getElementById("btn-annuler").addEventListener("click", viderFormulaire);
+
+  // ----- Publication directe sur GitHub -----
+  function migrerOp(op) {
+    var out = {};
+    for (var k in op) out[k] = op[k];
+    if (!out.client && out.societe) { out.client = out.societe; out.societe = ""; }
+    return out;
+  }
+
+  function donneesLocales(cle, cleData) {
+    var loc = lireJson(cle, null);
+    if (loc && loc.length !== undefined) return loc;
+    return ((window.AGENDA && window.AGENDA[cleData]) || []).slice();
+  }
+
+  function construireContenuData() {
+    var data = window.AGENDA;
+    var exportData = {
+      titre: data.titre,
+      annee: data.annee,
+      codeAcces: data.codeAcces,
+      codeAdmin: data.codeAdmin,
+      moisMasques: data.moisMasques || [],
+      categories: data.categories,
+      achats: donneesLocales(CLE_ACHATS, "achats"),
+      charges: chargesCourantes(),
+      ops: (donneesLocales(CLE_OPS, "ops")).map(migrerOp).sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        return (a.id || "") < (b.id || "") ? -1 : 1;
+      }),
+      clients: (data.clients || data.societes || []),
+      evenements: ((data.evenements) || []).filter(function (ev) {
+        return !(ev.id && ev.id.indexOf("op:") === 0);
+      }).map(function (ev) {
+        return {
+          id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
+          heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
+          categorie: ev.categorie, description: ev.description || ""
+        };
+      })
+    };
+    return "// =====================================================================\n" +
+      "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE CHARGES\n" +
+      "// =====================================================================\n\n" +
+      "window.AGENDA = " + JSON.stringify(exportData, null, 2) + ";\n";
+  }
+
+  function obtenirToken() {
+    var token = "";
+    try { token = localStorage.getItem(CLE_TOKEN) || ""; } catch (e) { /* ignore */ }
+    if (token) return token;
+    var saisie = prompt("Publication directe sur GitHub\n\nCollez votre jeton d'accès personnel (github_pat_...).\nIl sera stocké uniquement sur cet appareil.");
+    if (saisie == null) return null;
+    token = saisie.trim();
+    if (!token) return null;
+    try { localStorage.setItem(CLE_TOKEN, token); } catch (e) { /* ignore */ }
+    return token;
+  }
+
+  document.getElementById("btn-export").addEventListener("click", function () {
+    var token = obtenirToken();
+    if (!token) return;
+    var contenu = construireContenuData();
+    var bouton = document.getElementById("btn-export");
+    bouton.disabled = true;
+    bouton.textContent = "Publication en cours…";
+    var entetes = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    };
+    var url = "https://api.github.com/repos/osambain/agenda-2027/contents/assets/data.js";
+    fetch(url, { headers: entetes })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
+      .then(function (rep) {
+        if (!rep.ok && rep.json.message !== "Not Found") throw new Error(rep.json.message || "Accès refusé (jeton ?)");
+        var corps = {
+          message: "Mise à jour des charges depuis la page web",
+          content: btoa(unescape(encodeURIComponent(contenu)))
+        };
+        if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
+        return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+      })
+      .then(function (rep) {
+        if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");
+        alert("✅ Publié sur GitHub !\n\nLes visiteurs verront la mise à jour dans environ 1 minute.");
+      })
+      .catch(function (err) {
+        alert("Publication impossible : " + err.message + "\n\nLe jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
+        try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
+      })
+      .then(function () {
+        bouton.disabled = false;
+        bouton.textContent = "⬆ Publier sur GitHub";
+      });
+  });
+
+  function installerVerrouAdmin() {
+    var verrou = document.getElementById("verrou");
+    var formVerrou = document.getElementById("form-verrou");
+    formVerrou.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var champ = document.getElementById("code-acces");
+      var erreur = document.getElementById("verrou-erreur");
+      if (champ.value === codeAdminValeur()) {
+        try { localStorage.setItem(CLE_ADMIN, champ.value); } catch (err) { /* ignore */ }
+        document.body.classList.remove("verrouille");
+        verrou.hidden = true;
+      } else {
+        if (erreur) erreur.textContent = "Code incorrect.";
+        champ.value = "";
+        champ.focus();
+      }
+    });
+  }
+
+  installerVerrouAdmin();
+  if (!adminOk()) {
+    document.body.classList.add("verrouille");
+    var verrou = document.getElementById("verrou");
+    if (verrou) verrou.hidden = false;
+    var champ = document.getElementById("code-acces");
+    if (champ) champ.focus();
+    var barre = document.querySelector(".barre-ajout");
+    if (barre) barre.remove();
+  }
+
+  renderTable();
+})();

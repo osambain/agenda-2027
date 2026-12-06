@@ -481,6 +481,7 @@ button,
 .statut-facture { background: #dbeafe; color: #1e40af; }
 .statut-attente { background: #ffedd5; color: #9a3412; }
 .table-evenements tfoot td { font-weight: 700; background: #f8fafc; }
+.table-evenements tr.ligne-auto td { background: #eff6ff; }
 main > .panneau { margin-bottom: 16px; }
 .table-evenements {
   width: 100%;

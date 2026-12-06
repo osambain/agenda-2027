@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Charges pro — Agenda 2027</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Espace responsable</h2>
+      <p>Charges professionnelles — réservé au responsable.<br>Merci de saisir le code responsable.</p>
+      <input type="password" id="code-acces" placeholder="Code responsable" autocomplete="off" required>
+      <button type="submit" class="btn-primaire">Ouvrir les charges</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
+  <header class="site">
+    <h1>Charges pro</h1>
+    <p class="sous-titre">Récurrence « Mois » = ×12 · « Année » ou un mois précis = ×1 · la ligne Achats est alimentée automatiquement</p>
+  </header>
+
+  <main>
+    <div class="barre-ajout">
+      <a class="btn-secondaire btn" href="index.html">&#8592; Retour au planning</a>
+      <a class="btn-secondaire btn" href="op.html">Fiches OP</a>
+      <a class="btn-secondaire btn" href="tableau-de-bord.html">Tableau de bord</a>
+      <a class="btn-secondaire btn" href="achats.html">Achats</a>
+      <button type="button" id="btn-export" class="btn-primaire">&#11014; Publier sur GitHub</button>
+    </div>
+
+    <div class="admin-layout empile">
+      <section class="panneau">
+        <h2 id="titre-formulaire">Nouvelle charge</h2>
+        <form id="form-charge">
+          <input type="hidden" id="charge-id">
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="c-objet">Objet *</label>
+              <input type="text" id="c-objet" maxlength="60" required placeholder="Assurance, abonnement…">
+            </div>
+            <div class="champ">
+              <label for="c-fournisseur">Fournisseur</label>
+              <input type="text" id="c-fournisseur" maxlength="60" list="liste-fournisseurs" placeholder="Swisslife, Hiscox…">
+              <datalist id="liste-fournisseurs"></datalist>
+            </div>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="c-prix">Prix (€) *</label>
+              <input type="text" id="c-prix" inputmode="decimal" maxlength="20" required placeholder="0,00">
+            </div>
+            <div class="champ">
+              <label for="c-recurrence">Récurrence</label>
+              <select id="c-recurrence">
+                <option>Mois</option>
+                <option>Année</option>
+                <option>Janvier</option>
+                <option>Février</option>
+                <option>Mars</option>
+                <option>Avril</option>
+                <option>Mai</option>
+                <option>Juin</option>
+                <option>Septembre</option>
+                <option>Octobre</option>
+                <option>Novembre</option>
+                <option>Décembre</option>
+              </select>
+            </div>
+          </div>
+          <div class="boutons">
+            <button type="submit" class="btn-primaire" id="btn-enregistrer">Enregistrer la charge</button>
+            <button type="button" class="btn-secondaire" id="btn-annuler" hidden>Annuler</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panneau">
+        <h2>Charges <span id="annee-charges"></span></h2>
+        <div style="overflow-x:auto;">
+          <table class="table-evenements">
+            <thead>
+              <tr>
+                <th>Objet</th>
+                <th>Fournisseur</th>
+                <th>Prix</th>
+                <th>Récurrence</th>
+                <th>Total à l'Année</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-charges"></tbody>
+            <tfoot id="tfoot-charges"></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    <p>La ligne « Achats HT et frais de déplacement » reprend automatiquement le total HT de la page Achats.</p>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/charges.js"></script>
+</body>
+</html>
