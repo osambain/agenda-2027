@@ -12,8 +12,9 @@
   <div id="verrou" class="verrou" hidden>
     <form id="form-verrou" class="verrou-carte">
       <h2>Page protégée</h2>
-      <p>Ce planning est réservé aux personnes autorisées.<br>Merci de saisir le code d'accès qui vous a été communiqué.</p>
-      <input type="password" id="code-acces" placeholder="Code d'accès" autocomplete="off" required>
+      <p>Ce planning est réservé aux personnes autorisées.<br>Merci de saisir votre nom puis le code qui vous a été communiqué.</p>
+      <input type="text" id="nom-acces" placeholder="Nom de famille" autocomplete="username" required>
+      <input type="password" id="code-acces" placeholder="Code d'accès" autocomplete="current-password" required>
       <button type="submit" class="btn-primaire">Consulter le planning</button>
       <p id="verrou-erreur" class="verrou-erreur"></p>
       <p class="verrou-maj"><a href="#" id="lien-maj-verrou">⟳ Vérifier les mises à jour</a></p>

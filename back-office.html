@@ -52,13 +52,13 @@
 
       <section class="panneau">
         <h2>Codes visiteurs</h2>
-        <p class="note">Chaque visiteur reçoit son <strong>nom</strong> et son <strong>code personnel</strong> : quand il ouvre le planning avec son code, « Connecté : son nom » s'affiche en bas de page et sa consultation est comptée.</p>
+        <p class="note">Chaque visiteur reçoit son <strong>nom de famille (login)</strong> et son <strong>code (mot de passe)</strong> : sur l'écran d'accueil du planning il saisit les deux. Si le nom est bien dans cette liste et le code correspond, « Connecté : son nom » s'affiche en bas de page et sa consultation est comptée.</p>
         <form id="form-visiteur">
           <input type="hidden" id="visiteur-index" value="">
           <div class="champ-ligne">
             <div class="champ">
-              <label for="bo-nom">Nom du visiteur *</label>
-              <input type="text" id="bo-nom" maxlength="60" required placeholder="Prénom Nom">
+              <label for="bo-nom">Nom de famille (login) *</label>
+              <input type="text" id="bo-nom" maxlength="60" required placeholder="ex. Dupont">
             </div>
             <div class="champ">
               <label for="bo-code">Code d'accès *</label>

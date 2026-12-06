@@ -106,6 +106,16 @@
     return null;
   }
 
+  function visiteurParNom(nom) {
+    var cible = slugVisiteur(nom);
+    if (!cible || cible === "visiteur") return null;
+    var liste = getVisiteurs();
+    for (var i = 0; i < liste.length; i++) {
+      if (slugVisiteur(liste[i].nom) === cible) return liste[i];
+    }
+    return null;
+  }
+
   function slugVisiteur(nom) {
     return String(nom || "")
       .toLowerCase()
@@ -115,6 +125,9 @@
   }
 
   function nomConnecte() {
+    var nom = "";
+    try { nom = localStorage.getItem(CLE_NOM) || ""; } catch (e) { /* ignore */ }
+    if (nom) return nom;
     var code = "";
     try { code = localStorage.getItem(CLE_ACCES) || ""; } catch (e) { /* ignore */ }
     var v = visiteurDeCode(code);
@@ -715,20 +728,51 @@
     if (!verrou || !form) return;
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      var champNom = document.getElementById("nom-acces");
       var champ = document.getElementById("code-acces");
       var erreur = document.getElementById("verrou-erreur");
-      if (champ.value === codeAccesValeur() || champ.value === codeAdminValeur() || visiteurDeCode(champ.value)) {
-        try { localStorage.setItem(CLE_ACCES, champ.value); } catch (err) { /* stockage indisponible */ }
-        var v = visiteurDeCode(champ.value);
+      var nomSaisi = String(champNom.value || "").trim();
+      var codeSaisi = String(champ.value || "").trim();
+      var v = visiteurParNom(nomSaisi);
+      if (v && v.code === codeSaisi) {
+        // Connexion nominative : nom enregistré au back office + code personnel
         try {
-          if (v) localStorage.setItem(CLE_NOM, v.nom || "");
-          else localStorage.removeItem(CLE_NOM);
+          localStorage.setItem(CLE_ACCES, codeSaisi);
+          localStorage.setItem(CLE_NOM, v.nom || "");
         } catch (err) { /* stockage indisponible */ }
         document.body.classList.remove("verrouille");
         verrou.hidden = true;
         demarrerApplication();
         majPiedPage();
         enregistrerConsultation();
+      } else if (v) {
+        if (erreur) erreur.textContent = "Code incorrect pour ce nom. Demandez le code à l'organisateur.";
+        champ.value = "";
+        champ.focus();
+      } else if (nomSaisi) {
+        if (erreur) erreur.textContent = "Nom inconnu. Demandez à l'organisateur de créer votre accès.";
+        champNom.focus();
+      } else if (codeSaisi === codeAdminValeur()) {
+        // Responsable : code responsable seul suffit
+        try {
+          localStorage.setItem(CLE_ACCES, codeSaisi);
+          localStorage.setItem(CLE_ADMIN, codeSaisi);
+          localStorage.removeItem(CLE_NOM);
+        } catch (err) { /* stockage indisponible */ }
+        document.body.classList.remove("verrouille");
+        verrou.hidden = true;
+        demarrerApplication();
+        majPiedPage();
+      } else if (codeSaisi === codeAccesValeur()) {
+        // Code générique (accès sans identification nominative)
+        try {
+          localStorage.setItem(CLE_ACCES, codeSaisi);
+          localStorage.removeItem(CLE_NOM);
+        } catch (err) { /* stockage indisponible */ }
+        document.body.classList.remove("verrouille");
+        verrou.hidden = true;
+        demarrerApplication();
+        majPiedPage();
       } else {
         if (erreur) erreur.textContent = "Code incorrect. Demandez le code à l'organisateur.";
         champ.value = "";
@@ -775,7 +819,9 @@
       var verrou = document.getElementById("verrou");
       if (verrou) verrou.hidden = false;
       var champ = document.getElementById("code-acces");
-      if (champ) { champ.value = ""; champ.focus(); }
+      var champNom = document.getElementById("nom-acces");
+      if (champ) { champ.value = ""; }
+      if (champNom) { champNom.value = ""; champNom.focus(); } else if (champ) { champ.focus(); }
     });
   }
 
