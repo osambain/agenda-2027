@@ -23,6 +23,10 @@
   var CLE_SOCIETES = "agenda-2027-societes";
   var CLE_ACHATS = "agenda-2027-achats";
   var CLE_CHARGES = "agenda-2027-charges";
+  var CLE_VISITEURS = "agenda-2027-visiteurs";
+  var CLE_NOM = "agenda-2027-nom";
+  var ABACUS_BASE = "https://abacus.jasoncameron.dev";
+  var ABACUS_NS = "agenda-2027-osambain";
 
   var HTML_BARRE =
     '<div class="barre-ajout">' +
@@ -40,6 +44,7 @@
         '<a class="btn-secondaire btn" href="tableau-de-bord.html">Tableau de bord</a>' +
         '<a class="btn-secondaire btn" href="achats.html">Achats</a>' +
         '<a class="btn-secondaire btn" href="charges.html">Charges</a>' +
+        '<a class="btn-secondaire btn" href="back-office.html">Mots de passe</a>' +
         '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
       '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
@@ -85,6 +90,37 @@
     return ((window.AGENDA && window.AGENDA.charges) || []).slice();
   }
 
+  function getVisiteurs() {
+    var locaux = lireJson(CLE_VISITEURS, null);
+    if (locaux && locaux.length !== undefined) return locaux;
+    return ((window.AGENDA && window.AGENDA.visiteurs) || []).slice();
+  }
+
+  function visiteurDeCode(code) {
+    var c = String(code || "").trim();
+    if (!c) return null;
+    var liste = getVisiteurs();
+    for (var i = 0; i < liste.length; i++) {
+      if (String(liste[i].code || "").trim() === c) return liste[i];
+    }
+    return null;
+  }
+
+  function slugVisiteur(nom) {
+    return String(nom || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "visiteur";
+  }
+
+  function nomConnecte() {
+    var code = "";
+    try { code = localStorage.getItem(CLE_ACCES) || ""; } catch (e) { /* ignore */ }
+    var v = visiteurDeCode(code);
+    return v ? (v.nom || "") : "";
+  }
+
   function opsTriees() {
     return getOps().slice().sort(function (a, b) {
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
@@ -96,9 +132,12 @@
   function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
 
   function accesOk() {
-    var code = codeAccesValeur();
-    if (!code) return true;
-    try { return localStorage.getItem(CLE_ACCES) === code; } catch (e) { return true; }
+    var code = "";
+    try { code = localStorage.getItem(CLE_ACCES) || ""; } catch (e) { /* ignore */ }
+    if (!codeAccesValeur()) return true;
+    if (code === codeAccesValeur()) return true;
+    if (code === codeAdminValeur()) return true;
+    return !!visiteurDeCode(code);
   }
 
   function adminOk() {
@@ -440,8 +479,10 @@
         annee: data.annee,
         codeAcces: data.codeAcces,
         codeAdmin: data.codeAdmin,
+        dateMaj: new Date().toISOString(),
         moisMasques: masquesRuntime.slice().sort(function (a, b) { return a - b; }),
         categories: data.categories,
+        visiteurs: getVisiteurs(),
         ops: getOps(),
         clients: getClients(),
         achats: getAchats(),
@@ -616,6 +657,58 @@
     }
   }
 
+  // ===== Pied de page : dernière mise à jour + visiteur connecté =====
+
+  function formaterDateFr(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try {
+      return d.toLocaleString("fr-FR", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    } catch (e) {
+      var p = function (n) { return (n < 10 ? "0" : "") + n; };
+      return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() +
+        " à " + p(d.getHours()) + ":" + p(d.getMinutes());
+    }
+  }
+
+  function majPiedPage() {
+    var emplMaj = document.getElementById("derniere-maj");
+    if (emplMaj) {
+      var iso = (window.AGENDA && window.AGENDA.dateMaj) || "";
+      if (iso) {
+        emplMaj.textContent = "Dernière mise à jour : " + formaterDateFr(iso);
+        emplMaj.hidden = false;
+      } else {
+        emplMaj.hidden = true;
+      }
+    }
+    var emplNom = document.getElementById("nom-visiteur");
+    if (emplNom) {
+      var nom = adminOk() ? "Responsable" : nomConnecte();
+      if (nom) {
+        emplNom.textContent = "Connecté : " + nom;
+        emplNom.hidden = false;
+      } else {
+        emplNom.hidden = true;
+      }
+    }
+  }
+
+  // ===== Suivi des consultations (compteur externe Abacus, sans inscription) =====
+
+  function enregistrerConsultation() {
+    var nom = nomConnecte();
+    if (!nom) return; // code générique ou responsable : pas de suivi nominatif
+    try {
+      fetch(ABACUS_BASE + "/hit/" + ABACUS_NS + "/" + encodeURIComponent(slugVisiteur(nom)), {
+        cache: "no-store"
+      }).catch(function () { /* service indisponible : on ignore */ });
+    } catch (e) { /* ignore */ }
+  }
+
   function installerVerrou() {
     var verrou = document.getElementById("verrou");
     var form = document.getElementById("form-verrou");
@@ -624,11 +717,18 @@
       e.preventDefault();
       var champ = document.getElementById("code-acces");
       var erreur = document.getElementById("verrou-erreur");
-      if (champ.value === codeAccesValeur()) {
+      if (champ.value === codeAccesValeur() || champ.value === codeAdminValeur() || visiteurDeCode(champ.value)) {
         try { localStorage.setItem(CLE_ACCES, champ.value); } catch (err) { /* stockage indisponible */ }
+        var v = visiteurDeCode(champ.value);
+        try {
+          if (v) localStorage.setItem(CLE_NOM, v.nom || "");
+          else localStorage.removeItem(CLE_NOM);
+        } catch (err) { /* stockage indisponible */ }
         document.body.classList.remove("verrouille");
         verrou.hidden = true;
         demarrerApplication();
+        majPiedPage();
+        enregistrerConsultation();
       } else {
         if (erreur) erreur.textContent = "Code incorrect. Demandez le code à l'organisateur.";
         champ.value = "";
@@ -668,6 +768,7 @@
       try {
         localStorage.removeItem(CLE_ACCES);
         localStorage.removeItem(CLE_ADMIN);
+        localStorage.removeItem(CLE_NOM);
       } catch (err) { /* ignore */ }
       appliquerModeAdmin();
       document.body.classList.add("verrouille");
@@ -698,6 +799,7 @@
     renderAnnee();
     installerClicsPlanner();
     appliquerModeAdmin();
+    majPiedPage();
   }
 
   function initialiser() {
@@ -714,6 +816,7 @@
       return;
     }
     demarrerApplication();
+    enregistrerConsultation();
   }
 
   window.AgendaUI = {

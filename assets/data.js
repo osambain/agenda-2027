@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNEES DE L'AGENDA 2027
 // =====================================================================
 
 window.AGENDA = {
@@ -7,6 +7,7 @@ window.AGENDA = {
   "annee": 2027,
   "codeAcces": "agenda2027",
   "codeAdmin": "admin2027",
+  "dateMaj": "2026-12-06T11:43:56.170Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -22,6 +23,7 @@ window.AGENDA = {
       "couleur": "#2563eb"
     }
   },
+  "visiteurs": [],
   "ops": [
     {
       "id": "op-1796494398490",

@@ -215,8 +215,14 @@
       annee: data.annee,
       codeAcces: data.codeAcces,
       codeAdmin: data.codeAdmin,
+      dateMaj: new Date().toISOString(),
       moisMasques: data.moisMasques || [],
       categories: data.categories,
+      visiteurs: (function () {
+        var loc = lireJson("agenda-2027-visiteurs", null);
+        if (loc && loc.length !== undefined) return loc;
+        return (data.visiteurs || []).slice();
+      })(),
       achats: achatsTriees(),
       charges: (function () {
         var loc = lireJson(CLE_CHARGES, null);

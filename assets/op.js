@@ -399,8 +399,14 @@
       annee: data.annee,
       codeAcces: data.codeAcces,
       codeAdmin: data.codeAdmin,
+      dateMaj: new Date().toISOString(),
       moisMasques: data.moisMasques || [],
       categories: data.categories,
+      visiteurs: (function () {
+        var loc = lireJson("agenda-2027-visiteurs", null);
+        if (loc && loc.length !== undefined) return loc;
+        return (data.visiteurs || []).slice();
+      })(),
       ops: opsTriees().map(function (op) {
         var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "", envoi: op.envoi || "", paiement: op.paiement || "", urssaf: op.urssaf || "" };
         CHAMPS_CLIENT.forEach(function (cle) { out[cle] = op[cle] || ""; });

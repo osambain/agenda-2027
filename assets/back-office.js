@@ -1,0 +1,387 @@
+(function () {
+  "use strict";
+
+  var CLE_ADMIN = "agenda-2027-admin";
+  var CLE_TOKEN = "agenda-2027-token";
+  var CLE_VISITEURS = "agenda-2027-visiteurs";
+  var CLE_ADMIN_PENDING = "agenda-2027-code-admin-pending";
+  var CLE_AJOUTS = "agenda-2027-ajouts";
+  var CLE_SUPPR = "agenda-2027-suppr";
+  var CLE_OPS = "agenda-2027-ops";
+  var CLE_SOCIETES = "agenda-2027-societes";
+  var CLE_ACHATS = "agenda-2027-achats";
+  var CLE_CHARGES = "agenda-2027-charges";
+  var ABACUS_BASE = "https://abacus.jasoncameron.dev";
+  var ABACUS_NS = "agenda-2027-osambain";
+
+  function lireJson(cle, defaut) {
+    try {
+      var v = JSON.parse(localStorage.getItem(cle));
+      return v == null ? defaut : v;
+    } catch (e) { return defaut; }
+  }
+
+  function ecrireJson(cle, valeur) {
+    try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* ignore */ }
+  }
+
+  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
+
+  function adminOk() {
+    var code = codeAdminValeur();
+    if (!code) return false;
+    try { return localStorage.getItem(CLE_ADMIN) === code; } catch (e) { return false; }
+  }
+
+  function escapeHtml(texte) {
+    return String(texte == null ? "" : texte)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function slugVisiteur(nom) {
+    return String(nom || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "visiteur";
+  }
+
+  // Un code responsable modifié mais pas encore publié reste valable sur cet appareil
+  function appliquerCodeAdminPending() {
+    var p = "";
+    try { p = localStorage.getItem(CLE_ADMIN_PENDING) || ""; } catch (e) { /* ignore */ }
+    if (p && window.AGENDA) window.AGENDA.codeAdmin = p;
+  }
+
+  // ===== Visiteurs =====
+
+  function visiteursCourants() {
+    var loc = lireJson(CLE_VISITEURS, null);
+    if (loc && loc.length !== undefined) return loc;
+    return ((window.AGENDA && window.AGENDA.visiteurs) || []).slice();
+  }
+
+  function sauverVisiteurs(liste) {
+    liste = liste.filter(function (v) { return v && String(v.nom || "").trim() && String(v.code || "").trim(); });
+    ecrireJson(CLE_VISITEURS, liste);
+    if (window.AGENDA) window.AGENDA.visiteurs = liste;
+    rendreTableVisiteurs();
+    rendreConsultations();
+  }
+
+  function rendreTableVisiteurs() {
+    var tbody = document.getElementById("tbody-visiteurs");
+    if (!tbody) return;
+    var liste = visiteursCourants();
+    if (!liste.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="vide">Aucun visiteur personnalisé pour le moment.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = liste.map(function (v, i) {
+      return '<tr>' +
+        '<td>' + escapeHtml(v.nom) + '</td>' +
+        '<td><code>' + escapeHtml(v.code) + '</code></td>' +
+        '<td class="ligne-actions">' +
+          '<button type="button" class="btn-mini" data-action="modifier" data-index="' + i + '">Modifier</button> ' +
+          '<button type="button" class="btn-mini btn-danger" data-action="supprimer" data-index="' + i + '">Supprimer</button>' +
+        '</td></tr>';
+    }).join("");
+  }
+
+  function rendreConsultations() {
+    var tbody = document.getElementById("tbody-consultations");
+    if (!tbody) return;
+    var liste = visiteursCourants();
+    if (!liste.length) {
+      tbody.innerHTML = '<tr><td colspan="2" class="vide">Aucun visiteur personnalisé pour le moment.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = liste.map(function (v) {
+      return '<tr><td>' + escapeHtml(v.nom) + '</td><td data-slug="' + escapeHtml(slugVisiteur(v.nom)) + '">…</td></tr>';
+    }).join("");
+    Array.prototype.forEach.call(tbody.querySelectorAll("td[data-slug]"), function (cellule) {
+      var slug = cellule.getAttribute("data-slug");
+      fetch(ABACUS_BASE + "/get/" + ABACUS_NS + "/" + encodeURIComponent(slug), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("indisponible"); return r.json(); })
+        .then(function (j) {
+          if (cellule.getAttribute("data-slug") !== slug) return;
+          var n = (j && typeof j.value === "number") ? j.value : null;
+          cellule.textContent = n == null ? "—" : n + " ouverture" + (n === 1 ? "" : "s");
+        })
+        .catch(function () {
+          if (cellule.getAttribute("data-slug") !== slug) return;
+          cellule.textContent = "—";
+        });
+    });
+  }
+
+  function viderFormulaireVisiteur() {
+    document.getElementById("visiteur-index").value = "";
+    document.getElementById("bo-nom").value = "";
+    document.getElementById("bo-code").value = "";
+    document.getElementById("btn-visiteur").textContent = "+ Ajouter le visiteur";
+    document.getElementById("btn-annuler").hidden = true;
+  }
+
+  function installerFormVisiteur() {
+    var form = document.getElementById("form-visiteur");
+    if (!form) return;
+
+    document.getElementById("btn-generer").addEventListener("click", function () {
+      var nom = document.getElementById("bo-nom").value.trim();
+      var base = slugVisiteur(nom).replace(/-+/g, "");
+      document.getElementById("bo-code").value = (base || "visiteur") + "2027";
+    });
+
+    document.getElementById("btn-annuler").addEventListener("click", viderFormulaireVisiteur);
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var nom = document.getElementById("bo-nom").value.trim();
+      var code = document.getElementById("bo-code").value.trim();
+      if (!nom || !code) return;
+      var liste = visiteursCourants();
+      var indexTexte = document.getElementById("visiteur-index").value;
+      var enModification = indexTexte !== "";
+      var index = enModification ? parseInt(indexTexte, 10) : -1;
+
+      // unicité du code
+      for (var i = 0; i < liste.length; i++) {
+        if (String(liste[i].code).toLowerCase() === code.toLowerCase() && i !== index) {
+          alert("Ce code est déjà utilisé par « " + liste[i].nom + " ». Choisissez un autre code.");
+          return;
+        }
+      }
+
+      if (enModification && liste[index]) {
+        liste[index] = { nom: nom, code: code };
+      } else {
+        liste.push({ nom: nom, code: code });
+      }
+      sauverVisiteurs(liste);
+      viderFormulaireVisiteur();
+      alert(enModification
+        ? "Visiteur modifié. Pensez à « Publier sur GitHub » pour l'appliquer aux visiteurs."
+        : "Visiteur ajouté. Communiquez-lui son code : « " + code + " ».\n\nPensez à « Publier sur GitHub » pour l'activer.");
+    });
+
+    var tbody = document.getElementById("tbody-visiteurs");
+    tbody.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      var index = parseInt(btn.getAttribute("data-index"), 10);
+      var liste = visiteursCourants();
+      var v = liste[index];
+      if (!v) return;
+      if (btn.getAttribute("data-action") === "supprimer") {
+        if (!confirm("Supprimer l'accès de « " + v.nom + " » ?\n\nCe visiteur ne pourra plus ouvrir le planning après publication.")) return;
+        liste.splice(index, 1);
+        sauverVisiteurs(liste);
+      } else {
+        document.getElementById("visiteur-index").value = String(index);
+        document.getElementById("bo-nom").value = v.nom;
+        document.getElementById("bo-code").value = v.code;
+        document.getElementById("btn-visiteur").textContent = "Enregistrer les modifications";
+        document.getElementById("btn-annuler").hidden = false;
+        document.getElementById("bo-nom").focus();
+      }
+    });
+  }
+
+  // ===== Code responsable =====
+
+  function installerFormAdmin() {
+    var form = document.getElementById("form-admin");
+    if (!form) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c1 = document.getElementById("bo-admin").value;
+      var c2 = document.getElementById("bo-admin2").value;
+      var msg = document.getElementById("msg-admin");
+      if (c1 !== c2) { alert("Les deux codes ne sont pas identiques."); return; }
+      if (c1.trim().length < 4) { alert("Le code doit contenir au moins 4 caractères."); return; }
+      window.AGENDA.codeAdmin = c1.trim();
+      try { localStorage.setItem(CLE_ADMIN_PENDING, c1.trim()); } catch (err) { /* ignore */ }
+      if (msg) msg.textContent = "Nouveau code enregistré sur cet appareil. Publiez pour l'appliquer partout (votre code actuel continue de fonctionner ici).";
+      document.getElementById("bo-admin").value = "";
+      document.getElementById("bo-admin2").value = "";
+    });
+  }
+
+  // ===== Export + publication (données complètes, rien n'est perdu) =====
+
+  function opsCourantesExport() {
+    var loc = lireJson(CLE_OPS, null);
+    var base = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.ops) || []).slice();
+    return base.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.id || "") < (b.id || "") ? -1 : 1;
+    });
+  }
+
+  function clientsCourantsExport() {
+    var loc = lireJson(CLE_SOCIETES, null);
+    if (loc && loc.length !== undefined) return loc;
+    return ((window.AGENDA && (window.AGENDA.clients || window.AGENDA.societes)) || []).slice();
+  }
+
+  function evenementsExport() {
+    var suppr = {};
+    lireJson(CLE_SUPPR, []).forEach(function (id) { suppr[id] = true; });
+    var resultat = (((window.AGENDA && window.AGENDA.evenements) || [])).filter(function (ev) {
+      return ev && ev.id && !suppr[ev.id] && !(ev.id.indexOf("op:") === 0);
+    });
+    var vus = {};
+    resultat = resultat.filter(function (ev) {
+      if (vus[ev.id]) return false;
+      vus[ev.id] = true;
+      return true;
+    });
+    lireJson(CLE_AJOUTS, []).forEach(function (ev) {
+      if (ev && ev.id && !vus[ev.id] && !(ev.id.indexOf("op:") === 0)) {
+        vus[ev.id] = true;
+        resultat.push(ev);
+      }
+    });
+    return resultat.map(function (ev) {
+      return {
+        id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
+        heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
+        categorie: ev.categorie, description: ev.description || ""
+      };
+    });
+  }
+
+  function construireContenuData() {
+    var data = window.AGENDA;
+    var exportData = {
+      titre: data.titre,
+      annee: data.annee,
+      codeAcces: data.codeAcces,
+      codeAdmin: data.codeAdmin,
+      dateMaj: new Date().toISOString(),
+      moisMasques: (data.moisMasques || []).slice().sort(function (a, b) { return a - b; }),
+      categories: data.categories,
+      visiteurs: visiteursCourants(),
+      ops: opsCourantesExport(),
+      clients: clientsCourantsExport(),
+      achats: (function () {
+        var loc = lireJson(CLE_ACHATS, null);
+        if (loc && loc.length !== undefined) return loc;
+        return ((window.AGENDA && window.AGENDA.achats) || []).slice();
+      })(),
+      charges: (function () {
+        var loc = lireJson(CLE_CHARGES, null);
+        if (loc && loc.length !== undefined) return loc;
+        return ((window.AGENDA && window.AGENDA.charges) || []).slice();
+      })(),
+      evenements: evenementsExport()
+    };
+    return "// =====================================================================\n" +
+      "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE BACK OFFICE\n" +
+      "// =====================================================================\n\n" +
+      "window.AGENDA = " + JSON.stringify(exportData, null, 2) + ";\n";
+  }
+
+  function obtenirToken() {
+    var token = "";
+    try { token = localStorage.getItem(CLE_TOKEN) || ""; } catch (e) { /* ignore */ }
+    if (token) return token;
+    var saisie = prompt("Publication directe sur GitHub\n\nCollez votre jeton d'accès personnel (github_pat_...).\nIl sera stocké uniquement sur cet appareil.");
+    if (saisie == null) return null;
+    token = saisie.trim();
+    if (!token) return null;
+    try { localStorage.setItem(CLE_TOKEN, token); } catch (e) { /* ignore */ }
+    return token;
+  }
+
+  function publierSurGitHub() {
+    var token = obtenirToken();
+    if (!token) return;
+    var contenu = construireContenuData();
+    var bouton = document.getElementById("btn-export");
+    bouton.disabled = true;
+    bouton.textContent = "Publication en cours…";
+    var entetes = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    };
+    var url = "https://api.github.com/repos/osambain/agenda-2027/contents/assets/data.js";
+    fetch(url, { headers: entetes })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
+      .then(function (rep) {
+        if (!rep.ok && rep.json.message !== "Not Found") throw new Error(rep.json.message || "Accès refusé (jeton ?)");
+        var corps = {
+          message: "Mise à jour des mots de passe depuis le back office",
+          content: btoa(unescape(encodeURIComponent(contenu)))
+        };
+        if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
+        return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+      })
+      .then(function (rep) {
+        if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");
+        try { localStorage.removeItem(CLE_ADMIN_PENDING); } catch (e) { /* ignore */ }
+        document.getElementById("msg-admin").textContent = "";
+        alert("✅ Publié sur GitHub !\n\nLes nouveaux codes et la date de mise à jour seront actifs dans environ 1 minute.");
+      })
+      .catch(function (err) {
+        alert("Publication impossible : " + err.message + "\n\nLe jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
+        try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
+      })
+      .then(function () {
+        bouton.disabled = false;
+        bouton.textContent = "⬆ Publier sur GitHub";
+      });
+  }
+
+  // ===== Verrou =====
+
+  function installerVerrouAdmin() {
+    var verrou = document.getElementById("verrou");
+    var formVerrou = document.getElementById("form-verrou");
+    if (!verrou || !formVerrou) return;
+    formVerrou.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var champ = document.getElementById("code-acces");
+      var erreur = document.getElementById("verrou-erreur");
+      if (champ.value === codeAdminValeur()) {
+        try { localStorage.setItem(CLE_ADMIN, champ.value); } catch (err) { /* ignore */ }
+        document.body.classList.remove("verrouille");
+        verrou.hidden = true;
+      } else {
+        if (erreur) erreur.textContent = "Code incorrect.";
+        champ.value = "";
+        champ.focus();
+      }
+    });
+  }
+
+  function demarrer() {
+    rendreTableVisiteurs();
+    rendreConsultations();
+    installerFormVisiteur();
+    installerFormAdmin();
+    var apercu = document.getElementById("apercu-code-generique");
+    if (apercu && window.AGENDA) apercu.textContent = window.AGENDA.codeAcces || "(aucun)";
+  }
+
+  document.getElementById("btn-export").addEventListener("click", publierSurGitHub);
+  document.getElementById("btn-refresh-consult").addEventListener("click", rendreConsultations);
+
+  installerVerrouAdmin();
+  appliquerCodeAdminPending();
+  if (adminOk()) {
+    demarrer();
+  } else {
+    document.body.classList.add("verrouille");
+    var verrou = document.getElementById("verrou");
+    if (verrou) verrou.hidden = false;
+    var champ = document.getElementById("code-acces");
+    if (champ) champ.focus();
+    var barre = document.querySelector(".barre-ajout");
+    if (barre) barre.remove();
+  }
+})();

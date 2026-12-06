@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Back office — Agenda 2027</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Back office</h2>
+      <p>Gestion des mots de passe — réservé au responsable.<br>Merci de saisir le code responsable.</p>
+      <input type="password" id="code-acces" placeholder="Code responsable" autocomplete="off" required>
+      <button type="submit" class="btn-primaire">Ouvrir le back office</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
+  <header class="site">
+    <h1>Back office</h1>
+    <p class="sous-titre">Codes d'accès des visiteurs, code responsable et suivi des consultations</p>
+  </header>
+
+  <main>
+    <div class="barre-ajout">
+      <a class="btn-secondaire btn" href="index.html">&#8592; Retour au planning</a>
+      <a class="btn-secondaire btn" href="tableau-de-bord.html">Tableau de bord</a>
+      <button type="button" id="btn-export" class="btn-primaire">&#11014; Publier sur GitHub</button>
+    </div>
+
+    <div class="admin-layout empile">
+      <section class="panneau">
+        <h2>Code responsable</h2>
+        <p class="note">Le code responsable ouvre le mode responsable sur le planning et toutes les pages de gestion.</p>
+        <form id="form-admin">
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="bo-admin">Nouveau code responsable *</label>
+              <input type="password" id="bo-admin" autocomplete="new-password" required minlength="4">
+            </div>
+            <div class="champ">
+              <label for="bo-admin2">Confirmer *</label>
+              <input type="password" id="bo-admin2" autocomplete="new-password" required minlength="4">
+            </div>
+          </div>
+          <button type="submit" class="btn-primaire">Modifier le code responsable</button>
+          <p id="msg-admin" class="note"></p>
+        </form>
+      </section>
+
+      <section class="panneau">
+        <h2>Codes visiteurs</h2>
+        <p class="note">Chaque visiteur reçoit son <strong>nom</strong> et son <strong>code personnel</strong> : quand il ouvre le planning avec son code, « Connecté : son nom » s'affiche en bas de page et sa consultation est comptée.</p>
+        <form id="form-visiteur">
+          <input type="hidden" id="visiteur-index" value="">
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="bo-nom">Nom du visiteur *</label>
+              <input type="text" id="bo-nom" maxlength="60" required placeholder="Prénom Nom">
+            </div>
+            <div class="champ">
+              <label for="bo-code">Code d'accès *</label>
+              <input type="text" id="bo-code" maxlength="40" required placeholder="ex. marie2027">
+            </div>
+          </div>
+          <div class="boutons-form">
+            <button type="button" id="btn-generer" class="btn-secondaire">Générer un code</button>
+            <button type="submit" class="btn-primaire" id="btn-visiteur">+ Ajouter le visiteur</button>
+            <button type="button" id="btn-annuler" class="btn-secondaire" hidden>Annuler</button>
+          </div>
+        </form>
+        <table class="table-evenements">
+          <thead>
+            <tr><th>Nom</th><th>Code d'accès</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="tbody-visiteurs"></tbody>
+        </table>
+        <p class="note">Le code générique « <span id="apercu-code-generique"></span> » reste actif en plus : il donne accès sans identifier le visiteur.</p>
+      </section>
+
+      <section class="panneau">
+        <h2>Consultations</h2>
+        <p class="note">Nombre d'ouvertures du planning par visiteur identifié (compteur externe gratuit Abacus — aucune donnée personnelle transmise, uniquement le nombre).</p>
+        <div class="boutons-form">
+          <button type="button" id="btn-refresh-consult" class="btn-secondaire">⟳ Actualiser</button>
+        </div>
+        <table class="table-evenements">
+          <thead>
+            <tr><th>Nom</th><th>Consultations du planning</th></tr>
+          </thead>
+          <tbody id="tbody-consultations"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    <p>Back office Agenda 2027 — les modifications ne sont visibles par les visiteurs qu'après « Publier sur GitHub ».</p>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/back-office.js"></script>
+</body>
+</html>
