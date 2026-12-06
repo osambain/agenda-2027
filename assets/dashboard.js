@@ -192,7 +192,7 @@
       var c = calculsOp(op);
       if (!c) return;
       var client = op.client || "Sans client";
-      parClient[client] = (parClient[client] || 0) + parserMontant(op.forfait);
+      parClient[client] = (parClient[client] || 0) + c.benefice;
       var region = regionOp(op);
       parRegion[region] = (parRegion[region] || 0) + c.benefice;
     });
