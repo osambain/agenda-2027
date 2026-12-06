@@ -131,9 +131,11 @@
   }
 
   function majTrimestre() {
-    var t = trimestreDeDate(document.getElementById("op-date").value);
-    document.getElementById("op-trimestre").value = t;
-    if (t) document.getElementById("op-urssaf").value = t;
+    document.getElementById("op-trimestre").value = trimestreDeDate(document.getElementById("op-date").value);
+  }
+
+  function majUrssaf() {
+    document.getElementById("op-urssaf").value = trimestreDeDate(document.getElementById("op-paiement").value);
   }
 
   function majCalculs() {
@@ -274,7 +276,7 @@
     document.getElementById("op-envoi").value = op.envoi || "";
     document.getElementById("op-paiement").value = op.paiement || "";
     majTrimestre();
-    if (op.urssaf) document.getElementById("op-urssaf").value = op.urssaf;
+    majUrssaf();
     majCalculs();
     document.getElementById("btn-annuler").hidden = false;
     document.getElementById("titre-formulaire").textContent = "Modifier l'OP n° " + (opsTriees().indexOf(op) + 1);
@@ -291,7 +293,7 @@
     var commentaire = document.getElementById("op-commentaire").value.trim();
     var envoi = document.getElementById("op-envoi").value;
     var paiement = document.getElementById("op-paiement").value;
-    var urssaf = document.getElementById("op-urssaf").value || trimestreDeDate(date);
+    var urssaf = trimestreDeDate(paiement);
     var extra = collecterChampsClient();
     if (!date) return;
     if (dateFin && dateFin < date) {
@@ -333,6 +335,9 @@
     if (this.value) document.getElementById("op-datefin").value = this.value;
     majTrimestre();
   });
+
+  document.getElementById("op-paiement").addEventListener("input", majUrssaf);
+  document.getElementById("op-paiement").addEventListener("change", majUrssaf);
 
   document.getElementById("op-ville").addEventListener("input", function () {
     var r = window.regionDeVille ? window.regionDeVille(this.value) : "";
@@ -490,6 +495,7 @@
 
   remplirClients("");
   majTrimestre();
+  majUrssaf();
   majCalculs();
   renderTable();
 })();

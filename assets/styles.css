@@ -145,37 +145,38 @@ body:not(.admin-mode) .aide { display: none; }
 .barre-ajout {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.4rem;
   align-items: center;
   background: var(--carte);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
   box-shadow: var(--ombre);
-  padding: 0.7rem 0.9rem;
-  margin-bottom: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  margin-bottom: 0.5rem;
 }
 .form-rapide {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.35rem;
   flex: 1;
   align-items: center;
 }
 .form-rapide input[type="date"],
 .form-rapide input[type="text"],
 .form-rapide select {
-  padding: 0.42rem 0.6rem;
+  padding: 0.3rem 0.5rem;
   border: 1px solid var(--bordure);
   border-radius: 8px;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
-.form-rapide input[type="text"] { flex: 1; min-width: 160px; }
-.form-rapide button { padding: 0.42rem 0.9rem; }
+.form-rapide input[type="text"] { flex: 1; min-width: 140px; }
+.form-rapide button { padding: 0.3rem 0.75rem; }
+.barre-ajout .btn { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
 .aide {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--texte-doux);
-  margin: 0 0 1rem;
+  margin: 0 0 0.6rem;
 }
 .jour-ligne.clic { cursor: pointer; }
 .jour-ligne.clic:hover {
@@ -393,8 +394,10 @@ h3.clic:hover { filter: brightness(1.15); }
   grid-template-columns: 1fr;
   gap: 1.5rem;
 }
+.admin-layout.empile { grid-template-columns: 1fr; }
 @media (min-width: 900px) {
   .admin-layout { grid-template-columns: 380px 1fr; }
+  .admin-layout.empile { grid-template-columns: 1fr; }
 }
 .panneau {
   background: var(--carte);

@@ -38,7 +38,7 @@
       '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
     '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
-    '<p class="aide">Cliquez sur une case vide pour y ajouter un événement · cliquez sur une case colorée pour le supprimer · cliquez sur le nom d\'un mois pour le masquer (il disparaîtra aussi chez les visiteurs après publication). Les changements sont visibles sur cet appareil ; utilisez « Publier les changements » puis remplacez <strong>assets/data.js</strong> dans le dépôt GitHub pour que tout le monde les voie.</p>';
+    '<p class="aide">Case vide : ajouter · case colorée : supprimer · nom du mois : masquer · « Publier » rend tout visible pour les visiteurs.</p>';
 
   function lireJson(cle, defaut) {
     try {

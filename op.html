@@ -30,7 +30,7 @@
       <button type="button" id="btn-export" class="btn-primaire">⬆ Publier sur GitHub</button>
     </div>
 
-    <div class="admin-layout">
+    <div class="admin-layout empile">
       <section class="panneau">
         <h2 id="titre-formulaire">Nouvelle OP</h2>
         <form id="form-op">
@@ -127,14 +127,8 @@
               <input type="text" id="op-trimestre" readonly placeholder="Calculé d'après la date">
             </div>
             <div class="champ">
-              <label for="op-urssaf">Trimestre déclaration URSSAF</label>
-              <select id="op-urssaf">
-                <option value="">— Choisir —</option>
-                <option>Trimestre 1</option>
-                <option>Trimestre 2</option>
-                <option>Trimestre 3</option>
-                <option>Trimestre 4</option>
-              </select>
+              <label for="op-urssaf">Trimestre déclaration URSSAF (du paiement)</label>
+              <input type="text" id="op-urssaf" readonly placeholder="Calculé d'après la date de paiement">
             </div>
           </div>
           <div class="champ">
