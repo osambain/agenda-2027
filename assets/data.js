@@ -36,6 +36,9 @@ window.AGENDA = {
     { id: "op-1796401093241", date: "2027-01-06", dateFin: "2027-01-06", facture: "", client: "Netkin", societe: "", commentaire: "OP TEST 2", ville: "", lieu: "", region: "", forfait: "", frais: "" },
     { id: "op-2027-01", date: "2027-01-18", dateFin: "2027-01-22", facture: "", client: "", societe: "", commentaire: "OP 06", ville: "", lieu: "", region: "", forfait: "", frais: "" }
   ],
+  // Achats professionnels : HT, TVA et TTC. La somme des TVA est la
+  // TVA déductible à reporter sur une future déclaration.
+  achats: [],
   // Fiche de chaque client : ces informations (société, ville, lieu,
   // région, forfait, frais) remplissent automatiquement le formulaire
   // OP quand le client est choisi.

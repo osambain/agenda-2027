@@ -21,6 +21,7 @@
   var CLE_TOKEN = "agenda-2027-token";
   var CLE_OPS = "agenda-2027-ops";
   var CLE_SOCIETES = "agenda-2027-societes";
+  var CLE_ACHATS = "agenda-2027-achats";
 
   var HTML_BARRE =
     '<div class="barre-ajout">' +
@@ -35,6 +36,7 @@
       '<button type="button" id="btn-export" class="btn-primaire" title="Envoyer les changements sur GitHub pour tous les visiteurs">⬆ Publier sur GitHub</button>' +
       '<a class="btn-secondaire btn" href="op.html">Fiches OP</a>' +
       '<a class="btn-secondaire btn" href="tableau-de-bord.html">Tableau de bord</a>' +
+      '<a class="btn-secondaire btn" href="achats.html">Achats</a>' +
       '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
     '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
@@ -66,6 +68,12 @@
     var locaux = lireJson(CLE_SOCIETES, null);
     if (locaux && locaux.length) return locaux;
     return ((window.AGENDA && (window.AGENDA.clients || window.AGENDA.societes)) || []).slice();
+  }
+
+  function getAchats() {
+    var locaux = lireJson(CLE_ACHATS, null);
+    if (locaux && locaux.length !== undefined) return locaux;
+    return ((window.AGENDA && window.AGENDA.achats) || []).slice();
   }
 
   function opsTriees() {
@@ -421,6 +429,7 @@
         categories: data.categories,
         ops: getOps(),
         clients: getClients(),
+        achats: getAchats(),
         evenements: trierEvenements(evenementsFusionnes()).filter(function (ev) {
           return !(ev.id && ev.id.indexOf("op:") === 0);
         }).map(function (ev) {

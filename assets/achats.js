@@ -1,0 +1,329 @@
+(function () {
+  "use strict";
+
+  var CLE_ADMIN = "agenda-2027-admin";
+  var CLE_TOKEN = "agenda-2027-token";
+  var CLE_ACHATS = "agenda-2027-achats";
+
+  function lireJson(cle, defaut) {
+    try {
+      var v = JSON.parse(localStorage.getItem(cle));
+      return v == null ? defaut : v;
+    } catch (e) { return defaut; }
+  }
+
+  function ecrireJson(cle, valeur) {
+    try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* ignore */ }
+  }
+
+  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
+
+  function adminOk() {
+    var code = codeAdminValeur();
+    if (!code) return false;
+    try { return localStorage.getItem(CLE_ADMIN) === code; } catch (e) { return false; }
+  }
+
+  function achatsCourants() {
+    var loc = lireJson(CLE_ACHATS, null);
+    if (loc && loc.length !== undefined) return loc;
+    return ((window.AGENDA && window.AGENDA.achats) || []).slice();
+  }
+
+  function achatsTriees() {
+    return achatsCourants().slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.id || "") < (b.id || "") ? -1 : 1;
+    });
+  }
+
+  function parserMontant(v) {
+    if (v == null) return null;
+    var s = String(v).replace(/[\s€]/g, "").replace(",", ".");
+    if (!s) return null;
+    var n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+
+  function formaterEuro(n) {
+    return n.toFixed(2).replace(".", ",") + " €";
+  }
+
+  function formaterDate(d) {
+    var p = String(d || "").split("-");
+    return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : (d || "");
+  }
+
+  function escapeHtml(t) {
+    return String(t == null ? "" : t)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  var form = document.getElementById("form-achat");
+  var tbody = document.getElementById("tbody-achats");
+  var tfoot = document.getElementById("tfoot-achats");
+
+  function majTotaux(achats) {
+    var ht = 0, tva = 0, ttc = 0;
+    achats.forEach(function (a) {
+      ht += parserMontant(a.ht) || 0;
+      tva += parserMontant(a.tva) || 0;
+      ttc += parserMontant(a.ttc) || 0;
+    });
+    tfoot.innerHTML = '<tr><td colspan="4"><strong>Total</strong></td>' +
+      '<td><strong>' + formaterEuro(ht) + '</strong></td>' +
+      '<td><strong>' + formaterEuro(tva) + '</strong></td>' +
+      '<td><strong>' + formaterEuro(ttc) + '</strong></td><td></td></tr>';
+    document.getElementById("total-tva").textContent = formaterEuro(tva);
+  }
+
+  function remplirFournisseurs() {
+    var dl = document.getElementById("liste-fournisseurs");
+    if (!dl) return;
+    var noms = [];
+    achatsCourants().forEach(function (a) {
+      var f = (a.fournisseur || "").trim();
+      if (f && noms.indexOf(f) < 0) noms.push(f);
+    });
+    dl.innerHTML = noms.map(function (n) {
+      return '<option value="' + escapeHtml(n) + '">';
+    }).join("");
+  }
+
+  function renderTable() {
+    var achats = achatsTriees();
+    document.getElementById("compteur").textContent = achats.length;
+    tbody.innerHTML = achats.map(function (a, i) {
+      return '<tr>' +
+        '<td><strong>' + (i + 1) + '</strong></td>' +
+        '<td>' + escapeHtml(formaterDate(a.date)) + '</td>' +
+        '<td>' + escapeHtml(a.objet || "—") + '</td>' +
+        '<td>' + escapeHtml(a.fournisseur || "—") + '</td>' +
+        '<td>' + escapeHtml(a.ht ? formaterEuro(parserMontant(a.ht)) : "—") + '</td>' +
+        '<td>' + escapeHtml(a.tva ? formaterEuro(parserMontant(a.tva)) : "—") + '</td>' +
+        '<td><strong>' + escapeHtml(a.ttc ? formaterEuro(parserMontant(a.ttc)) : "—") + '</strong></td>' +
+        '<td class="actions">' +
+          '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + escapeHtml(a.id) + '">&#9998;&#65039;</button> ' +
+          '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + escapeHtml(a.id) + '">&#128465;</button>' +
+        '</td>' +
+      '</tr>';
+    }).join("");
+    majTotaux(achats);
+    remplirFournisseurs();
+  }
+
+  tbody.addEventListener("click", function (e) {
+    var bouton = e.target.closest("button[data-action]");
+    if (!bouton) return;
+    var id = bouton.getAttribute("data-id");
+    var achats = achatsCourants();
+    var achat = null;
+    for (var i = 0; i < achats.length; i++) { if (achats[i].id === id) { achat = achats[i]; break; } }
+    if (!achat) return;
+
+    if (bouton.getAttribute("data-action") === "supprimer") {
+      if (!confirm("Supprimer cet achat ?")) return;
+      ecrireJson(CLE_ACHATS, achats.filter(function (a) { return a.id !== id; }));
+      renderTable();
+      return;
+    }
+
+    document.getElementById("achat-id").value = achat.id;
+    document.getElementById("a-date").value = achat.date || "";
+    document.getElementById("a-objet").value = achat.objet || "";
+    document.getElementById("a-fournisseur").value = achat.fournisseur || "";
+    document.getElementById("a-ht").value = achat.ht || "";
+    document.getElementById("a-tva").value = achat.tva || "";
+    document.getElementById("a-ttc").value = achat.ttc || "";
+    document.getElementById("btn-annuler").hidden = false;
+    document.getElementById("titre-formulaire").textContent = "Modifier l'achat";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  function viderFormulaire() {
+    form.reset();
+    document.getElementById("achat-id").value = "";
+    document.getElementById("btn-annuler").hidden = true;
+    document.getElementById("titre-formulaire").textContent = "Nouvel achat";
+  }
+
+  function majMontants(source) {
+    var ht = document.getElementById("a-ht").value;
+    var tva = document.getElementById("a-tva").value;
+    var ttc = document.getElementById("a-ttc").value;
+    if (source === "ht") {
+      if (tva) document.getElementById("a-ttc").value = (parserMontant(ht) + parserMontant(tva)).toFixed(2).replace(".", ",");
+      else if (ttc) document.getElementById("a-tva").value = (parserMontant(ttc) - parserMontant(ht)).toFixed(2).replace(".", ",");
+    } else if (source === "tva") {
+      if (ht) document.getElementById("a-ttc").value = (parserMontant(ht) + parserMontant(tva)).toFixed(2).replace(".", ",");
+      else if (ttc) document.getElementById("a-ht").value = (parserMontant(ttc) - parserMontant(tva)).toFixed(2).replace(".", ",");
+    } else if (source === "ttc") {
+      if (ht) document.getElementById("a-tva").value = (parserMontant(ttc) - parserMontant(ht)).toFixed(2).replace(".", ",");
+      else if (tva) document.getElementById("a-ht").value = (parserMontant(ttc) - parserMontant(tva)).toFixed(2).replace(".", ",");
+    }
+  }
+
+  ["a-ht", "a-tva", "a-ttc"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      majMontants(id.replace("a-", ""));
+    });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = document.getElementById("achat-id").value;
+    var date = document.getElementById("a-date").value;
+    if (!date) return;
+    var achatData = {
+      date: date,
+      objet: document.getElementById("a-objet").value.trim(),
+      fournisseur: document.getElementById("a-fournisseur").value.trim(),
+      ht: document.getElementById("a-ht").value.trim(),
+      tva: document.getElementById("a-tva").value.trim(),
+      ttc: document.getElementById("a-ttc").value.trim()
+    };
+    var achats = achatsCourants();
+    if (id) {
+      for (var i = 0; i < achats.length; i++) {
+        if (achats[i].id === id) { achatData.id = id; achats[i] = achatData; break; }
+      }
+    } else {
+      achatData.id = "achat-" + Date.now();
+      achats.push(achatData);
+    }
+    ecrireJson(CLE_ACHATS, achats);
+    viderFormulaire();
+    renderTable();
+  });
+
+  document.getElementById("btn-annuler").addEventListener("click", viderFormulaire);
+
+  // ----- Publication directe sur GitHub -----
+  function migrerOp(op) {
+    var out = {};
+    for (var k in op) out[k] = op[k];
+    if (!out.client && out.societe) { out.client = out.societe; out.societe = ""; }
+    return out;
+  }
+
+  function construireContenuData() {
+    var data = window.AGENDA;
+    var exportData = {
+      titre: data.titre,
+      annee: data.annee,
+      codeAcces: data.codeAcces,
+      codeAdmin: data.codeAdmin,
+      moisMasques: data.moisMasques || [],
+      categories: data.categories,
+      achats: achatsTriees(),
+      ops: (((data.ops) || []).map(migrerOp)).sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        return (a.id || "") < (b.id || "") ? -1 : 1;
+      }),
+      clients: (data.clients || data.societes || []),
+      evenements: ((data.evenements) || []).filter(function (ev) {
+        return !(ev.id && ev.id.indexOf("op:") === 0);
+      }).map(function (ev) {
+        return {
+          id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
+          heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
+          categorie: ev.categorie, description: ev.description || ""
+        };
+      })
+    };
+    return "// =====================================================================\n" +
+      "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE ACHATS\n" +
+      "// =====================================================================\n\n" +
+      "window.AGENDA = " + JSON.stringify(exportData, null, 2) + ";\n";
+  }
+
+  function obtenirToken() {
+    var token = "";
+    try { token = localStorage.getItem(CLE_TOKEN) || ""; } catch (e) { /* ignore */ }
+    if (token) return token;
+    var saisie = prompt("Publication directe sur GitHub\n\nCollez votre jeton d'accès personnel (github_pat_...).\nIl sera stocké uniquement sur cet appareil.");
+    if (saisie == null) return null;
+    token = saisie.trim();
+    if (!token) return null;
+    try { localStorage.setItem(CLE_TOKEN, token); } catch (e) { /* ignore */ }
+    return token;
+  }
+
+  document.getElementById("btn-export").addEventListener("click", function () {
+    var token = obtenirToken();
+    if (!token) return;
+    var contenu = construireContenuData();
+    var bouton = document.getElementById("btn-export");
+    bouton.disabled = true;
+    bouton.textContent = "Publication en cours…";
+    var entetes = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    };
+    var url = "https://api.github.com/repos/osambain/agenda-2027/contents/assets/data.js";
+    fetch(url, { headers: entetes })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
+      .then(function (rep) {
+        if (!rep.ok && rep.json.message !== "Not Found") throw new Error(rep.json.message || "Accès refusé (jeton ?)");
+        var corps = {
+          message: "Mise à jour des achats depuis la page web",
+          content: btoa(unescape(encodeURIComponent(contenu)))
+        };
+        if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
+        return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+      })
+      .then(function (rep) {
+        if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");
+        alert("✅ Publié sur GitHub !\n\nLes visiteurs verront la mise à jour dans environ 1 minute.");
+      })
+      .catch(function (err) {
+        alert("Publication impossible : " + err.message + "\n\nLe jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
+        try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
+      })
+      .then(function () {
+        bouton.disabled = false;
+        bouton.textContent = "⬆ Publier sur GitHub";
+      });
+  });
+
+  function installerVerrouAdmin() {
+    var verrou = document.getElementById("verrou");
+    var formVerrou = document.getElementById("form-verrou");
+    formVerrou.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var champ = document.getElementById("code-acces");
+      var erreur = document.getElementById("verrou-erreur");
+      if (champ.value === codeAdminValeur()) {
+        try { localStorage.setItem(CLE_ADMIN, champ.value); } catch (err) { /* ignore */ }
+        document.body.classList.remove("verrouille");
+        verrou.hidden = true;
+      } else {
+        if (erreur) erreur.textContent = "Code incorrect.";
+        champ.value = "";
+        champ.focus();
+      }
+    });
+  }
+
+  installerVerrouAdmin();
+  if (!adminOk()) {
+    document.body.classList.add("verrouille");
+    var verrou = document.getElementById("verrou");
+    if (verrou) verrou.hidden = false;
+    var champ = document.getElementById("code-acces");
+    if (champ) champ.focus();
+    var barre = document.querySelector(".barre-ajout");
+    if (barre) barre.remove();
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var dateInitiale = params.get("date");
+  if (dateInitiale) {
+    document.getElementById("a-date").value = dateInitiale;
+  }
+
+  renderTable();
+})();
