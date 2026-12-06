@@ -5,6 +5,7 @@
   var CLE_TOKEN = "agenda-2027-token";
   var CLE_VISITEURS = "agenda-2027-visiteurs";
   var CLE_ADMIN_PENDING = "agenda-2027-code-admin-pending";
+  var CLE_LOGIN_PENDING = "agenda-2027-login-admin-pending";
   var CLE_AJOUTS = "agenda-2027-ajouts";
   var CLE_SUPPR = "agenda-2027-suppr";
   var CLE_OPS = "agenda-2027-ops";
@@ -47,11 +48,14 @@
       .replace(/^-+|-+$/g, "") || "visiteur";
   }
 
-  // Un code responsable modifié mais pas encore publié reste valable sur cet appareil
-  function appliquerCodeAdminPending() {
-    var p = "";
-    try { p = localStorage.getItem(CLE_ADMIN_PENDING) || ""; } catch (e) { /* ignore */ }
-    if (p && window.AGENDA) window.AGENDA.codeAdmin = p;
+  // Un identifiant/code responsable modifiés mais pas encore publiés restent valables sur cet appareil
+  function appliquerPending() {
+    try {
+      var pCode = localStorage.getItem(CLE_ADMIN_PENDING) || "";
+      var pLogin = localStorage.getItem(CLE_LOGIN_PENDING) || "";
+      if (pCode && window.AGENDA) window.AGENDA.codeAdmin = pCode;
+      if (pLogin && window.AGENDA) window.AGENDA.loginAdmin = pLogin;
+    } catch (e) { /* ignore */ }
   }
 
   // ===== Visiteurs =====
@@ -211,11 +215,23 @@
       var msg = document.getElementById("msg-admin");
       if (c1 !== c2) { alert("Les deux codes ne sont pas identiques."); return; }
       if (c1.trim().length < 4) { alert("Le code doit contenir au moins 4 caractères."); return; }
-      window.AGENDA.codeAdmin = c1.trim();
-      try { localStorage.setItem(CLE_ADMIN_PENDING, c1.trim()); } catch (err) { /* ignore */ }
-      if (msg) msg.textContent = "Nouveau code enregistré sur cet appareil. Publiez pour l'appliquer partout (votre code actuel continue de fonctionner ici).";
+      var login = document.getElementById("bo-login").value.trim();
+      var changementCode = c1 !== "" || c2 !== "";
+      if (!changementCode && !login) { alert("Rien à enregistrer : saisissez un nouvel identifiant et/ou un nouveau code."); return; }
+      if (changementCode) {
+        if (c1 !== c2) { alert("Les deux codes ne sont pas identiques."); return; }
+        if (c1.trim().length < 4) { alert("Le code doit contenir au moins 4 caractères."); return; }
+        window.AGENDA.codeAdmin = c1.trim();
+        try { localStorage.setItem(CLE_ADMIN_PENDING, c1.trim()); } catch (err) { /* ignore */ }
+      }
+      if (login) {
+        window.AGENDA.loginAdmin = login;
+        try { localStorage.setItem(CLE_LOGIN_PENDING, login); } catch (err) { /* ignore */ }
+      }
+      if (msg) msg.textContent = "Enregistré sur cet appareil. Publiez pour l'appliquer partout (vos identifiants actuels continuent de fonctionner ici).";
       document.getElementById("bo-admin").value = "";
       document.getElementById("bo-admin2").value = "";
+      if (login) document.getElementById("bo-login").value = "";
     });
   }
 
@@ -270,6 +286,7 @@
       annee: data.annee,
       codeAcces: data.codeAcces,
       codeAdmin: data.codeAdmin,
+      loginAdmin: data.loginAdmin || "",
       dateMaj: new Date().toISOString(),
       moisMasques: (data.moisMasques || []).slice().sort(function (a, b) { return a - b; }),
       categories: data.categories,
@@ -333,7 +350,10 @@
       })
       .then(function (rep) {
         if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");
-        try { localStorage.removeItem(CLE_ADMIN_PENDING); } catch (e) { /* ignore */ }
+        try {
+          localStorage.removeItem(CLE_ADMIN_PENDING);
+          localStorage.removeItem(CLE_LOGIN_PENDING);
+        } catch (e) { /* ignore */ }
         document.getElementById("msg-admin").textContent = "";
         alert("✅ Publié sur GitHub !\n\nLes nouveaux codes et la date de mise à jour seront actifs dans environ 1 minute.");
       })
@@ -380,7 +400,7 @@
   document.getElementById("btn-refresh-consult").addEventListener("click", rendreConsultations);
 
   installerVerrouAdmin();
-  appliquerCodeAdminPending();
+  appliquerPending();
   if (adminOk()) {
     demarrer();
   } else {

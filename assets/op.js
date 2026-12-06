@@ -399,6 +399,7 @@
       annee: data.annee,
       codeAcces: data.codeAcces,
       codeAdmin: data.codeAdmin,
+      loginAdmin: data.loginAdmin || "",
       dateMaj: new Date().toISOString(),
       moisMasques: data.moisMasques || [],
       categories: data.categories,

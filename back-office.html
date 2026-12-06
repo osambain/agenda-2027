@@ -35,6 +35,10 @@
         <h2>Code responsable</h2>
         <p class="note">Le code responsable ouvre le mode responsable sur le planning et toutes les pages de gestion.</p>
         <form id="form-admin">
+          <div class="champ">
+            <label for="bo-login">Identifiant responsable (login)</label>
+            <input type="text" id="bo-login" maxlength="40" placeholder="ex. Sambain" autocomplete="off">
+          </div>
           <div class="champ-ligne">
             <div class="champ">
               <label for="bo-admin">Nouveau code responsable *</label>
@@ -45,7 +49,7 @@
               <input type="password" id="bo-admin2" autocomplete="new-password" required minlength="4">
             </div>
           </div>
-          <button type="submit" class="btn-primaire">Modifier le code responsable</button>
+          <button type="submit" class="btn-primaire">Enregistrer identifiant et/ou code</button>
           <p id="msg-admin" class="note"></p>
         </form>
       </section>

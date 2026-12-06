@@ -575,3 +575,14 @@ footer.site {
   padding: 0.1rem 0.4rem;
   font-size: 0.85rem;
 }
+
+/* ===== Infos de connexion dans l'en-tête ===== */
+header.site .infos-connexion {
+  margin: 0.4rem 0 0;
+  font-size: 0.88rem;
+  opacity: 0.92;
+}
+header.site .infos-connexion span {
+  display: inline-block;
+  margin: 0 0.7rem;
+}

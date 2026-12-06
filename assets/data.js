@@ -3,7 +3,7 @@
 // =====================================================================
 
 window.AGENDA = {
-  "titre": "Agenda annuel 2027",
+  "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdmin": "admin2027",
@@ -179,5 +179,6 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ]
+  ],
+  "loginAdmin": "Sambain"
 };

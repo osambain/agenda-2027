@@ -143,6 +143,7 @@
 
   function codeAccesValeur() { return String((window.AGENDA && window.AGENDA.codeAcces) || "").trim(); }
   function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
+  function loginAdminValeur() { return String((window.AGENDA && window.AGENDA.loginAdmin) || "").trim(); }
 
   function accesOk() {
     var code = "";
@@ -490,6 +491,7 @@
         annee: data.annee,
         codeAcces: data.codeAcces,
         codeAdmin: data.codeAdmin,
+        loginAdmin: data.loginAdmin || "",
         dateMaj: new Date().toISOString(),
         moisMasques: masquesRuntime.slice().sort(function (a, b) { return a - b; }),
         categories: data.categories,
@@ -698,7 +700,7 @@
     }
     var emplNom = document.getElementById("nom-visiteur");
     if (emplNom) {
-      var nom = adminOk() ? "Responsable" : nomConnecte();
+      var nom = adminOk() ? (loginAdminValeur() || "Responsable") : nomConnecte();
       if (nom) {
         emplNom.textContent = "Connecté : " + nom;
         emplNom.hidden = false;
@@ -750,8 +752,8 @@
       } else if (nomSaisi) {
         if (erreur) erreur.textContent = "Nom inconnu. Demandez à l'organisateur de créer votre accès.";
         champNom.focus();
-      } else if (!nomSaisi && codeSaisi === codeAdminValeur()) {
-        // Responsable : code responsable seul suffit
+      } else if (codeSaisi === codeAdminValeur() && (!nomSaisi || (loginAdminValeur() && slugVisiteur(nomSaisi) === slugVisiteur(loginAdminValeur())))) {
+        // Responsable : son identifiant + son code responsable (ou le code seul)
         try {
           localStorage.setItem(CLE_ACCES, codeSaisi);
           localStorage.setItem(CLE_ADMIN, codeSaisi);

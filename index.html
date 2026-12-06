@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agenda annuel 2027</title>
+  <title>Agenda 2027</title>
   <meta name="description" content="Planning annuel 2027 : les 12 mois de l'année avec tous les événements.">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="assets/styles.css">
@@ -22,8 +22,11 @@
   </div>
 
   <header class="site">
-    <h1 id="titre-page">Agenda annuel 2027</h1>
-    <p class="sous-titre">Planning de l'année <span id="annee-entete">2027</span> — 12 mois, jour par jour</p>
+    <h1 id="titre-page">Agenda 2027</h1>
+    <p class="infos-connexion">
+      <span id="nom-visiteur" hidden></span>
+      <span id="derniere-maj" hidden></span>
+    </p>
     <button type="button" id="btn-maj" class="btn btn-secondaire btn-maj" title="Recharger les dernières données publiées">⟳ Vérifier MAJ</button>
   </header>
 
@@ -32,11 +35,7 @@
   </main>
 
   <footer class="site">
-    <p>
-      <span id="nom-visiteur" hidden></span>
-      <span id="derniere-maj" hidden></span>
-      Planning 2027 — accès réservé. <a href="#" id="lien-responsable">Espace responsable</a> · <a href="#" id="lien-deconnexion">Se déconnecter</a>
-    </p>
+    <p>Agenda 2027 — accès réservé · <a href="#" id="lien-deconnexion">Se déconnecter</a></p>
   </footer>
 
   <script src="assets/data.js"></script>
