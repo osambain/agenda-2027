@@ -140,6 +140,16 @@ window.AGENDA = {
   ],
   "evenements": [
     {
+      "id": "local-1796551175804",
+      "date": "2027-01-04",
+      "dateFin": "2027-01-04",
+      "heure": "",
+      "titre": "TEST",
+      "lieu": "",
+      "categorie": "perso",
+      "description": ""
+    },
+    {
       "id": "local-1796548062383",
       "date": "2027-01-16",
       "dateFin": "2027-01-16",
