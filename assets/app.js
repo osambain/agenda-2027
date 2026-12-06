@@ -34,6 +34,7 @@
       '<button type="button" id="btn-sauvegarde" class="btn-secondaire" title="Télécharger une copie de secours du data.js">⬇ Sauvegarde locale</button>' +
       '<button type="button" id="btn-export" class="btn-primaire" title="Envoyer les changements sur GitHub pour tous les visiteurs">⬆ Publier sur GitHub</button>' +
       '<a class="btn-secondaire btn" href="op.html">Fiches OP</a>' +
+      '<a class="btn-secondaire btn" href="tableau-de-bord.html">Tableau de bord</a>' +
       '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
     '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +

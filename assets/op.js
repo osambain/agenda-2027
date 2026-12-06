@@ -124,6 +124,18 @@
     };
   }
 
+  function trimestreDeDate(iso) {
+    var m = parseInt(String(iso || "").slice(5, 7), 10);
+    if (!m || m < 1 || m > 12) return "";
+    return "Trimestre " + (Math.floor((m - 1) / 3) + 1);
+  }
+
+  function majTrimestre() {
+    var t = trimestreDeDate(document.getElementById("op-date").value);
+    document.getElementById("op-trimestre").value = t;
+    if (t) document.getElementById("op-urssaf").value = t;
+  }
+
   function majCalculs() {
     var c = calculsOp({
       forfait: document.getElementById("op-forfait").value,
@@ -179,6 +191,13 @@
     if (selection) select.value = selection;
   }
 
+  function completerRegionDepuisVille() {
+    var regionEl = document.getElementById("op-region");
+    if (regionEl.value) return;
+    var r = window.regionDeVille ? window.regionDeVille(document.getElementById("op-ville").value) : "";
+    if (r) regionEl.value = r;
+  }
+
   function viderFormulaire() {
     form.reset();
     document.getElementById("op-id").value = "";
@@ -208,6 +227,10 @@
         '<td>' + (calc ? escapeHtml(formaterEuro(calc.charges)) : "—") + '</td>' +
         '<td><strong>' + (calc ? escapeHtml(formaterEuro(calc.benefice)) : "—") + '</strong></td>' +
         '<td>' + escapeHtml(op.facture || "à venir") + '</td>' +
+        '<td>' + escapeHtml(formaterDate(op.envoi) || "—") + '</td>' +
+        '<td>' + escapeHtml(formaterDate(op.paiement) || "—") + '</td>' +
+        '<td>' + escapeHtml(trimestreDeDate(op.date) || "—") + '</td>' +
+        '<td>' + escapeHtml(op.urssaf || trimestreDeDate(op.date) || "—") + '</td>' +
         '<td class="actions">' +
           '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + escapeHtml(op.id) + '">✏️</button> ' +
           '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + escapeHtml(op.id) + '">🗑</button>' +
@@ -247,6 +270,11 @@
       var el = document.getElementById("op-" + cle);
       if (el) el.value = op[cle] || "";
     });
+    completerRegionDepuisVille();
+    document.getElementById("op-envoi").value = op.envoi || "";
+    document.getElementById("op-paiement").value = op.paiement || "";
+    majTrimestre();
+    if (op.urssaf) document.getElementById("op-urssaf").value = op.urssaf;
     majCalculs();
     document.getElementById("btn-annuler").hidden = false;
     document.getElementById("titre-formulaire").textContent = "Modifier l'OP n° " + (opsTriees().indexOf(op) + 1);
@@ -261,6 +289,9 @@
     var client = document.getElementById("op-client").value;
     var facture = document.getElementById("op-facture").value.trim();
     var commentaire = document.getElementById("op-commentaire").value.trim();
+    var envoi = document.getElementById("op-envoi").value;
+    var paiement = document.getElementById("op-paiement").value;
+    var urssaf = document.getElementById("op-urssaf").value || trimestreDeDate(date);
     var extra = collecterChampsClient();
     if (!date) return;
     if (dateFin && dateFin < date) {
@@ -273,12 +304,13 @@
         if (ops[i].id === id) {
           ops[i].date = date; ops[i].dateFin = dateFin; ops[i].client = client;
           ops[i].facture = facture; ops[i].commentaire = commentaire;
+          ops[i].envoi = envoi; ops[i].paiement = paiement; ops[i].urssaf = urssaf;
           CHAMPS_CLIENT.forEach(function (cle) { ops[i][cle] = extra[cle]; });
           break;
         }
       }
     } else {
-      var nouvelle = { id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, client: client, commentaire: commentaire };
+      var nouvelle = { id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, client: client, commentaire: commentaire, envoi: envoi, paiement: paiement, urssaf: urssaf };
       CHAMPS_CLIENT.forEach(function (cle) { nouvelle[cle] = extra[cle]; });
       ops.push(nouvelle);
     }
@@ -299,6 +331,12 @@
 
   document.getElementById("op-date").addEventListener("change", function () {
     if (this.value) document.getElementById("op-datefin").value = this.value;
+    majTrimestre();
+  });
+
+  document.getElementById("op-ville").addEventListener("input", function () {
+    var r = window.regionDeVille ? window.regionDeVille(this.value) : "";
+    if (r) document.getElementById("op-region").value = r;
   });
 
   document.getElementById("btn-nouveau-client").addEventListener("click", function () {
@@ -343,7 +381,7 @@
       moisMasques: data.moisMasques || [],
       categories: data.categories,
       ops: opsTriees().map(function (op) {
-        var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "" };
+        var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "", envoi: op.envoi || "", paiement: op.paiement || "", urssaf: op.urssaf || "" };
         CHAMPS_CLIENT.forEach(function (cle) { out[cle] = op[cle] || ""; });
         return out;
       }),
@@ -451,6 +489,7 @@
   }
 
   remplirClients("");
+  majTrimestre();
   majCalculs();
   renderTable();
 })();

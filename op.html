@@ -26,6 +26,7 @@
   <main>
     <div class="barre-ajout">
       <a class="btn-secondaire btn" href="index.html">← Retour au planning</a>
+      <a class="btn-secondaire btn" href="tableau-de-bord.html">Tableau de bord</a>
       <button type="button" id="btn-export" class="btn-primaire">⬆ Publier sur GitHub</button>
     </div>
 
@@ -110,6 +111,32 @@
             <label for="op-facture">N° de facture (à compléter plus tard)</label>
             <input type="text" id="op-facture" maxlength="40" placeholder="Laisser vide pour l'instant">
           </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="op-envoi">Envoi facture</label>
+              <input type="date" id="op-envoi">
+            </div>
+            <div class="champ">
+              <label for="op-paiement">Date paiement</label>
+              <input type="date" id="op-paiement">
+            </div>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="op-trimestre">Trimestre de l'OP</label>
+              <input type="text" id="op-trimestre" readonly placeholder="Calculé d'après la date">
+            </div>
+            <div class="champ">
+              <label for="op-urssaf">Trimestre déclaration URSSAF</label>
+              <select id="op-urssaf">
+                <option value="">— Choisir —</option>
+                <option>Trimestre 1</option>
+                <option>Trimestre 2</option>
+                <option>Trimestre 3</option>
+                <option>Trimestre 4</option>
+              </select>
+            </div>
+          </div>
           <div class="champ">
             <label for="op-commentaire">Commentaire</label>
             <input type="text" id="op-commentaire" maxlength="80" placeholder="Seul champ visible sur l'agenda">
@@ -141,6 +168,10 @@
                 <th>Charges sociales</th>
                 <th>Bénéfice</th>
                 <th>N° Facture</th>
+                <th>Envoi facture</th>
+                <th>Date paiement</th>
+                <th>Trimestre OP</th>
+                <th>URSSAF</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -156,6 +187,7 @@
   </footer>
 
   <script src="assets/data.js"></script>
+  <script src="assets/villes.js"></script>
   <script src="assets/op.js"></script>
 </body>
 </html>
