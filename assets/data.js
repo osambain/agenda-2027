@@ -3,12 +3,12 @@
 // =====================================================================
 
 window.AGENDA = {
-  "titre": "Agenda annuel 2027",
+  "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-06T18:08:07.885Z",
+  "dateMaj": "2026-12-06T18:08:30.861Z",
   "moisMasques": [],
   "categories": {
     "option": {
