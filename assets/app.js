@@ -542,6 +542,80 @@
     document.getElementById("btn-sauvegarde").addEventListener("click", telechargerSauvegarde);
   }
 
+  // ===== Bouton « Vérifier MAJ » (visiteurs et responsable) =====
+
+  function chargerAgendaFrais() {
+    return fetch("assets/data.js?maj=" + Date.now(), { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("fichier data.js inaccessible (code " + r.status + ")");
+        return r.text();
+      })
+      .then(function (code) {
+        var contexte = { AGENDA: null };
+        new Function("window", code + "\n;return window.AGENDA;")(contexte);
+        if (!contexte.AGENDA) throw new Error("format de données inattendu");
+        return contexte.AGENDA;
+      });
+  }
+
+  function appliquerAgendaFrais(frais) {
+    window.AGENDA = frais;
+    var titre = document.getElementById("titre-page");
+    var annee = document.getElementById("annee-entete");
+    if (titre && frais.titre) titre.textContent = frais.titre;
+    if (annee && frais.annee) annee.textContent = frais.annee;
+    demarrerApplication();
+  }
+
+  function verifierMiseAJour(bouton, modeVerrou) {
+    if (!bouton || bouton.dataset.enCours === "1") return;
+    bouton.dataset.enCours = "1";
+    var libelleInitial = bouton.textContent;
+    bouton.textContent = "⟳ Vérification…";
+    chargerAgendaFrais()
+      .then(function (frais) {
+        var identique = JSON.stringify(frais) === JSON.stringify(window.AGENDA);
+        if (identique) {
+          bouton.textContent = "✓ Déjà à jour";
+        } else {
+          appliquerAgendaFrais(frais);
+          bouton.textContent = "✓ Mise à jour appliquée";
+          if (modeVerrou) {
+            var msg = document.getElementById("verrou-erreur");
+            if (msg) msg.textContent = "Nouvelle version chargée — réessayez votre code d'accès.";
+          }
+        }
+        setTimeout(function () {
+          bouton.textContent = libelleInitial;
+          bouton.dataset.enCours = "";
+        }, 4000);
+      })
+      .catch(function (err) {
+        bouton.textContent = "⚠ Échec";
+        setTimeout(function () {
+          bouton.textContent = libelleInitial;
+          bouton.dataset.enCours = "";
+        }, 4000);
+        alert("Vérification impossible : " + err.message);
+      });
+  }
+
+  function installerBoutonMaj() {
+    var bouton = document.getElementById("btn-maj");
+    if (bouton) {
+      bouton.addEventListener("click", function () {
+        verifierMiseAJour(bouton, false);
+      });
+    }
+    var lienVerrou = document.getElementById("lien-maj-verrou");
+    if (lienVerrou) {
+      lienVerrou.addEventListener("click", function (e) {
+        e.preventDefault();
+        verifierMiseAJour(lienVerrou, true);
+      });
+    }
+  }
+
   function installerVerrou() {
     var verrou = document.getElementById("verrou");
     var form = document.getElementById("form-verrou");
@@ -630,6 +704,7 @@
     installerVerrou();
     installerModeAdmin();
     installerDeconnexion();
+    installerBoutonMaj();
     if (!accesOk()) {
       document.body.classList.add("verrouille");
       var verrou = document.getElementById("verrou");

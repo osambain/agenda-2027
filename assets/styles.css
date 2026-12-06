@@ -37,6 +37,13 @@ header.site .sous-titre {
   opacity: 0.85;
   font-size: 1rem;
 }
+header.site .btn-maj {
+  margin-top: 0.9rem;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
 
 /* ---------- Navigation ---------- */
 nav.principal {
@@ -134,6 +141,16 @@ h2.page-titre {
   margin: 0.6rem 0 0;
   font-weight: 600;
 }
+.verrou-maj {
+  margin: 0.9rem 0 0 !important;
+  font-size: 0.85rem;
+}
+.verrou-maj a {
+  color: var(--bleu);
+  text-decoration: none;
+  font-weight: 600;
+}
+.verrou-maj a:hover { text-decoration: underline; }
 body.verrouille > header.site,
 body.verrouille > main,
 body.verrouille > footer.site { display: none; }
