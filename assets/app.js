@@ -29,18 +29,19 @@
       '<form id="form-rapide" class="form-rapide">' +
         '<input type="date" id="fr-date" required title="Date de début">' +
         '<input type="date" id="fr-datefin" title="Date de fin (optionnelle)">' +
+        '<select id="fr-categorie" title="Type d\'événement"></select>' +
         '<input type="text" id="fr-titre" required maxlength="60" placeholder="Titre de l\'événement">' +
-        '<select id="fr-categorie" title="Catégorie"></select>' +
-        '<button type="submit" class="btn-primaire">+ Ajouter</button>' +
       '</form>' +
-      '<button type="button" id="btn-sauvegarde" class="btn-secondaire" title="Télécharger une copie de secours du data.js">⬇ Sauvegarde locale</button>' +
-      '<button type="button" id="btn-export" class="btn-primaire" title="Envoyer les changements sur GitHub pour tous les visiteurs">⬆ Publier sur GitHub</button>' +
-      '<a class="btn-secondaire btn" href="op.html">Fiches OP</a>' +
-      '<a class="btn-secondaire btn" href="tableau-de-bord.html">Tableau de bord</a>' +
-      '<a class="btn-secondaire btn" href="achats.html">Achats</a>' +
-      '<a class="btn-secondaire btn" href="charges.html">Charges</a>' +
-      '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
-    '</div>' +
+      '<div class="boutons-barre">' +
+        '<button type="submit" form="form-rapide" class="btn-primaire">+ Ajouter</button>' +
+        '<button type="button" id="btn-sauvegarde" class="btn-secondaire" title="Télécharger une copie de secours du data.js">⬇ Sauvegarde locale</button>' +
+        '<button type="button" id="btn-export" class="btn-primaire" title="Envoyer les changements sur GitHub pour tous les visiteurs">⬆ Publier sur GitHub</button>' +
+        '<a class="btn-secondaire btn" href="op.html">Fiches OP</a>' +
+        '<a class="btn-secondaire btn" href="tableau-de-bord.html">Tableau de bord</a>' +
+        '<a class="btn-secondaire btn" href="achats.html">Achats</a>' +
+        '<a class="btn-secondaire btn" href="charges.html">Charges</a>' +
+        '<a class="btn-secondaire btn" href="admin.html">Éditeur complet</a>' +
+      '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
     '<p class="aide">Case vide : ajouter · case colorée : supprimer · nom du mois : masquer · « Publier » rend tout visible pour les visiteurs.</p>';
 

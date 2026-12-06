@@ -86,7 +86,7 @@ h2.page-titre {
 }
 
 @media (max-width: 600px) {
-  .planner { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .planner { grid-template-columns: repeat(2, 1fr); }
   .jour-ligne { font-size: 0.75rem; }
 }
 
@@ -143,10 +143,6 @@ body:not(.admin-mode) .aide { display: none; }
 
 /* ---------- Barre d'ajout rapide ---------- */
 .barre-ajout {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  align-items: center;
   background: var(--carte);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
@@ -158,8 +154,8 @@ body:not(.admin-mode) .aide { display: none; }
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  flex: 1;
   align-items: center;
+  margin-bottom: 0.4rem;
 }
 .form-rapide input[type="date"],
 .form-rapide input[type="text"],
@@ -172,6 +168,14 @@ body:not(.admin-mode) .aide { display: none; }
 }
 .form-rapide input[type="text"] { flex: 1; min-width: 140px; }
 .form-rapide button { padding: 0.3rem 0.75rem; }
+.boutons-barre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+.boutons-barre button,
+.boutons-barre .btn { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
 .barre-ajout .btn { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
 .aide {
   font-size: 0.78rem;
@@ -191,7 +195,7 @@ body:not(.admin-mode) .aide { display: none; }
 /* ---------- Planning annuel type tableur ---------- */
 .planner {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(6, 1fr);
   gap: 8px;
   padding: 0.15rem 0 0.75rem;
   overflow-x: auto;
@@ -290,7 +294,7 @@ h3.clic:hover { filter: brightness(1.15); }
 
 @media (max-width: 1000px) {
   .planner {
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
