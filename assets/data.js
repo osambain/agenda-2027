@@ -150,9 +150,39 @@ window.AGENDA = {
       "description": ""
     },
     {
+      "id": "local-1796548062383",
+      "date": "2027-01-16",
+      "dateFin": "2027-01-16",
+      "heure": "",
+      "titre": "Perso",
+      "lieu": "",
+      "categorie": "perso",
+      "description": ""
+    },
+    {
       "id": "local-1796546642857",
       "date": "2027-03-15",
       "dateFin": "2027-03-17",
+      "heure": "",
+      "titre": "Option 59",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
+    {
+      "id": "local-1796546642857",
+      "date": "2027-03-15",
+      "dateFin": "2027-03-17",
+      "heure": "",
+      "titre": "Option 59",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
+    {
+      "id": "local-1796546675331",
+      "date": "2027-06-07",
+      "dateFin": "2027-06-10",
       "heure": "",
       "titre": "Option 59",
       "lieu": "",
@@ -175,6 +205,26 @@ window.AGENDA = {
       "dateFin": "2027-11-18",
       "heure": "",
       "titre": "Option 59",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
+    {
+      "id": "local-1796546694606",
+      "date": "2027-11-15",
+      "dateFin": "2027-11-18",
+      "heure": "",
+      "titre": "Option 59",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
+    {
+      "id": "local-1796546709133",
+      "date": "2027-11-20",
+      "dateFin": "2027-11-21",
+      "heure": "",
+      "titre": "Option 38",
       "lieu": "",
       "categorie": "option",
       "description": ""
