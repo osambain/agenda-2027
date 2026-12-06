@@ -116,6 +116,18 @@
     });
   }
 
+  // Code : 8 chiffres suivis de 2 lettres aléatoires (caractères ambigus exclus)
+  function genererCode() {
+    var chiffres = "";
+    for (var i = 0; i < 8; i++) chiffres += Math.floor(Math.random() * 10);
+    var lettres = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz";
+    var suffixe = "";
+    for (var j = 0; j < 2; j++) {
+      suffixe += lettres.charAt(Math.floor(Math.random() * lettres.length));
+    }
+    return chiffres + suffixe;
+  }
+
   function viderFormulaireVisiteur() {
     document.getElementById("visiteur-index").value = "";
     document.getElementById("bo-nom").value = "";
@@ -129,9 +141,7 @@
     if (!form) return;
 
     document.getElementById("btn-generer").addEventListener("click", function () {
-      var nom = document.getElementById("bo-nom").value.trim();
-      var base = slugVisiteur(nom).replace(/-+/g, "");
-      document.getElementById("bo-code").value = (base || "visiteur") + "2027";
+      document.getElementById("bo-code").value = genererCode();
     });
 
     document.getElementById("btn-annuler").addEventListener("click", viderFormulaireVisiteur);
@@ -364,8 +374,6 @@
     rendreConsultations();
     installerFormVisiteur();
     installerFormAdmin();
-    var apercu = document.getElementById("apercu-code-generique");
-    if (apercu && window.AGENDA) apercu.textContent = window.AGENDA.codeAcces || "(aucun)";
   }
 
   document.getElementById("btn-export").addEventListener("click", publierSurGitHub);

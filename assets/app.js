@@ -146,10 +146,8 @@
 
   function accesOk() {
     var code = "";
-    try { code = localStorage.getItem(CLE_ACCES) || ""; } catch (e) { /* ignore */ }
-    if (!codeAccesValeur()) return true;
-    if (code === codeAccesValeur()) return true;
-    if (code === codeAdminValeur()) return true;
+    try { code = localStorage.getItem(CLE_ACCES) || ""; } catch (e) { return false; }
+    if (codeAdminValeur() && code === codeAdminValeur()) return true;
     return !!visiteurDeCode(code);
   }
 
@@ -752,21 +750,11 @@
       } else if (nomSaisi) {
         if (erreur) erreur.textContent = "Nom inconnu. Demandez à l'organisateur de créer votre accès.";
         champNom.focus();
-      } else if (codeSaisi === codeAdminValeur()) {
+      } else if (!nomSaisi && codeSaisi === codeAdminValeur()) {
         // Responsable : code responsable seul suffit
         try {
           localStorage.setItem(CLE_ACCES, codeSaisi);
           localStorage.setItem(CLE_ADMIN, codeSaisi);
-          localStorage.removeItem(CLE_NOM);
-        } catch (err) { /* stockage indisponible */ }
-        document.body.classList.remove("verrouille");
-        verrou.hidden = true;
-        demarrerApplication();
-        majPiedPage();
-      } else if (codeSaisi === codeAccesValeur()) {
-        // Code générique (accès sans identification nominative)
-        try {
-          localStorage.setItem(CLE_ACCES, codeSaisi);
           localStorage.removeItem(CLE_NOM);
         } catch (err) { /* stockage indisponible */ }
         document.body.classList.remove("verrouille");
