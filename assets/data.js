@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNEES DE L'AGENDA 2027
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE BACK OFFICE
 // =====================================================================
 
 window.AGENDA = {
@@ -7,7 +7,7 @@ window.AGENDA = {
   "annee": 2027,
   "codeAcces": "agenda2027",
   "codeAdmin": "admin2027",
-  "dateMaj": "2026-12-06T11:43:56.170Z",
+  "dateMaj": "2026-12-06T11:47:41.813Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -23,7 +23,12 @@ window.AGENDA = {
       "couleur": "#2563eb"
     }
   },
-  "visiteurs": [],
+  "visiteurs": [
+    {
+      "nom": "Olivier TEST",
+      "code": "oliviertest2027"
+    }
+  ],
   "ops": [
     {
       "id": "op-1796494398490",
