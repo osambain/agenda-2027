@@ -159,6 +159,13 @@
       return !suppr[ev.id];
     });
     var resultat = base.concat(ajoutsLocaux());
+    var vus = {};
+    resultat = resultat.filter(function (ev) {
+      if (!ev || !ev.id) return true;
+      if (vus[ev.id]) return false;
+      vus[ev.id] = true;
+      return true;
+    });
     opsTriees().forEach(function (op, i) {
       var id = "op:" + op.id;
       if (suppr[id]) return;
@@ -344,10 +351,9 @@
         if (!confirm("Supprimer l'événement du " + date + " ?")) return;
         if (evId.indexOf("local-") === 0) {
           ecrireJson(CLE_AJOUTS, ajoutsLocaux().filter(function (ev) { return ev.id !== evId; }));
-        } else {
-          var suppr = supprLocales();
-          if (suppr.indexOf(evId) < 0) { suppr.push(evId); ecrireJson(CLE_SUPPR, suppr); }
         }
+        var suppr = supprLocales();
+        if (suppr.indexOf(evId) < 0) { suppr.push(evId); ecrireJson(CLE_SUPPR, suppr); }
         renderAnnee();
       } else {
         preRemplirForm(date);
