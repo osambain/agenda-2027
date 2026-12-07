@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNEES DE L'AGENDA 2027
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
 window.AGENDA = {
@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-06T18:08:30.861Z",
+  "dateMaj": "2026-12-07T11:29:30.689Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -28,10 +28,6 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
-    },
-    {
-      "nom": "Olivier",
-      "code": "60562372Uk"
     }
   ],
   "ops": [
@@ -52,6 +48,23 @@ window.AGENDA = {
       "envoi": "",
       "paiement": "",
       "urssaf": "Trimestre 1"
+    },
+    {
+      "id": "op-1796642932266",
+      "date": "2027-01-04",
+      "dateFin": "2027-01-06",
+      "facture": "",
+      "client": "Netkin",
+      "commentaire": "OP TEST",
+      "envoi": "",
+      "paiement": "",
+      "urssaf": "",
+      "societe": "TotalEnergies",
+      "ville": "Lyon",
+      "lieu": "Palais des congré",
+      "region": "Auvergne-Rhône-Alpes",
+      "forfait": "3000",
+      "frais": ""
     }
   ],
   "clients": [
@@ -92,17 +105,7 @@ window.AGENDA = {
       "frais": ""
     }
   ],
-  "achats": [
-    {
-      "date": "2027-01-05",
-      "objet": "Ordinateur",
-      "fournisseur": "Amazon",
-      "ht": "1300",
-      "tva": "200",
-      "ttc": "1500,00",
-      "id": "achat-1796548827884"
-    }
-  ],
+  "achats": [],
   "charges": [
     {
       "id": "charge-1",
