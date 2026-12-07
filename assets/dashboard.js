@@ -377,6 +377,11 @@
       var r = valeurCol(d.rev, col) || 0;
       return beneficeCol(t, col) + r - chargeInvestCol(col);
     }
+    // Salaire = Reste ÷ 3 (T1), ÷ 6 (T2), ÷ 9 (T3), ÷ 12 (T4 et Année)
+    function salaireCol(col) {
+      var diviseur = col === "annee" ? 12 : 3 * Number(col.charAt(1));
+      return resteCol(col) / diviseur;
+    }
     corps.innerHTML =
       '<tr><td><strong>Bénéfice</strong></td>' + COLS_RECAP.map(celluleBenefice).join("") + '</tr>' +
       ligneSaisie("Rev. exceptionnel", "rev") +
@@ -386,7 +391,9 @@
       '<tr><td>Reste</td>' + COLS_RECAP.map(function (col) {
         return '<td><strong data-reste="' + col + '">' + formaterEuro(resteCol(col)) + '</strong></td>';
       }).join("") + '</tr>' +
-      ligneSaisie("Salaire", "sal");
+      '<tr><td>Salaire</td>' + COLS_RECAP.map(function (col) {
+        return '<td><strong data-salaire="' + col + '">' + formaterEuro(salaireCol(col)) + '</strong></td>';
+      }).join("") + '</tr>';
   }
 
   function installerRecap() {
@@ -407,8 +414,11 @@
       var t = sommesParTrimestre(opsTriees());
       var dd = diversCourants();
       var r = beneficeCol(t, col) + (valeurCol(dd.rev, col) || 0) - chargeInvestCol(col);
+      var diviseur = col === "annee" ? 12 : 3 * Number(col.charAt(1));
       var cible = corps.querySelector('[data-reste="' + col + '"]');
       if (cible) cible.textContent = formaterEuro(r);
+      var cibleSal = corps.querySelector('[data-salaire="' + col + '"]');
+      if (cibleSal) cibleSal.textContent = formaterEuro(r / diviseur);
     });
   }
 
