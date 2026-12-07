@@ -2,8 +2,16 @@
   "use strict";
 
   var CLE_ADMIN = "agenda-2027-admin";
+  var CLE_TOKEN = "agenda-2027-token";
   var CLE_OPS = "agenda-2027-ops";
   var CLE_SOCIETES = "agenda-2027-societes";
+  var CLE_AJOUTS = "agenda-2027-ajouts";
+  var CLE_SUPPR = "agenda-2027-suppr";
+  var CLE_ACHATS = "agenda-2027-achats";
+  var CLE_CHARGES = "agenda-2027-charges";
+  var CLE_VISITEURS = "agenda-2027-visiteurs";
+  var CLE_DIVERS = "agenda-2027-divers";
+  var COLS_RECAP = ["t1", "t2", "t3", "t4", "annee"];
 
   var COULEURS = [
     "#2563eb", "#e07a3f", "#2e7d32", "#8b5cf6", "#0ea5e9", "#f59e0b",
@@ -15,6 +23,10 @@
       var v = JSON.parse(localStorage.getItem(cle));
       return v == null ? defaut : v;
     } catch (e) { return defaut; }
+  }
+
+  function ecrireJson(cle, valeur) {
+    try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* ignore */ }
   }
 
   function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
@@ -247,6 +259,128 @@
       '<td>' + formaterEuro(totaux.benef) + '</td></tr>';
   }
 
+  // ===== Synthèse par trimestre (trimestre de l'OP) + récapitulatif annuel =====
+
+  function sommesParTrimestre(ops) {
+    function vide() { return { nb: 0, facture: 0, frais: 0, tva: 0, ca: 0, charges: 0, benef: 0 }; }
+    var t = { 1: vide(), 2: vide(), 3: vide(), 4: vide() };
+    ops.forEach(function (op) {
+      var c = calculsOp(op);
+      if (!c) return;
+      var m = parseInt(String(op.date || "").slice(5, 7), 10);
+      if (!m || m < 1 || m > 12) return;
+      var L = t[Math.floor((m - 1) / 3) + 1];
+      L.nb++;
+      L.ca += parserMontant(op.forfait);
+      L.frais += parserMontant(op.frais) || 0;
+      L.tva += c.tva;
+      L.charges += c.charges;
+      L.benef += c.benefice;
+      L.facture += c.montant;
+    });
+    return t;
+  }
+
+  function majSynthese(ops) {
+    var corps = document.getElementById("tbody-synthese");
+    if (!corps) return;
+    var t = sommesParTrimestre(ops);
+    var donnee = t[1].nb + t[2].nb + t[3].nb + t[4].nb;
+    if (!donnee) {
+      corps.innerHTML = '<tr><td colspan="6" class="vide">Aucune OP avec forfait renseigné.</td></tr>';
+      return;
+    }
+    function ligne(label, key, forte) {
+      var total = 0;
+      var cellules = [1, 2, 3, 4].map(function (k) {
+        total += t[k][key];
+        return '<td>' + formaterEuro(t[k][key]) + '</td>';
+      }).join("");
+      return '<tr><td>' + (forte ? '<strong>' + label + '</strong>' : label) + '</td>' + cellules +
+        '<td><strong>' + formaterEuro(total) + '</strong></td></tr>';
+    }
+    corps.innerHTML =
+      ligne("Facture (montant facturé)", "facture") +
+      ligne("Frais", "frais") +
+      ligne("TVA collectée 20 %", "tva") +
+      ligne("CA (forfaits)", "ca") +
+      ligne("Charges variables (25,6 %)", "charges") +
+      ligne("Bénéfice", "benef", true);
+  }
+
+  function diversCourants() {
+    var loc = lireJson(CLE_DIVERS, null);
+    if (loc) return loc;
+    var base = (window.AGENDA && window.AGENDA.suivi) || {};
+    return { rev: base.rev || {}, inv: base.inv || {}, sal: base.sal || {} };
+  }
+
+  function valeurCol(obj, col) {
+    var n = parserMontant(obj ? obj[col] : null);
+    return n == null ? null : n;
+  }
+
+  function beneficeCol(t, col) {
+    if (col === "annee") return t[1].benef + t[2].benef + t[3].benef + t[4].benef;
+    return t[Number(col.charAt(1))].benef;
+  }
+
+  function majRecap(ops) {
+    var corps = document.getElementById("tbody-recap");
+    if (!corps) return;
+    var t = sommesParTrimestre(ops);
+    var d = diversCourants();
+    d.rev = d.rev || {}; d.inv = d.inv || {}; d.sal = d.sal || {};
+
+    function celluleBenefice(col) {
+      return '<td><strong>' + formaterEuro(beneficeCol(t, col)) + '</strong></td>';
+    }
+    function ligneSaisie(label, cle) {
+      var cellules = COLS_RECAP.map(function (col) {
+        var v = valeurCol(d[cle], col);
+        return '<td><input type="text" class="cellule-edit" data-cle="' + cle + '" data-col="' + col + '"' +
+          ' inputmode="decimal" maxlength="14" value="' + (v == null ? "" : v) + '" placeholder="—"></td>';
+      }).join("");
+      return '<tr><td>' + label + '</td>' + cellules + '</tr>';
+    }
+    function resteCol(col) {
+      var r = valeurCol(d.rev, col) || 0;
+      var i = valeurCol(d.inv, col) || 0;
+      return beneficeCol(t, col) + r - i;
+    }
+    corps.innerHTML =
+      '<tr><td><strong>Bénéfice</strong></td>' + COLS_RECAP.map(celluleBenefice).join("") + '</tr>' +
+      ligneSaisie("Rev. exceptionnel", "rev") +
+      ligneSaisie("Charge + invest", "inv") +
+      '<tr><td>Reste</td>' + COLS_RECAP.map(function (col) {
+        return '<td><strong data-reste="' + col + '">' + formaterEuro(resteCol(col)) + '</strong></td>';
+      }).join("") + '</tr>' +
+      ligneSaisie("Salaire", "sal");
+  }
+
+  function installerRecap() {
+    var corps = document.getElementById("tbody-recap");
+    if (!corps) return;
+    corps.addEventListener("input", function (e) {
+      var inp = e.target.closest ? e.target.closest("input.cellule-edit") : null;
+      if (!inp) return;
+      var cle = inp.getAttribute("data-cle");
+      var col = inp.getAttribute("data-col");
+      if (!cle || !col) return;
+      var d = diversCourants();
+      d[cle] = d[cle] || {};
+      var n = parserMontant(inp.value);
+      if (n == null) delete d[cle][col]; else d[cle][col] = n;
+      ecrireJson(CLE_DIVERS, d);
+      // mise à jour du reste sans re-render (pour garder le focus de saisie)
+      var t = sommesParTrimestre(opsTriees());
+      var dd = diversCourants();
+      var r = beneficeCol(t, col) + (valeurCol(dd.rev, col) || 0) - (valeurCol(dd.inv, col) || 0);
+      var cible = corps.querySelector('[data-reste="' + col + '"]');
+      if (cible) cible.textContent = formaterEuro(r);
+    });
+  }
+
   function statutOp(op) {
     if (op.paiement) return ["Payé", "statut-paye"];
     if (op.envoi) return ["Facture envoyée", "statut-facture"];
@@ -281,8 +415,142 @@
     majKpis(ops);
     majDonuts(ops);
     majTrimestres(ops);
+    majSynthese(ops);
+    majRecap(ops);
     majSuivi(ops);
   }
+
+  // ===== Export + publication (données complètes, rien n'est perdu) =====
+
+  function opsCourantesExport() {
+    var loc = lireJson(CLE_OPS, null);
+    var base = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.ops) || []).slice();
+    return base.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.id || "") < (b.id || "") ? -1 : 1;
+    });
+  }
+
+  function clientsCourantsExport() {
+    var loc = lireJson(CLE_SOCIETES, null);
+    if (loc && loc.length !== undefined) return loc;
+    return ((window.AGENDA && (window.AGENDA.clients || window.AGENDA.societes)) || []).slice();
+  }
+
+  function evenementsExport() {
+    var suppr = {};
+    lireJson(CLE_SUPPR, []).forEach(function (id) { suppr[id] = true; });
+    var resultat = (((window.AGENDA && window.AGENDA.evenements) || [])).filter(function (ev) {
+      return ev && ev.id && !suppr[ev.id] && !(ev.id.indexOf("op:") === 0);
+    });
+    var vus = {};
+    resultat = resultat.filter(function (ev) {
+      if (vus[ev.id]) return false;
+      vus[ev.id] = true;
+      return true;
+    });
+    lireJson(CLE_AJOUTS, []).forEach(function (ev) {
+      if (ev && ev.id && !vus[ev.id] && !(ev.id.indexOf("op:") === 0)) {
+        vus[ev.id] = true;
+        resultat.push(ev);
+      }
+    });
+    return resultat.map(function (ev) {
+      return {
+        id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
+        heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
+        categorie: ev.categorie, description: ev.description || ""
+      };
+    });
+  }
+
+  function construireContenuData() {
+    var data = window.AGENDA;
+    var exportData = {
+      titre: data.titre,
+      annee: data.annee,
+      codeAcces: data.codeAcces,
+      codeAdmin: data.codeAdmin,
+      loginAdmin: data.loginAdmin || "",
+      dateMaj: new Date().toISOString(),
+      moisMasques: (data.moisMasques || []).slice().sort(function (a, b) { return a - b; }),
+      categories: data.categories,
+      visiteurs: (function () {
+        var loc = lireJson(CLE_VISITEURS, null);
+        if (loc && loc.length !== undefined) return loc;
+        return (data.visiteurs || []).slice();
+      })(),
+      suivi: diversCourants(),
+      ops: opsCourantesExport(),
+      clients: clientsCourantsExport(),
+      achats: (function () {
+        var loc = lireJson(CLE_ACHATS, null);
+        if (loc && loc.length !== undefined) return loc;
+        return ((window.AGENDA && window.AGENDA.achats) || []).slice();
+      })(),
+      charges: (function () {
+        var loc = lireJson(CLE_CHARGES, null);
+        if (loc && loc.length !== undefined) return loc;
+        return ((window.AGENDA && window.AGENDA.charges) || []).slice();
+      })(),
+      evenements: evenementsExport()
+    };
+    return "// =====================================================================\n" +
+      "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE TABLEAU DE BORD\n" +
+      "// =====================================================================\n\n" +
+      "window.AGENDA = " + JSON.stringify(exportData, null, 2) + ";\n";
+  }
+
+  function obtenirToken() {
+    var token = "";
+    try { token = localStorage.getItem(CLE_TOKEN) || ""; } catch (e) { /* ignore */ }
+    if (token) return token;
+    var saisie = prompt("Publication directe sur GitHub\n\nCollez votre jeton d'accès personnel (github_pat_...).\nIl sera stocké uniquement sur cet appareil.");
+    if (saisie == null) return null;
+    token = saisie.trim();
+    if (!token) return null;
+    try { localStorage.setItem(CLE_TOKEN, token); } catch (e) { /* ignore */ }
+    return token;
+  }
+
+  document.getElementById("btn-export").addEventListener("click", function () {
+    var token = obtenirToken();
+    if (!token) return;
+    var contenu = construireContenuData();
+    var bouton = document.getElementById("btn-export");
+    bouton.disabled = true;
+    bouton.textContent = "Publication en cours…";
+    var entetes = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    };
+    var url = "https://api.github.com/repos/osambain/agenda-2027/contents/assets/data.js";
+    fetch(url, { headers: entetes })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
+      .then(function (rep) {
+        if (!rep.ok && rep.json.message !== "Not Found") throw new Error(rep.json.message || "Accès refusé (jeton ?)");
+        var corps = {
+          message: "Mise à jour du tableau de bord depuis la page web",
+          content: btoa(unescape(encodeURIComponent(contenu)))
+        };
+        if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
+        return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+      })
+      .then(function (rep) {
+        if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");
+        alert("✅ Publié sur GitHub !\n\nLes visiteurs verront la mise à jour dans environ 1 minute.");
+      })
+      .catch(function (err) {
+        alert("Publication impossible : " + err.message + "\n\nLe jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
+        try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
+      })
+      .then(function () {
+        bouton.disabled = false;
+        bouton.textContent = "⬆ Publier sur GitHub";
+      });
+  });
 
   function installerVerrouAdmin() {
     var verrou = document.getElementById("verrou");
@@ -305,6 +573,7 @@
   }
 
   installerVerrouAdmin();
+  installerRecap();
   if (adminOk()) {
     afficher();
   } else {

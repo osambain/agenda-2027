@@ -475,6 +475,8 @@
         };
       })
     };
+    var suiviLocal = lireJson("agenda-2027-divers", null);
+    if (suiviLocal) exportData.suivi = suiviLocal;
     return "// =====================================================================\n" +
       "// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP\n" +
       "// =====================================================================\n\n" +

@@ -676,3 +676,29 @@ header.site .infos-connexion span {
   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
 }
 .table-evenements thead th { position: sticky; top: 0; z-index: 1; background: #f8fafc; }
+
+/* ===== Tableaux synthèse & récapitulatif du tableau de bord ===== */
+.sous-note {
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+  margin: 0.15rem 0 0.7rem;
+}
+.table-synthese td,
+.table-recap td { white-space: nowrap; }
+.table-recap td:first-child { font-weight: 600; }
+.cellule-edit {
+  width: 95px;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: right;
+  background: #fffbeb;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cellule-edit:focus {
+  outline: none;
+  border-color: var(--bleu);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}

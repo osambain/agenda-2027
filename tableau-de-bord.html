@@ -29,6 +29,7 @@
       <a class="btn-secondaire btn" href="op.html">Fiches OP</a>
       <a class="btn-secondaire btn" href="achats.html">Achats</a>
       <a class="btn-secondaire btn" href="charges.html">Charges</a>
+      <button type="button" id="btn-export" class="btn-primaire">⬆ Publier sur GitHub</button>
     </div>
 
     <section class="panneau">
@@ -44,6 +45,48 @@
       <section class="panneau">
         <h2>Répartition Régions (Bénéfice)</h2>
         <div id="donut-regions" class="donut-wrap"></div>
+      </section>
+    </div>
+
+    <div class="graph-grille">
+      <section class="panneau">
+        <h2>Synthèse par trimestre</h2>
+        <p class="sous-note">Regroupement par <strong>trimestre de l'OP</strong> (date de l'OP).</p>
+        <div style="overflow-x:auto;">
+          <table class="table-evenements table-synthese">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Trimestre 1</th>
+                <th>Trimestre 2</th>
+                <th>Trimestre 3</th>
+                <th>Trimestre 4</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-synthese"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panneau">
+        <h2>Récapitulatif annuel</h2>
+        <p class="sous-note">Bénéfice calculé · Rev. exceptionnel, Charge + invest et Salaire à saisir · Reste = Bénéfice + Rev. exceptionnel − Charge + invest.</p>
+        <div style="overflow-x:auto;">
+          <table class="table-evenements table-recap">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Trimestre 1</th>
+                <th>Trimestre 2</th>
+                <th>Trimestre 3</th>
+                <th>Trimestre 4</th>
+                <th>Année</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-recap"></tbody>
+          </table>
+        </div>
       </section>
     </div>
 
