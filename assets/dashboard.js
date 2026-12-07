@@ -308,6 +308,36 @@
       ligne("Bénéfice", "benef", true);
   }
 
+  // ===== Charges pro (page Charges) : total à l'année et par mois =====
+
+  function achatsHTTotal() {
+    var loc = lireJson(CLE_ACHATS, null);
+    var achats = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []);
+    var total = 0;
+    achats.forEach(function (a) { total += parserMontant(a.ht) || 0; });
+    return total;
+  }
+
+  function chargesTotalAnnee() {
+    var loc = lireJson(CLE_CHARGES, null);
+    var charges = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.charges) || []);
+    var total = achatsHTTotal();
+    charges.forEach(function (c) {
+      total += (parserMontant(c.prix) || 0) * (c.recurrence === "Mois" ? 12 : 1);
+    });
+    return total;
+  }
+
+  function chargesParMois() {
+    return chargesTotalAnnee() / 12;
+  }
+
+  // Cumul : T1 = mensuel ×3, T2 = ×6, T3 = ×9, T4 = ×12, Année = total
+  function chargeInvestCol(col) {
+    if (col === "annee") return chargesTotalAnnee();
+    return chargesParMois() * 3 * Number(col.charAt(1));
+  }
+
   function diversCourants() {
     var loc = lireJson(CLE_DIVERS, null);
     if (loc) return loc;
@@ -345,13 +375,14 @@
     }
     function resteCol(col) {
       var r = valeurCol(d.rev, col) || 0;
-      var i = valeurCol(d.inv, col) || 0;
-      return beneficeCol(t, col) + r - i;
+      return beneficeCol(t, col) + r - chargeInvestCol(col);
     }
     corps.innerHTML =
       '<tr><td><strong>Bénéfice</strong></td>' + COLS_RECAP.map(celluleBenefice).join("") + '</tr>' +
       ligneSaisie("Rev. exceptionnel", "rev") +
-      ligneSaisie("Charge + invest", "inv") +
+      '<tr><td>Charge + invest</td>' + COLS_RECAP.map(function (col) {
+        return '<td>' + formaterEuro(chargeInvestCol(col)) + '</td>';
+      }).join("") + '</tr>' +
       '<tr><td>Reste</td>' + COLS_RECAP.map(function (col) {
         return '<td><strong data-reste="' + col + '">' + formaterEuro(resteCol(col)) + '</strong></td>';
       }).join("") + '</tr>' +
@@ -375,7 +406,7 @@
       // mise à jour du reste sans re-render (pour garder le focus de saisie)
       var t = sommesParTrimestre(opsTriees());
       var dd = diversCourants();
-      var r = beneficeCol(t, col) + (valeurCol(dd.rev, col) || 0) - (valeurCol(dd.inv, col) || 0);
+      var r = beneficeCol(t, col) + (valeurCol(dd.rev, col) || 0) - chargeInvestCol(col);
       var cible = corps.querySelector('[data-reste="' + col + '"]');
       if (cible) cible.textContent = formaterEuro(r);
     });
