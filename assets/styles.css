@@ -586,3 +586,93 @@ header.site .infos-connexion span {
   display: inline-block;
   margin: 0 0.7rem;
 }
+
+/* ===== Fiche OP modernisée ===== */
+.op-panneau-form { margin-bottom: 1.2rem; }
+.op-grille {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  margin: 0.4rem 0 1rem;
+  align-items: start;
+}
+.op-carte {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06), 0 10px 24px rgba(15, 23, 42, 0.08);
+  padding: 1rem 1.05rem 1.1rem;
+  position: relative;
+  overflow: hidden;
+}
+.op-carte::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #1d4ed8, #60a5fa);
+}
+.op-carte.carte-montants::before { background: linear-gradient(90deg, #2e7d32, #81c784); }
+.op-carte.carte-facturation::before { background: linear-gradient(90deg, #e07a3f, #f0b27a); }
+.op-carte.carte-commentaire::before { background: linear-gradient(90deg, #7c3aed, #c4b5fd); }
+.op-carte h3 {
+  margin: 0 0 0.8rem;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texte-doux);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.op-icone { font-size: 1rem; }
+.op-champ-grille {
+  display: grid;
+  gap: 0 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.op-champ-grille .champ { margin-bottom: 0.7rem; }
+.op-pleine { grid-column: 1 / -1; }
+.op-actions-client {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: -0.25rem 0 0.85rem;
+}
+.op-actions-client .btn { padding: 0.32rem 0.65rem; font-size: 0.82rem; }
+.op-note-calc, .op-note {
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+  margin: 0.1rem 0 0.6rem;
+  font-style: italic;
+}
+.champ-benefice input[readonly] {
+  font-weight: 700;
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  font-size: 1.08rem;
+}
+.champ-benefice label { color: #166534; }
+.op-table-scroll { overflow-x: auto; border-radius: 10px; border: 1px solid var(--bordure); }
+.op-table-scroll .table-evenements { font-size: 0.84rem; }
+.op-table-scroll .table-evenements th,
+.op-table-scroll .table-evenements td { padding: 0.4rem 0.55rem; white-space: nowrap; }
+
+/* Relief et transitions douces (global) */
+.btn {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  transition: box-shadow 0.15s ease, transform 0.05s ease, background 0.15s ease;
+}
+.btn:active { transform: translateY(1px); box-shadow: 0 0 1px rgba(15, 23, 42, 0.2); }
+.champ input,
+.champ select,
+.champ textarea { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.champ input:focus,
+.champ select:focus,
+.champ textarea:focus {
+  outline: none;
+  border-color: var(--bleu);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+.table-evenements thead th { position: sticky; top: 0; z-index: 1; background: #f8fafc; }
