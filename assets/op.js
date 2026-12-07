@@ -6,6 +6,7 @@
   var CLE_OPS = "agenda-2027-ops";
   var CLE_SOCIETES = "agenda-2027-societes";
   var CLE_SUPPR = "agenda-2027-suppr";
+  var CLE_AJOUTS = "agenda-2027-ajouts";
   var CLE_ACHATS = "agenda-2027-achats";
   var CLE_CHARGES = "agenda-2027-charges";
 
@@ -285,6 +286,46 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
+  // ===== Alerte chevauchement OP / Option ou Perso =====
+
+  function formatDateFr(iso) {
+    if (!iso) return "";
+    var p = iso.split("-");
+    return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+  }
+
+  function evenementsOptionPerso() {
+    var suppr = {};
+    lireJson(CLE_SUPPR, []).forEach(function (id) { suppr[id] = true; });
+    var resultat = (((window.AGENDA && window.AGENDA.evenements) || [])).filter(function (ev) {
+      return ev && ev.id && !suppr[ev.id] && ev.categorie !== "op" && !(ev.id.indexOf("op:") === 0);
+    });
+    lireJson(CLE_AJOUTS, []).forEach(function (ev) {
+      if (ev && ev.id && !suppr[ev.id] && ev.categorie !== "op" && !(ev.id.indexOf("op:") === 0)) {
+        resultat.push(ev);
+      }
+    });
+    return resultat.map(function (ev) {
+      return { id: ev.id, titre: ev.titre || "(sans titre)", categorie: ev.categorie || "", date: ev.date, dateFin: ev.dateFin || ev.date };
+    });
+  }
+
+  function conflitsAvecOp(dateDebut, dateFin) {
+    var finOp = dateFin || dateDebut;
+    return evenementsOptionPerso().filter(function (ev) {
+      return ev.date <= finOp && dateDebut <= ev.dateFin;
+    });
+  }
+
+  function supprimerEvenements(conflits) {
+    conflits.forEach(function (ev) {
+      try { localStorage.setItem(CLE_AJOUTS, JSON.stringify(lireJson(CLE_AJOUTS, []).filter(function (a) { return a.id !== ev.id; }))); } catch (err) { /* ignore */ }
+      var suppr = lireJson(CLE_SUPPR, []);
+      if (suppr.indexOf(ev.id) < 0) suppr.push(ev.id);
+      ecrireJson(CLE_SUPPR, suppr);
+    });
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var id = document.getElementById("op-id").value;
@@ -301,6 +342,18 @@
     if (dateFin && dateFin < date) {
       alert("Le dernier jour doit être postérieur ou égal au premier jour.");
       return;
+    }
+    var periodeOp = "du " + formatDateFr(date) + (dateFin && dateFin !== date ? " au " + formatDateFr(dateFin) : "");
+    var conflits = conflitsAvecOp(date, dateFin);
+    if (conflits.length) {
+      var liste = conflits.map(function (ev) {
+        var libelle = (ev.categorie === "perso" ? "Perso" : ev.categorie === "op" ? "OP" : "Option") + " — " + ev.titre;
+        return "• " + libelle + ", " + (ev.date === ev.dateFin ? "le " + formatDateFr(ev.date) : "du " + formatDateFr(ev.date) + " au " + formatDateFr(ev.dateFin));
+      }).join("\n");
+      var choix = confirm("⚠️ Cette OP (" + periodeOp + ") est en même temps que :\n\n" + liste + "\n\n" +
+        "OK : supprimer ces événements (Option/Perso) puis enregistrer l'OP\n" +
+        "Annuler : enregistrer l'OP en gardant ces événements");
+      if (choix) supprimerEvenements(conflits);
     }
     var ops = opsCourantes();
     if (id) {
