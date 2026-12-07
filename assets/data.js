@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-07T11:29:30.689Z",
+  "dateMaj": "2026-12-07T14:35:54.513Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -48,23 +48,6 @@ window.AGENDA = {
       "envoi": "",
       "paiement": "",
       "urssaf": "Trimestre 1"
-    },
-    {
-      "id": "op-1796642932266",
-      "date": "2027-01-04",
-      "dateFin": "2027-01-06",
-      "facture": "",
-      "client": "Netkin",
-      "commentaire": "OP TEST",
-      "envoi": "",
-      "paiement": "",
-      "urssaf": "",
-      "societe": "TotalEnergies",
-      "ville": "Lyon",
-      "lieu": "Palais des congré",
-      "region": "Auvergne-Rhône-Alpes",
-      "forfait": "3000",
-      "frais": ""
     }
   ],
   "clients": [
@@ -138,7 +121,7 @@ window.AGENDA = {
   ],
   "evenements": [
     {
-      "id": "local-1796548062383",
+      "id": "local-1796650375374",
       "date": "2027-01-16",
       "dateFin": "2027-01-16",
       "heure": "",
@@ -148,9 +131,9 @@ window.AGENDA = {
       "description": ""
     },
     {
-      "id": "local-1796546642857",
-      "date": "2027-03-15",
-      "dateFin": "2027-03-17",
+      "id": "local-1796650054033",
+      "date": "2027-03-08",
+      "dateFin": "2027-03-10",
       "heure": "",
       "titre": "Option 59",
       "lieu": "",
