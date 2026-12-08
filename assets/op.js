@@ -47,6 +47,9 @@
   function enregistrerOps(liste) { ecrireJson(CLE_OPS, liste); }
 
   var CHAMPS_CLIENT = ["societe", "ville", "lieu", "region", "forfait", "frais"];
+  // Champs mémorisés sur la fiche client : uniquement les infos commerciales.
+  // Ville / Lieu / Région sont propres à chaque OP (un client n'est pas lié à une ville précise).
+  var CHAMPS_FICHE = ["societe", "forfait", "frais"];
 
   function normaliserClient(c) {
     if (typeof c === "string") c = { nom: c };
@@ -90,11 +93,10 @@
 
   function remplirChampsClient(nom) {
     var c = trouverClient(nom);
-    CHAMPS_CLIENT.forEach(function (cle) {
+    CHAMPS_FICHE.forEach(function (cle) {
       var el = document.getElementById("op-" + cle);
       if (el) el.value = c ? (c[cle] || "") : "";
     });
-    majCommentaireAuto();
     majCalculs();
   }
 
@@ -441,7 +443,7 @@
     }
     var c = trouverClient(nom) || { nom: nom };
     var extra = collecterChampsClient();
-    CHAMPS_CLIENT.forEach(function (cle) { c[cle] = extra[cle]; });
+    CHAMPS_FICHE.forEach(function (cle) { c[cle] = extra[cle]; });
     enregistrerClient(c);
     alert("Fiche client « " + nom + " » enregistrée.\n\nCes informations rempliront automatiquement les prochaines OP de ce client.");
   });
