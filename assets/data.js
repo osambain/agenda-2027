@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE BACK OFFICE
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
 window.AGENDA = {
@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-08T08:25:58.450Z",
+  "dateMaj": "2026-12-08T10:18:44.595Z",
   "moisMasques": [],
   "categories": {
     "option": {
