@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE BACK OFFICE
 // =====================================================================
 
 window.AGENDA = {
@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-07T14:35:54.513Z",
+  "dateMaj": "2026-12-08T08:25:58.450Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -28,6 +28,10 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
+    },
+    {
+      "nom": "Antoine",
+      "code": "70181773AL"
     }
   ],
   "ops": [
