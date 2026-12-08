@@ -94,6 +94,7 @@
       var el = document.getElementById("op-" + cle);
       if (el) el.value = c ? (c[cle] || "") : "";
     });
+    majCommentaireAuto();
     majCalculs();
   }
 
@@ -194,6 +195,19 @@
       return '<option value="' + escapeHtml(c.nom) + '">' + escapeHtml(c.nom) + '</option>';
     }).join("");
     if (selection) select.value = selection;
+  }
+
+  function majCommentaireAuto() {
+    var champCom = document.getElementById("op-commentaire");
+    var champVille = document.getElementById("op-ville");
+    if (!champCom || !champVille) return;
+    var dept = window.departementDeVille ? window.departementDeVille(champVille.value) : "";
+    if (!dept) return;
+    var actuel = champCom.value.trim();
+    // Ne remplace que si vide ou déjà un commentaire auto « OP 34 » (le texte personnalisé est conservé)
+    if (actuel === "" || /^OP ?[0-9]{1,3}[AB]?$/i.test(actuel)) {
+      champCom.value = "OP " + dept;
+    }
   }
 
   function completerRegionDepuisVille() {
@@ -333,6 +347,7 @@
     var dateFin = document.getElementById("op-datefin").value;
     var client = document.getElementById("op-client").value;
     var facture = document.getElementById("op-facture").value.trim();
+    majCommentaireAuto();
     var commentaire = document.getElementById("op-commentaire").value.trim();
     var envoi = document.getElementById("op-envoi").value;
     var paiement = document.getElementById("op-paiement").value;
@@ -397,6 +412,7 @@
   document.getElementById("op-ville").addEventListener("input", function () {
     var r = window.regionDeVille ? window.regionDeVille(this.value) : "";
     if (r) document.getElementById("op-region").value = r;
+    majCommentaireAuto();
   });
 
   document.getElementById("btn-nouveau-client").addEventListener("click", function () {
