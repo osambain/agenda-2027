@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-08T10:50:57.168Z",
+  "dateMaj": "2026-12-08T10:52:07.063Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -132,6 +132,16 @@ window.AGENDA = {
       "titre": "Perso",
       "lieu": "",
       "categorie": "perso",
+      "description": ""
+    },
+    {
+      "id": "local-1796727107062",
+      "date": "2027-02-22",
+      "dateFin": "2027-02-23",
+      "heure": "",
+      "titre": "Option 75",
+      "lieu": "",
+      "categorie": "option",
       "description": ""
     },
     {
