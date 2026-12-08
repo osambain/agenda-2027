@@ -24,6 +24,7 @@
 
   function ecrireJson(cle, valeur) {
     try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* ignore */ }
+    if (window.autoPublierNotifier) { try { window.autoPublierNotifier(cle); } catch (e2) { /* ignore */ } }
   }
 
   function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
@@ -311,10 +312,11 @@
       "window.AGENDA = " + JSON.stringify(exportData, null, 2) + ";\n";
   }
 
-  function obtenirToken() {
+  function obtenirToken(silencieux) {
     var token = "";
     try { token = localStorage.getItem(CLE_TOKEN) || ""; } catch (e) { /* ignore */ }
     if (token) return token;
+    if (silencieux) return null;
     var saisie = prompt("Publication directe sur GitHub\n\nCollez votre jeton d'accès personnel (github_pat_...).\nIl sera stocké uniquement sur cet appareil.");
     if (saisie == null) return null;
     token = saisie.trim();
@@ -323,9 +325,12 @@
     return token;
   }
 
-  function publierSurGitHub() {
-    var token = obtenirToken();
-    if (!token) return;
+  function publierSurGitHub(silencieux) {
+    var token = obtenirToken(!!silencieux);
+    if (!token) {
+      if (silencieux && window.autoPublieTermine) window.autoPublieTermine("ignore");
+      return;
+    }
     var contenu = construireContenuData();
     var bouton = document.getElementById("btn-export");
     bouton.disabled = true;
@@ -355,10 +360,12 @@
           localStorage.removeItem(CLE_LOGIN_PENDING);
         } catch (e) { /* ignore */ }
         document.getElementById("msg-admin").textContent = "";
-        alert("✅ Publié sur GitHub !\n\nLes nouveaux codes et la date de mise à jour seront actifs dans environ 1 minute.");
+        if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("ok"); }
+        else alert("✅ Publié sur GitHub !\n\nLes nouveaux codes et la date de mise à jour seront actifs dans environ 1 minute.");
       })
       .catch(function (err) {
-        alert("Publication impossible : " + err.message + "\n\nLe jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
+        if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("erreur", err && err.message); }
+        else alert("Publication impossible : " + err.message + "\n\nLe jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
         try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
       })
       .then(function () {
@@ -366,6 +373,8 @@
         bouton.textContent = "⬆ Publier sur GitHub";
       });
   }
+
+  window.publierPageSilencieux = function () { publierSurGitHub(true); };
 
   // ===== Verrou =====
 
@@ -427,7 +436,7 @@
     installerFormAdmin();
   }
 
-  document.getElementById("btn-export").addEventListener("click", publierSurGitHub);
+  document.getElementById("btn-export").addEventListener("click", function () { publierSurGitHub(false); });
   document.getElementById("btn-refresh-consult").addEventListener("click", rendreConsultations);
 
   installerVerrouAdmin();

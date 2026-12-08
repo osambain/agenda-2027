@@ -1,0 +1,123 @@
+// ===== Publication automatique =====
+// Dès qu'une donnée est modifiée sur une page (OP, agenda, achats, charges,
+// tableau de bord, back office), la publication sur GitHub est programmée
+// ~20 secondes après la dernière modification, sans cliquer sur le bouton.
+// Une petite pastille en bas à droite montre l'état et permet d'activer /
+// désactiver la fonction (le réglage est mémorisé sur cet appareil).
+(function () {
+  var CLE_AUTO = "agenda-2027-auto-publi";
+  var CLE_TOKEN = "agenda-2027-token";
+  var DELAI_MS = 20000; // délai après la dernière modification
+  // Clés locales qui ne déclenchent pas de publication (session, jeton, etc.)
+  var CLES_EXCLUES = [
+    "agenda-2027-token", "agenda-2027-acces", "agenda-2027-admin",
+    "agenda-2027-nom", "agenda-2027-code-admin-pending", "agenda-2027-login-admin-pending"
+  ];
+
+  var minuterie = null;
+  var enCours = false;
+
+  function lire(cle) { try { return localStorage.getItem(cle); } catch (e) { return null; } }
+  function ecrire(cle, val) { try { localStorage.setItem(cle, val); } catch (e) { /* ignore */ } }
+  function actif() { return lire(CLE_AUTO) !== "0"; }
+  function boutonPublie() { return document.getElementById("btn-export"); }
+
+  function heure() {
+    var d = new Date();
+    function n(x) { return (x < 10 ? "0" : "") + x; }
+    return n(d.getHours()) + ":" + n(d.getMinutes());
+  }
+
+  // ----- Pastille d'état -----
+  function pastille() { return document.getElementById("auto-publie-pastille"); }
+
+  function majPastille(etat, detail) {
+    var el = pastille();
+    if (!el) return;
+    el.classList.remove("ap-ok", "ap-attente", "ap-cours", "ap-erreur", "ap-jeton", "ap-off");
+    var texte;
+    if (etat === "off") { texte = "⬆ Auto : désactivé"; el.classList.add("ap-off"); }
+    else if (etat === "attente") { texte = "⏳ Publication automatique bientôt…"; el.classList.add("ap-attente"); }
+    else if (etat === "cours") { texte = "⬆ Publication en cours…"; el.classList.add("ap-cours"); }
+    else if (etat === "ok") { texte = "✅ Publié à " + heure(); el.classList.add("ap-ok"); }
+    else if (etat === "erreur") { texte = "⚠️ " + String(detail || "échec").slice(0, 60); el.classList.add("ap-erreur"); }
+    else if (etat === "jeton") { texte = "🔑 Jeton absent — cliquez sur ⬆ Publier"; el.classList.add("ap-jeton"); }
+    else { texte = "⬆ Auto : activé"; }
+    el.textContent = texte;
+    el.title = "Publication automatique : après chaque modification, la mise à jour est publiée sur GitHub toute seule (~20 s). " +
+      "Cliquez ici pour activer ou désactiver.";
+  }
+
+  function creerPastille() {
+    if (pastille() || !boutonPublie()) return;
+    var el = document.createElement("div");
+    el.id = "auto-publie-pastille";
+    el.addEventListener("click", function () {
+      var nouveau = actif() ? "0" : "1";
+      ecrire(CLE_AUTO, nouveau);
+      if (nouveau === "0" && minuterie) { clearTimeout(minuterie); minuterie = null; }
+      majPastille(nouveau === "0" ? "off" : "");
+    });
+    document.body.appendChild(el);
+    majPastille(actif() ? "" : "off");
+  }
+
+  // ----- Programmation -----
+  function publierMaintenant() {
+    minuterie = null;
+    if (enCours || !actif()) return;
+    if (typeof window.publierPageSilencieux !== "function") return;
+    enCours = true;
+    majPastille("cours");
+    try {
+      window.publierPageSilencieux();
+    } catch (e) {
+      enCours = false;
+      majPastille("erreur", e && e.message);
+    }
+  }
+
+  // Appelée par les pages à chaque enregistrement de donnée (ecrireJson).
+  window.autoPublierNotifier = function (cle) {
+    if (!cle || CLES_EXCLUES.indexOf(cle) !== -1) return;
+    if (!boutonPublie()) return;
+    creerPastille();
+    if (!actif()) return;
+    if (!lire(CLE_TOKEN)) { majPastille("jeton"); return; }
+    if (enCours) return;
+    majPastille("attente");
+    if (minuterie) clearTimeout(minuterie);
+    minuterie = setTimeout(publierMaintenant, DELAI_MS);
+  };
+
+  // Appelée par la page quand une publication silencieuse se termine.
+  window.autoPublieTermine = function (resultat, message) {
+    enCours = false;
+    if (resultat === "ok") majPastille("ok");
+    else if (resultat === "erreur") majPastille("erreur", message);
+    else majPastille(actif() ? "" : "off");
+  };
+
+  // Styles de la pastille
+  var style = document.createElement("style");
+  style.textContent =
+    "#auto-publie-pastille{position:fixed;right:12px;bottom:12px;z-index:9999;" +
+    "background:#1f2937;color:#f9fafb;font-size:.75rem;padding:6px 10px;border-radius:999px;" +
+    "box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;user-select:none;max-width:280px;}" +
+    "#auto-publie-pastille.ap-off{background:#6b7280;}" +
+    "#auto-publie-pastille.ap-attente{background:#92400e;}" +
+    "#auto-publie-pastille.ap-cours{background:#1d4ed8;}" +
+    "#auto-publie-pastille.ap-ok{background:#15803d;}" +
+    "#auto-publie-pastille.ap-erreur{background:#b91c1c;}" +
+    "#auto-publie-pastille.ap-jeton{background:#b45309;}" +
+    "@media print{#auto-publie-pastille{display:none;}}";
+  document.head.appendChild(style);
+
+  function auDemarrage() {
+    creerPastille();
+    // La barre (et son bouton ⬆) peut être injectée après coup (page planning).
+    setTimeout(creerPastille, 1500);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
+  else auDemarrage();
+})();

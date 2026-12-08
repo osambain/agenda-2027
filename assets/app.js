@@ -61,6 +61,7 @@
 
   function ecrireJson(cle, valeur) {
     try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* stockage indisponible */ }
+    if (window.autoPublierNotifier) { try { window.autoPublierNotifier(cle); } catch (e2) { /* ignore */ } }
   }
 
   function ajoutsLocaux() { return lireJson(CLE_AJOUTS, []); }
@@ -529,10 +530,11 @@
       alert("Copie de secours data.js téléchargée.\n\nPour publier manuellement : remplacez assets/data.js sur GitHub par ce fichier.");
     }
 
-    function obtenirToken() {
+    function obtenirToken(silencieux) {
       var token = "";
       try { token = localStorage.getItem(CLE_TOKEN) || ""; } catch (e) { /* ignore */ }
       if (token) return token;
+      if (silencieux) return null;
       var saisie = prompt("Publication directe sur GitHub\n\n" +
         "Collez votre jeton d'accès personnel (il commence par github_pat_...).\n" +
         "Il sera stocké uniquement sur cet appareil.\n\n" +
@@ -548,10 +550,16 @@
       return token;
     }
 
-    function publierSurGitHub() {
-      if (!adminOk()) return;
-      var token = obtenirToken();
-      if (!token) return;
+    function publierSurGitHub(silencieux) {
+      if (!adminOk()) {
+        if (silencieux && window.autoPublieTermine) window.autoPublieTermine("ignore");
+        return;
+      }
+      var token = obtenirToken(!!silencieux);
+      if (!token) {
+        if (silencieux && window.autoPublieTermine) window.autoPublieTermine("ignore");
+        return;
+      }
       var contenu = construireContenuData();
       var bouton = document.getElementById("btn-export");
       bouton.disabled = true;
@@ -578,10 +586,12 @@
         })
         .then(function (rep) {
           if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");
-          alert("✅ Publié sur GitHub !\n\nLes visiteurs verront la mise à jour dans environ 1 minute.");
+          if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("ok"); }
+          else alert("✅ Publié sur GitHub !\n\nLes visiteurs verront la mise à jour dans environ 1 minute.");
         })
         .catch(function (err) {
-          alert("Publication impossible : " + err.message + "\n\n" +
+          if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("erreur", err && err.message); }
+          else alert("Publication impossible : " + err.message + "\n\n" +
             "Vérifiez : jeton valide et non expiré, permission Contents = Read and write, dépôt osambain/agenda-2027 sélectionné.\n" +
             "Le jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
           try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
@@ -592,7 +602,8 @@
         });
     }
 
-    document.getElementById("btn-export").addEventListener("click", publierSurGitHub);
+    window.publierPageSilencieux = function () { publierSurGitHub(true); };
+    document.getElementById("btn-export").addEventListener("click", function () { publierSurGitHub(false); });
     document.getElementById("btn-sauvegarde").addEventListener("click", telechargerSauvegarde);
   }
 
