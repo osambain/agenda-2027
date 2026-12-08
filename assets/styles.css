@@ -702,3 +702,30 @@ header.site .infos-connexion span {
   border-color: var(--bleu);
   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
 }
+
+/* ----- Menu burger (barre admin du planning) ----- */
+.menu-burger { position: relative; display: inline-block; }
+.menu-deroulant {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+  display: none;
+  flex-direction: column;
+  min-width: 190px;
+  z-index: 80;
+}
+.menu-deroulant.ouvert { display: flex; }
+.menu-deroulant a {
+  padding: 9px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #1f2937;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.menu-deroulant a:hover { background: #f3f4f6; color: #1d4ed8; }
