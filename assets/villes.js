@@ -189,3 +189,42 @@ window.departementDeVille = function (ville) {
   if (!v || v === "online") return "";
   return window.VILLES_DEPARTEMENTS[v] || "";
 };
+
+// ----- Recherche d'une commune via l'API officielle geo.api.gouv.fr -----
+// Complète la liste locale : toutes les communes de France (~35 000).
+// communeInfo(ville, callback) → callback({ nom, departement, region }) ou callback(null).
+// Si plusieurs communes portent exactement le même nom, on ne devine pas (callback(null)).
+window.communeInfo = function (ville, callback) {
+  callback = callback || function () {};
+  var saisie = String(ville == null ? "" : ville).trim();
+  var n = window.normaliserNomVille(saisie);
+  if (!n || n === "online" || typeof window.fetch !== "function") { callback(null); return; }
+  var url = "https://geo.api.gouv.fr/communes?nom=" + encodeURIComponent(saisie) +
+    "&fields=nom,departement,region&format=json";
+  window.fetch(url)
+    .then(function (rep) { return rep.json(); })
+    .then(function (liste) {
+      if (!liste || !liste.length) { callback(null); return; }
+      var exactes = [];
+      for (var i = 0; i < liste.length; i++) {
+        if (window.normaliserNomVille(liste[i].nom) === n) exactes.push(liste[i]);
+      }
+      if (exactes.length !== 1) { callback(null); return; }
+      var c = exactes[0];
+      callback({
+        nom: c.nom || "",
+        departement: c.departement ? (c.departement.code || "") : "",
+        region: c.region ? (c.region.nom || "") : ""
+      });
+    })
+    .catch(function () { callback(null); });
+};
+
+// Normalisation partagée : minuscules, sans accents, non-alphanumérique → "-"
+window.normaliserNomVille = function (v) {
+  var s = String(v == null ? "" : v).trim().toLowerCase();
+  try {
+    s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  } catch (e) { /* navigateur ancien */ }
+  return s;
+};

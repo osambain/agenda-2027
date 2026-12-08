@@ -199,12 +199,9 @@
     if (selection) select.value = selection;
   }
 
-  function majCommentaireAuto() {
+  function majCommentaireAvecDept(dept) {
     var champCom = document.getElementById("op-commentaire");
-    var champVille = document.getElementById("op-ville");
-    if (!champCom || !champVille) return;
-    var dept = window.departementDeVille ? window.departementDeVille(champVille.value) : "";
-    if (!dept) return;
+    if (!champCom || !dept) return;
     var actuel = champCom.value.trim();
     // Ne remplace que si vide ou déjà un commentaire auto « OP 34 » (le texte personnalisé est conservé)
     if (actuel === "" || /^OP ?[0-9]{1,3}[AB]?$/i.test(actuel)) {
@@ -212,11 +209,38 @@
     }
   }
 
+  function majCommentaireAuto() {
+    var champVille = document.getElementById("op-ville");
+    if (!champVille) return;
+    var dept = window.departementDeVille ? window.departementDeVille(champVille.value) : "";
+    majCommentaireAvecDept(dept);
+  }
+
+  // Jeton anti-course : seule la dernière saisie de ville déclenche le remplissage.
+  var jetonVilleApi = 0;
+  // Vrai tant que la région a été remplie automatiquement (une saisie manuelle le passe à false).
+  var regionAutomatique = false;
+
   function completerRegionDepuisVille() {
     var regionEl = document.getElementById("op-region");
-    if (regionEl.value) return;
-    var r = window.regionDeVille ? window.regionDeVille(document.getElementById("op-ville").value) : "";
-    if (r) regionEl.value = r;
+    var ville = document.getElementById("op-ville").value.trim();
+    var r = window.regionDeVille ? window.regionDeVille(ville) : "";
+    if (r) {
+      if (!regionEl.value) { regionEl.value = r; regionAutomatique = true; }
+      return;
+    }
+    // Ville inconnue de la liste locale → recherche dans toutes les communes de France (API).
+    if (!regionEl.value && ville.length >= 2 && window.communeInfo) {
+      var jeton = ++jetonVilleApi;
+      window.communeInfo(ville, function (info) {
+        if (jeton !== jetonVilleApi) return;
+        var champVille = document.getElementById("op-ville");
+        if (!champVille || champVille.value.trim() !== ville) return;
+        var re = document.getElementById("op-region");
+        if (info && info.region && !re.value) { re.value = info.region; regionAutomatique = true; }
+        if (info && info.departement) majCommentaireAvecDept(info.departement);
+      });
+    }
   }
 
   function viderFormulaire() {
@@ -412,9 +436,36 @@
   document.getElementById("op-paiement").addEventListener("change", majUrssaf);
 
   document.getElementById("op-ville").addEventListener("input", function () {
-    var r = window.regionDeVille ? window.regionDeVille(this.value) : "";
-    if (r) document.getElementById("op-region").value = r;
+    var valeur = this.value.trim();
+    var r = window.regionDeVille ? window.regionDeVille(valeur) : "";
+    var deptLocal = window.departementDeVille ? window.departementDeVille(valeur) : "";
+    var regionEl = document.getElementById("op-region");
+    if (r) {
+      regionEl.value = r;
+      regionAutomatique = true;
+    } else if (regionAutomatique && !deptLocal) {
+      regionEl.value = "";
+    }
     majCommentaireAuto();
+    // Ville inconnue de la liste locale → API officielle (toutes les communes de France).
+    if (!deptLocal && valeur.length >= 2 && window.communeInfo) {
+      var jeton = ++jetonVilleApi;
+      window.communeInfo(valeur, function (info) {
+        if (jeton !== jetonVilleApi) return;
+        var champVille = document.getElementById("op-ville");
+        if (!champVille || champVille.value.trim() !== valeur) return;
+        if (info && info.departement) majCommentaireAvecDept(info.departement);
+        if (info && info.region && regionAutomatique) {
+          regionEl.value = info.region;
+          regionAutomatique = true;
+        }
+      });
+    }
+  });
+
+  // Une région tapée à la main n'est plus jamais écrasée automatiquement.
+  document.getElementById("op-region").addEventListener("input", function () {
+    regionAutomatique = false;
   });
 
   document.getElementById("btn-nouveau-client").addEventListener("click", function () {
