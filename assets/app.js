@@ -35,9 +35,9 @@
         '<input type="date" id="fr-datefin" title="Date de fin (optionnelle)">' +
         '<select id="fr-categorie" title="Type d\'événement"></select>' +
         '<input type="text" id="fr-titre" required maxlength="60" placeholder="Titre de l\'événement">' +
+        '<button type="submit" class="btn-primaire">Ajouter</button>' +
       '</form>' +
       '<div class="boutons-barre">' +
-        '<button type="submit" form="form-rapide" class="btn-primaire">+ Ajouter</button>' +
         '<button type="button" id="btn-sauvegarde" class="btn-secondaire" title="Télécharger une copie de secours du data.js">⬇ Sauvegarde locale</button>' +
         '<button type="button" id="btn-export" class="btn-primaire" title="Envoyer les changements sur GitHub pour tous les visiteurs">⬆ Publier sur GitHub</button>' +
         '<div class="menu-burger">' +
@@ -47,7 +47,7 @@
             '<a href="tableau-de-bord.html">Tableau de bord</a>' +
             '<a href="achats.html">Achats</a>' +
             '<a href="charges.html">Charges</a>' +
-            '<a href="back-office.html">Mots de passe</a>' +
+            '<a href="back-office.html">Gestion des MDP</a>' +
             '<a href="admin.html">Éditeur complet</a>' +
           '</div>' +
         '</div>' +
