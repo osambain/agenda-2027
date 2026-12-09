@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE TABLEAU DE BORD
 // =====================================================================
 
 window.AGENDA = {
@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-09T18:14:53.440Z",
+  "dateMaj": "2026-12-09T21:10:21.514Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -34,6 +34,16 @@ window.AGENDA = {
       "code": "70181773AL"
     }
   ],
+  "suivi": {
+    "rev": {},
+    "inv": {},
+    "sal": {},
+    "tvaHist": {
+      "2024": {
+        "collecte": 79
+      }
+    }
+  },
   "ops": [
     {
       "id": "op-1796494398490",
@@ -92,7 +102,17 @@ window.AGENDA = {
       "frais": ""
     }
   ],
-  "achats": [],
+  "achats": [
+    {
+      "date": "2027-01-06",
+      "objet": "TAXI",
+      "fournisseur": "Amazon",
+      "ht": "1000",
+      "tva": "200,00",
+      "ttc": "1200",
+      "id": "achat-1796849829005"
+    }
+  ],
   "charges": [
     {
       "id": "charge-1",
