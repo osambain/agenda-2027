@@ -876,3 +876,13 @@ header.site .infos-connexion span {
 /* ===== Vue mensuelle : mois en cours surligné ===== */
 .table-evenements th.mois-courant,
 .table-evenements td.mois-courant { background: #fef9c3; }
+
+/* ===== Vue mensuelle : colonnes compactes, pas de retour à la ligne ===== */
+.table-mensuel th,
+.table-mensuel td {
+  white-space: nowrap;
+  padding: 0.32rem 0.38rem;
+  font-size: 0.78rem;
+}
+.table-mensuel th:first-child,
+.table-mensuel td:first-child { text-align: left; }
