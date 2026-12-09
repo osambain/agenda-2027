@@ -174,11 +174,10 @@
       ["En attente de paiement", formaterEuro(tot.facture - tot.paye)]
     ];
     // Salaire du trimestre en cours : même formule que le récapitulatif
-    // (Bénéfice du trimestre + Rev. exceptionnel − Charge + invest) ÷ 3
+    // (Bénéfice du trimestre − Charge + invest) ÷ 3
     var k = trimestreEnCours();
     var tTrim = sommesParTrimestre(ops);
-    var revTrim = valeurCol(diversCourants().rev, "t" + k) || 0;
-    var resteTrim = beneficeCol(tTrim, "t" + k) + revTrim - chargeInvestCol("t" + k);
+    var resteTrim = beneficeCol(tTrim, "t" + k) - chargeInvestCol("t" + k);
     var salaireTrim = resteTrim / 3;
     // Fond vert dès que le salaire mensuel atteint 2 500 € ; affiché en tête et en grand
     items.unshift(["Salaire Mensuel (T" + k + ")", formaterEuro(salaireTrim), (salaireTrim >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]);
@@ -419,17 +418,8 @@
     function celluleBenefice(col) {
       return '<td><strong>' + formaterEuro(beneficeCol(t, col)) + '</strong></td>';
     }
-    function ligneSaisie(label, cle) {
-      var cellules = COLS_RECAP.map(function (col) {
-        var v = valeurCol(d[cle], col);
-        return '<td><input type="text" class="cellule-edit" data-cle="' + cle + '" data-col="' + col + '"' +
-          ' inputmode="decimal" maxlength="14" value="' + (v == null ? "" : v) + '" placeholder="—"></td>';
-      }).join("");
-      return '<tr><td>' + label + '</td>' + cellules + '</tr>';
-    }
     function resteCol(col) {
-      var r = valeurCol(d.rev, col) || 0;
-      return beneficeCol(t, col) + r - chargeInvestCol(col);
+      return beneficeCol(t, col) - chargeInvestCol(col);
     }
     // Salaire = Reste ÷ 3 (T1), ÷ 6 (T2), ÷ 9 (T3), ÷ 12 (T4 et Année)
     function salaireCol(col) {
@@ -438,7 +428,6 @@
     }
     corps.innerHTML =
       '<tr><td><strong>Bénéfice</strong></td>' + COLS_RECAP.map(celluleBenefice).join("") + '</tr>' +
-      ligneSaisie("Rev. exceptionnel", "rev") +
       '<tr><td>Charge + invest</td>' + COLS_RECAP.map(function (col) {
         return '<td>' + formaterEuro(chargeInvestCol(col)) + '</td>';
       }).join("") + '</tr>' +
@@ -589,7 +578,7 @@
       // mise à jour du reste sans re-render (pour garder le focus de saisie)
       var t = sommesParTrimestre(opsTriees());
       var dd = diversCourants();
-      var r = beneficeCol(t, col) + (valeurCol(dd.rev, col) || 0) - chargeInvestCol(col);
+      var r = beneficeCol(t, col) - chargeInvestCol(col);
       var diviseur = col === "annee" ? 12 : 3 * Number(col.charAt(1));
       var cible = corps.querySelector('[data-reste="' + col + '"]');
       if (cible) cible.textContent = formaterEuro(r);
