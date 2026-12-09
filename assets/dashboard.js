@@ -373,7 +373,7 @@
     var loc = lireJson(CLE_DIVERS, null);
     if (loc) return loc;
     var base = (window.AGENDA && window.AGENDA.suivi) || {};
-    return { rev: base.rev || {}, inv: base.inv || {}, sal: base.sal || {} };
+    return { rev: base.rev || {}, inv: base.inv || {}, sal: base.sal || {}, tvaHist: base.tvaHist || {} };
   }
 
   function valeurCol(obj, col) {
@@ -425,6 +425,89 @@
       '<tr><td>Salaire</td>' + COLS_RECAP.map(function (col) {
         return '<td><strong data-salaire="' + col + '">' + formaterEuro(salaireCol(col)) + '</strong></td>';
       }).join("") + '</tr>';
+  }
+
+  // ===== Historique TVA (bloc année en cours + historique 2024 → 2027) =====
+
+  var TVA_HIST_ANNEES = ["2024", "2025", "2026", "2027"];
+  var TVA_HIST_CHAMPS = [
+    ["collecte", "Collecté"],
+    ["decl", "Déclaration N-1"],
+    ["rattrapage", "Rattrapage Mai"],
+    ["juillet", "Échéance Juillet"],
+    ["decembre", "Échéance Décembre"]
+  ];
+  // Chiffres repris de l'Excel (modifiables directement sur la page)
+  var TVA_HIST_DEFAUT = {
+    "2024": { collecte: 7955.79, decl: 7955.79, rattrapage: null, juillet: 3500, decembre: 4000 },
+    "2025": { collecte: 7499, decl: 7499, rattrapage: 44.21, juillet: 3500, decembre: 4000 },
+    "2026": { collecte: 8507.81, decl: 8507.81, rattrapage: 1, juillet: 4500, decembre: 3800 },
+    "2027": {}
+  };
+
+  function tvaAnnee(ops) {
+    var encaisse = 0;
+    ops.forEach(function (op) {
+      var c = calculsOp(op);
+      if (c) encaisse += c.tva;
+    });
+    var deductible = achatsTvaTotal();
+    return { encaisse: encaisse, deductible: deductible, diff: encaisse - deductible };
+  }
+
+  function tvaHistCourants() {
+    var d = diversCourants();
+    if (!d.tvaHist) d.tvaHist = {};
+    return d.tvaHist;
+  }
+
+  function majTvaBloc(ops) {
+    var corps = document.getElementById("tbody-tva-bloc");
+    if (!corps) return;
+    var t = tvaAnnee(ops);
+    corps.innerHTML =
+      '<tr><td>TVA Déductible (achats)</td><td>' + formaterEuro(t.deductible) + '</td></tr>' +
+      '<tr><td>TVA Encaissée (OP)</td><td>' + formaterEuro(t.encaisse) + '</td></tr>' +
+      '<tr class="ligne-auto"><td><strong>Différence (TVA à payer)</strong></td><td><strong data-tva-diff>' + formaterEuro(t.diff) + '</strong></td></tr>';
+  }
+
+  function majTvaHistorique(ops) {
+    var corps = document.getElementById("tbody-tva");
+    if (!corps) return;
+    var hist = tvaHistCourants();
+    var diff = tvaAnnee(ops).diff;
+    corps.innerHTML = TVA_HIST_CHAMPS.map(function (paire) {
+      var champ = paire[0], libelle = paire[1];
+      var cellules = TVA_HIST_ANNEES.map(function (an) {
+        if (champ === "collecte" && an === "2027") {
+          // Collecté de l'année en cours = TVA à payer calculée automatiquement
+          return '<td class="ligne-auto"><strong data-tva-collecte>' + formaterEuro(diff) + '</strong></td>';
+        }
+        var def = TVA_HIST_DEFAUT[an] || {};
+        var val = (hist[an] && hist[an][champ] != null) ? hist[an][champ] : (def[champ] != null ? def[champ] : null);
+        return '<td><input type="text" class="cellule-edit" data-annee="' + an + '" data-champ="' + champ + '"' +
+          ' inputmode="decimal" maxlength="14" value="' + (val == null ? "" : val) + '" placeholder="—"></td>';
+      }).join("");
+      return '<tr><td>' + libelle + '</td>' + cellules + '</tr>';
+    }).join("");
+  }
+
+  function installerTvaHistorique() {
+    var corps = document.getElementById("tbody-tva");
+    if (!corps) return;
+    corps.addEventListener("input", function (e) {
+      var inp = e.target.closest ? e.target.closest("input.cellule-edit") : null;
+      if (!inp) return;
+      var an = inp.getAttribute("data-annee");
+      var champ = inp.getAttribute("data-champ");
+      if (!an || !champ) return;
+      var d = diversCourants();
+      d.tvaHist = d.tvaHist || {};
+      d.tvaHist[an] = d.tvaHist[an] || {};
+      var n = parserMontant(inp.value);
+      if (n == null) delete d.tvaHist[an][champ]; else d.tvaHist[an][champ] = n;
+      ecrireJson(CLE_DIVERS, d);
+    });
   }
 
   function installerRecap() {
@@ -489,6 +572,8 @@
     majTrimestres(ops);
     majSynthese(ops);
     majRecap(ops);
+    majTvaBloc(ops);
+    majTvaHistorique(ops);
     majSuivi(ops);
   }
 
@@ -655,6 +740,7 @@
 
   installerVerrouAdmin();
   installerRecap();
+  installerTvaHistorique();
   if (adminOk()) {
     afficher();
   } else {
