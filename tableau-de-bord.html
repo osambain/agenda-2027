@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tableau de bord — Agenda 2027</title>
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=7">
+  <link rel="stylesheet" href="assets/styles.css?v=8">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -59,6 +59,16 @@
               </tr>
             </thead>
             <tbody id="tbody-synthese"></tbody>
+          </table>
+        </div>
+      </section>
+
+    <section class="panneau">
+        <h2>Vue mensuelle (par date d'OP)</h2>
+        <div style="overflow-x:auto;">
+          <table class="table-evenements table-mensuel">
+            <thead id="thead-mensuel"></thead>
+            <tbody id="tbody-mensuel"></tbody>
           </table>
         </div>
       </section>
@@ -162,6 +172,6 @@
   <script src="assets/nav.js?v=4"></script>
   <script src="assets/auto-publie.js"></script>
   <script src="assets/villes.js"></script>
-  <script src="assets/dashboard.js?v=9"></script>
+  <script src="assets/dashboard.js?v=10"></script>
 </body>
 </html>

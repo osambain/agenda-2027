@@ -872,3 +872,7 @@ header.site .infos-connexion span {
   /* Évite tout débordement horizontal accidentel */
   .panneau, .mois-col { min-width: 0; }
 }
+
+/* ===== Vue mensuelle : mois en cours surligné ===== */
+.table-evenements th.mois-courant,
+.table-evenements td.mois-courant { background: #fef9c3; }

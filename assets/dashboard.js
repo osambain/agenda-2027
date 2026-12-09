@@ -303,6 +303,72 @@
     return t;
   }
 
+  // ===== Vue mensuelle (par date de l'OP) =====
+
+  var MOIS_COURTS = ["Janv", "Févr", "Mars", "Avril", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"];
+
+  function sommesParMois(ops) {
+    function vide() { return { nb: 0, facture: 0, paye: 0, ca: 0, frais: 0, tva: 0, charges: 0, benef: 0 }; }
+    var t = [];
+    for (var i = 1; i <= 12; i++) t[i] = vide();
+    ops.forEach(function (op) {
+      var c = calculsOp(op);
+      if (!c) return;
+      var m = parseInt(String(op.date || "").slice(5, 7), 10);
+      if (!m || m < 1 || m > 12) return;
+      var L = t[m];
+      L.nb++;
+      L.ca += parserMontant(op.forfait);
+      L.frais += parserMontant(op.frais) || 0;
+      L.tva += c.tva;
+      L.charges += c.charges;
+      L.benef += c.benefice;
+      L.facture += c.montant;
+      if (op.paiement) L.paye += c.montant;
+    });
+    return t;
+  }
+
+  function majMensuel(ops) {
+    var corps = document.getElementById("tbody-mensuel");
+    var tetes = document.getElementById("thead-mensuel");
+    if (!corps || !tetes) return;
+    var t = sommesParMois(ops);
+    var moisActuel = (window.AGENDA && window.AGENDA.annee) === (new Date()).getFullYear() ? (new Date()).getMonth() + 1 : 0;
+    // En-tête : 12 mois + Total, le mois en cours est surligné
+    tetes.innerHTML = '<tr><th></th>' + MOIS_COURTS.map(function (nom, i) {
+      return '<th' + (i + 1 === moisActuel ? ' class="mois-courant"' : '') + '>' + nom + '</th>';
+    }).join("") + '<th>Total</th></tr>';
+    function ligne(label, key, forte) {
+      var total = 0;
+      var cellules = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) {
+        total += t[m][key];
+        var txt = key === "nb"
+          ? (t[m].nb ? String(t[m].nb) : "")
+          : (t[m][key] ? formaterEuro(t[m][key]) : "—");
+        return '<td' + (m === moisActuel ? ' class="mois-courant"' : '') + '>' + txt + '</td>';
+      }).join("");
+      var totalTxt = key === "nb" ? String(total) : formaterEuro(total);
+      return '<tr><td>' + (forte ? '<strong>' + label + '</strong>' : label) + '</td>' + cellules +
+        '<td><strong>' + totalTxt + '</strong></td></tr>';
+    }
+    var totalOps = 0;
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].forEach(function (m) { totalOps += t[m].nb; });
+    if (!totalOps) {
+      corps.innerHTML = '<tr><td colspan="14" class="vide">Aucune OP avec forfait renseigné.</td></tr>';
+      return;
+    }
+    corps.innerHTML =
+      ligne("Nb OP", "nb") +
+      ligne("Montant facturé", "facture") +
+      ligne("Encaissé (payé)", "paye") +
+      ligne("CA (forfaits)", "ca") +
+      ligne("Frais", "frais") +
+      ligne("TVA collectée 20 %", "tva") +
+      ligne("Charges sociales (25,6 %)", "charges") +
+      ligne("Bénéfice", "benef", true);
+  }
+
   function majSynthese(ops) {
     var corps = document.getElementById("tbody-synthese");
     if (!corps) return;
@@ -610,6 +676,7 @@
     majDonuts(ops);
     majTrimestres(ops);
     majSynthese(ops);
+    majMensuel(ops);
     majRecap(ops);
     majTvaBloc(ops);
     majTvaHistorique(ops);
