@@ -180,7 +180,7 @@
     var resteTrim = beneficeCol(tTrim, "t" + k) + revTrim - chargeInvestCol("t" + k);
     var salaireTrim = resteTrim / 3;
     // Fond vert dès que le salaire mensuel atteint 2 500 €
-    items.push(["Salaire du trimestre en cours (T" + k + ")", formaterEuro(salaireTrim), salaireTrim >= 2500 ? "kpi-vert" : ""]);
+    items.push(["Salaire Mensuel (T" + k + ")", formaterEuro(salaireTrim), salaireTrim >= 2500 ? "kpi-vert" : ""]);
     document.getElementById("kpis").innerHTML = items.map(function (it) {
       return '<div class="kpi' + (it[2] ? " " + it[2] : "") + '"><div class="libelle">' + escapeHtml(it[0]) + '</div><div class="valeur">' + escapeHtml(it[1]) + '</div></div>';
     }).join("");
