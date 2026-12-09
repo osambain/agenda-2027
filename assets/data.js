@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-09T21:10:57.764Z",
+  "dateMaj": "2026-12-09T21:12:24.337Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -40,7 +40,17 @@ window.AGENDA = {
     "sal": {},
     "tvaHist": {
       "2024": {
-        "collecte": 7955.79
+        "collecte": 7955.79,
+        "juillet": 4500,
+        "decembre": 3500
+      },
+      "2025": {
+        "decl": 7955.79,
+        "rattrapage": -44.21
+      },
+      "2026": {
+        "decl": 7499,
+        "rattrapage": -1
       }
     }
   },
