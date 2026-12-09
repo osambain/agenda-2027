@@ -40,17 +40,6 @@
       '<div class="boutons-barre">' +
         '<button type="button" id="btn-sauvegarde" class="btn-secondaire" title="Télécharger une copie de secours du data.js">⬇ Sauvegarde locale</button>' +
         '<button type="button" id="btn-export" class="btn-primaire" title="Envoyer les changements sur GitHub pour tous les visiteurs">⬆ Publier sur GitHub</button>' +
-        '<div class="menu-burger">' +
-          '<button type="button" id="btn-menu" class="btn-secondaire" aria-haspopup="true" aria-expanded="false">☰ Menu</button>' +
-          '<div id="menu-deroulant" class="menu-deroulant">' +
-            '<a href="op.html">Fiches OP</a>' +
-            '<a href="tableau-de-bord.html">Tableau de bord</a>' +
-            '<a href="achats.html">Achats</a>' +
-            '<a href="charges.html">Charges</a>' +
-            '<a href="back-office.html">Gestion des MDP</a>' +
-            '<a href="admin.html">Éditeur complet</a>' +
-          '</div>' +
-        '</div>' +
       '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
     '<p class="aide">Case vide : ajouter · case colorée : supprimer · nom du mois : masquer · « Publier » rend tout visible pour les visiteurs.</p>';
@@ -436,22 +425,8 @@
     installerListeMoisMasques();
     remplirCategories();
 
-    // Menu burger : ouverture / fermeture
-    var btnMenu = document.getElementById("btn-menu");
-    var menuDeroulant = document.getElementById("menu-deroulant");
-    if (btnMenu && menuDeroulant) {
-      btnMenu.addEventListener("click", function (e) {
-        e.stopPropagation();
-        var ouvert = menuDeroulant.classList.toggle("ouvert");
-        btnMenu.setAttribute("aria-expanded", ouvert ? "true" : "false");
-      });
-      document.addEventListener("click", function (e) {
-        if (menuDeroulant.classList.contains("ouvert") && !menuDeroulant.contains(e.target) && e.target !== btnMenu) {
-          menuDeroulant.classList.remove("ouvert");
-          btnMenu.setAttribute("aria-expanded", "false");
-        }
-      });
-    }
+    // Barre de navigation unifiée (visibles uniquement pour le responsable)
+    if (window.navInjecter) window.navInjecter();
 
     var form = document.getElementById("form-rapide");
     form.addEventListener("submit", function (e) {
