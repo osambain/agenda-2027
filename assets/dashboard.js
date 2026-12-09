@@ -324,6 +324,15 @@
       corps.innerHTML = '<tr><td colspan="14" class="vide">Aucune OP avec forfait renseigné.</td></tr>';
       return;
     }
+    // Ligne spéciale : charges pro réelles du mois (achats datés + charges pro)
+    function ligneChargesPro() {
+      var cellules = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) {
+        var v = chargesDuMois(m);
+        return '<td' + (m === moisActuel ? ' class="mois-courant"' : '') + '>' + (v ? formaterEuro(v) : "—") + '</td>';
+      }).join("");
+      return '<tr><td>Charges pro</td>' + cellules +
+        '<td><strong>' + formaterEuro(chargesTotalAnnee()) + '</strong></td></tr>';
+    }
     corps.innerHTML =
       ligne("Nb OP", "nb") +
       ligne("Montant facturé", "facture") +
@@ -332,6 +341,7 @@
       ligne("Frais de déplacement", "frais") +
       ligne("TVA collectée 20 %", "tva") +
       ligne("Charges sociales (25,6 %)", "charges") +
+      ligneChargesPro() +
       ligne("Bénéfice", "benef", true);
   }
 
