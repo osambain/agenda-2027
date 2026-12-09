@@ -96,6 +96,17 @@
     return "Trimestre " + (Math.floor((m - 1) / 3) + 1);
   }
 
+  // Trimestre « en cours » : celui de la date du jour dans l'année de l'agenda.
+  // Avant l'année → T1 ; après l'année → T4.
+  function trimestreEnCours() {
+    var maintenant = new Date();
+    var annee = (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
+    var y = maintenant.getFullYear();
+    if (y < annee) return 1;
+    if (y > annee) return 4;
+    return Math.floor(maintenant.getMonth() / 3) + 1;
+  }
+
   function calculsOp(op) {
     var forfait = parserMontant(op.forfait);
     if (forfait == null) return null;
@@ -161,6 +172,13 @@
       ["Payé", formaterEuro(tot.paye)],
       ["En attente de paiement", formaterEuro(tot.facture - tot.paye)]
     ];
+    // Salaire du trimestre en cours : même formule que le récapitulatif
+    // (Bénéfice du trimestre + Rev. exceptionnel − Charge + invest) ÷ 3
+    var k = trimestreEnCours();
+    var tTrim = sommesParTrimestre(ops);
+    var revTrim = valeurCol(diversCourants().rev, "t" + k) || 0;
+    var resteTrim = beneficeCol(tTrim, "t" + k) + revTrim - chargeInvestCol("t" + k);
+    items.push(["Salaire du trimestre en cours (T" + k + ")", formaterEuro(resteTrim / 3)]);
     document.getElementById("kpis").innerHTML = items.map(function (it) {
       return '<div class="kpi"><div class="libelle">' + escapeHtml(it[0]) + '</div><div class="valeur">' + escapeHtml(it[1]) + '</div></div>';
     }).join("");

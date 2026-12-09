@@ -52,6 +52,11 @@
           if (el) actions.appendChild(el);
         });
       }
+      // Masque la barre d'actions devenue vide (sinon bande blanche sous le menu).
+      var barre = main.querySelector(".barre-ajout");
+      if (barre && !barre.querySelector("input, select, button, a, table") && !barre.textContent.trim()) {
+        barre.style.display = "none";
+      }
     } catch (e) {
       if (window.console && console.warn) console.warn("Navigation non injectée :", e);
     }
