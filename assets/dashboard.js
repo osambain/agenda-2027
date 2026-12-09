@@ -98,6 +98,15 @@
 
   // Trimestre « en cours » : celui de la date du jour dans l'année de l'agenda.
   // Avant l'année → T1 ; après l'année → T4.
+  // Mois « en cours » de l'agenda : avant l'année → janvier, après → décembre, sinon le mois réel
+  function moisAgendaEnCours() {
+    var annee = (window.AGENDA && window.AGENDA.annee) || (new Date()).getFullYear();
+    var auj = new Date();
+    if (auj.getFullYear() < annee) return 1;
+    if (auj.getFullYear() > annee) return 12;
+    return auj.getMonth() + 1;
+  }
+
   function trimestreEnCours() {
     var maintenant = new Date();
     var annee = (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
@@ -173,14 +182,16 @@
       ["Payé", formaterEuro(tot.paye)],
       ["En attente de paiement", formaterEuro(tot.facture - tot.paye)]
     ];
-    // Salaire du trimestre en cours : même formule que le récapitulatif
-    // (Bénéfice du trimestre − Charge + invest) ÷ 3
-    var k = trimestreEnCours();
-    var tTrim = sommesParTrimestre(ops);
-    var resteTrim = beneficeCol(tTrim, "t" + k) - chargeInvestCol("t" + k);
-    var salaireTrim = resteTrim / 3;
+    // Salaire mensuel du mois en cours (avant/après l'année de l'agenda : 1er/dernier mois)
+    // = Bénéfice du mois − Charge + invest du mois (charges annuelles ÷ 12)
+    var m = moisAgendaEnCours();
+    var parMois = sommesParMois(ops);
+    var salaireMois = parMois[m].benef - chargesParMois();
+    // Salaire moyen sur l'année = (Bénéfice annuel − Charge + invest annuel) ÷ 12
+    var salaireMoyen = (beneficeCol(sommesParTrimestre(ops), "annee") - chargesTotalAnnee()) / 12;
     // Fond vert dès que le salaire mensuel atteint 2 500 € ; affiché en tête et en grand
-    items.unshift(["Salaire Mensuel (T" + k + ")", formaterEuro(salaireTrim), (salaireTrim >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]);
+    items.unshift(["Salaire Moyen (Année)", formaterEuro(salaireMoyen)]);
+    items.unshift(["Salaire Mensuel (" + MOIS_COURTS[m - 1] + ")", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]);
     document.getElementById("kpis").innerHTML = items.map(function (it) {
       return '<div class="kpi' + (it[2] ? " " + it[2] : "") + '"><div class="libelle">' + escapeHtml(it[0]) + '</div><div class="valeur">' + escapeHtml(it[1]) + '</div></div>';
     }).join("");
