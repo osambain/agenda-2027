@@ -807,3 +807,68 @@ header.site .infos-connexion span {
 }
 .jour-ligne.plage-selection:first-child,
 .jour-ligne.plage-selection { border-radius: 6px; }
+
+/* ===== Adaptation mobile (smartphone ~430 px, ex. iPhone 14 Pro Max) ===== */
+@media (max-width: 700px) {
+  /* En-tête compact */
+  header.site { padding: 0.55rem 0.7rem 0.6rem; }
+  header.site h1 { font-size: 1.15rem; }
+  header.site .infos-connexion { font-size: 0.74rem; }
+  header.site .infos-connexion span { margin: 0 0.3rem; }
+  header.site .btn-maj { margin-top: 0.3rem; }
+
+  main { padding: 0.8rem 0.55rem 2.2rem; }
+  h2.page-titre { font-size: 1.2rem; margin: 0.3rem 0 0.8rem; }
+  .panneau { padding: 0.8rem 0.7rem; }
+  .panneau h2 { font-size: 1.02rem; }
+  .verrou-carte { padding: 1.4rem 1rem; }
+
+  /* Navigation unifiée compacte */
+  .nav-unifie { padding: 0.35rem 0.4rem; gap: 0.2rem 0.25rem; margin-bottom: 0.55rem; }
+  .nav-liens { gap: 0.05rem; }
+  .nav-liens a,
+  .nav-actions .btn,
+  .nav-actions button { padding: 0.32rem 0.45rem; font-size: 0.78rem; }
+
+  /* Barre d'ajout rapide : champs répartis sur plusieurs lignes */
+  .barre-ajout { padding: 0.45rem 0.5rem; }
+  .form-rapide { flex-wrap: wrap; gap: 0.4rem 0.35rem; }
+  .form-rapide input[type="date"] { flex: 1 1 44%; min-width: 0; }
+  .form-rapide select { flex: 1 1 44%; max-width: none; }
+  .form-rapide input[type="text"] { flex: 1 1 100%; min-width: 0; }
+  .form-rapide button { flex: 1 1 100%; padding: 0.45rem 0.75rem; }
+
+  /* Planning : 1 mois par ligne, zones tactiles plus hautes */
+  .planner { grid-template-columns: 1fr; gap: 6px; padding: 0.1rem 0 0.6rem; }
+  .mois-col h3 { font-size: 0.95rem; padding: 0.45rem 0.3rem; }
+  .jour-ligne { font-size: 0.86rem; padding: 0.26rem 0.5rem; min-height: 2rem; }
+  .jour-ligne .jr { width: 2.1em; }
+  .liste-mois-masques { font-size: 0.8rem; padding: 0.45rem 0.55rem; }
+
+  /* Tableaux : lisibilité + défilement horizontal déjà en place */
+  .table-evenements { font-size: 0.82rem; }
+  .table-evenements th,
+  .table-evenements td { padding: 0.4rem 0.45rem; }
+  .table-evenements td.actions button,
+  .table-evenements td.ligne-actions button { padding: 0.3rem 0.55rem; font-size: 0.8rem; }
+  .op-table-scroll .table-evenements th,
+  .op-table-scroll .table-evenements td { padding: 0.35rem 0.45rem; }
+
+  /* Tableau de bord : indicateurs et graphiques empilés */
+  .kpi-grille { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kpi { padding: 10px 8px; }
+  .kpi.kpi-salaire { grid-column: span 2; }
+  .kpi.kpi-salaire .valeur { font-size: 1.4rem; }
+  .graph-grille { grid-template-columns: 1fr; }
+
+  /* Fiche OP : champs pleine largeur, boutons plus larges */
+  .op-champ-grille { grid-template-columns: 1fr; }
+  .op-actions-client { gap: 0.35rem; }
+  .op-actions-client .btn { flex: 1 1 auto; padding: 0.4rem 0.6rem; font-size: 0.82rem; }
+  .boutons-form { gap: 0.4rem; }
+  .boutons-form button { flex: 1 1 auto; padding: 0.4rem 0.6rem; }
+  .op-carte { padding: 0.85rem 0.8rem; }
+
+  /* Évite tout débordement horizontal accidentel */
+  .panneau, .mois-col { min-width: 0; }
+}

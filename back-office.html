@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestion des MDP — Agenda 2027</title>
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=5">
+  <link rel="stylesheet" href="assets/styles.css?v=7">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -72,12 +72,14 @@
             <button type="button" id="btn-annuler" class="btn-secondaire" hidden>Annuler</button>
           </div>
         </form>
+        <div style="overflow-x:auto;">
         <table class="table-evenements">
           <thead>
             <tr><th>Nom</th><th>Code d'accès</th><th>Actions</th></tr>
           </thead>
           <tbody id="tbody-visiteurs"></tbody>
         </table>
+        </div>
         <p class="note">Il n'existe plus de code générique : chaque visiteur doit avoir son nom et son code dans cette liste pour accéder au planning.</p>
       </section>
 
@@ -87,12 +89,14 @@
         <div class="boutons-form">
           <button type="button" id="btn-refresh-consult" class="btn-secondaire">⟳ Actualiser</button>
         </div>
+        <div style="overflow-x:auto;">
         <table class="table-evenements">
           <thead>
             <tr><th>Nom</th><th>Consultations du planning</th></tr>
           </thead>
           <tbody id="tbody-consultations"></tbody>
         </table>
+        </div>
       </section>
     </div>
   </main>
