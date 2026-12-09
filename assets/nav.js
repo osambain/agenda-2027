@@ -75,11 +75,15 @@
   // Injection : appelée automatiquement sur les pages de gestion,
   // et par la page planning (app.js) une fois le responsable connecté.
   window.navInjecter = function () {
-    var main = document.querySelector("main");
-    if (!main || main.querySelector(":scope > .nav-unifie") || main.querySelector("> .nav-unifie")) return;
-    var nav = construire();
-    main.insertBefore(nav, main.firstChild);
-    installerMenuAjout(nav);
+    try {
+      var main = document.querySelector("main");
+      if (!main || main.querySelector(".nav-unifie")) return;
+      var nav = construire();
+      main.insertBefore(nav, main.firstChild);
+      installerMenuAjout(nav);
+    } catch (e) {
+      if (window.console && console.warn) console.warn("Navigation non injectée :", e);
+    }
   };
 
   function auDemarrage() {
