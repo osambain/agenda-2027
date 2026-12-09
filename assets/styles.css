@@ -799,3 +799,11 @@ header.site .infos-connexion span {
   color: #1d4ed8;
 }
 .nav-actions button:disabled { opacity: 0.55; }
+
+/* ----- Sélection par glisser sur le planning ----- */
+.jour-ligne.plage-selection {
+  box-shadow: inset 0 0 0 2px #1d4ed8;
+  filter: brightness(0.96);
+}
+.jour-ligne.plage-selection:first-child,
+.jour-ligne.plage-selection { border-radius: 6px; }

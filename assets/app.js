@@ -42,7 +42,7 @@
         '<button type="button" id="btn-export" class="btn-primaire" title="Envoyer les changements sur GitHub pour tous les visiteurs">⬆ Publier sur GitHub</button>' +
       '</div>' +
     '<div id="liste-mois-masques" class="liste-mois-masques" hidden></div>' +
-    '<p class="aide">Case vide : ajouter · case colorée : supprimer · nom du mois : masquer · « Publier » rend tout visible pour les visiteurs.</p>';
+    '<p class="aide">Cliquez sur une case vide : ajouter · glissez d\'une date à une autre : plage · case colorée : supprimer · nom du mois : masquer · « Publier » rend tout visible pour les visiteurs.</p>';
 
   function lireJson(cle, defaut) {
     try {
@@ -376,8 +376,77 @@
     var conteneur = document.getElementById("planner");
     if (!conteneur) return;
 
+    // ----- Glisser d'une date de début à une date de fin pour pré-remplir le formulaire -----
+    var glisseDebut = null;
+    var glisseFin = null;
+    var glisseActif = false;
+    var ignorerClic = false;
+
+    function surbrillancePlage() {
+      var cellules = conteneur.querySelectorAll(".jour-ligne");
+      Array.prototype.forEach.call(cellules, function (cellule) {
+        var d = cellule.getAttribute("data-date");
+        var dedans = false;
+        if (glisseDebut && glisseFin) {
+          var d1 = glisseDebut < glisseFin ? glisseDebut : glisseFin;
+          var d2 = glisseDebut < glisseFin ? glisseFin : glisseDebut;
+          dedans = d >= d1 && d <= d2;
+        }
+        cellule.classList.toggle("plage-selection", dedans);
+      });
+    }
+
+    function arreterGlisse() {
+      glisseActif = false;
+      glisseDebut = null;
+      glisseFin = null;
+      surbrillancePlage();
+    }
+
+    conteneur.addEventListener("mousedown", function (e) {
+      if (!adminOk() || e.button !== 0) return;
+      var ligne = e.target.closest(".jour-ligne");
+      // Glisser uniquement depuis une case vide (les jours occupés gardent leur clic)
+      if (!ligne || ligne.getAttribute("data-ev-id")) return;
+      glisseDebut = ligne.getAttribute("data-date");
+      glisseFin = glisseDebut;
+      glisseActif = true;
+      e.preventDefault(); // évite la sélection de texte pendant le glisser
+      surbrillancePlage();
+    });
+
+    conteneur.addEventListener("mousemove", function (e) {
+      if (!glisseActif) return;
+      var ligne = e.target.closest(".jour-ligne");
+      if (!ligne) return;
+      var d = ligne.getAttribute("data-date");
+      if (d && d !== glisseFin) {
+        glisseFin = d;
+        surbrillancePlage();
+      }
+    });
+
+    conteneur.addEventListener("mouseleave", function () {
+      if (glisseActif) arreterGlisse();
+    });
+
+    document.addEventListener("mouseup", function () {
+      if (!glisseActif) return;
+      var debut = glisseDebut;
+      var fin = glisseFin;
+      arreterGlisse();
+      if (!debut || !fin) return;
+      var d1 = debut < fin ? debut : fin;
+      var d2 = debut < fin ? fin : debut;
+      // Le clic qui suit la souris ne doit pas déclencher l'action du jour d'arrivée
+      ignorerClic = true;
+      setTimeout(function () { ignorerClic = false; }, 0);
+      preRemplirForm(d1, d2);
+    });
+
     conteneur.addEventListener("click", function (e) {
       if (!adminOk()) return;
+      if (ignorerClic) { ignorerClic = false; return; }
       var entete = e.target.closest("h3.clic");
       if (entete) {
         basculerMois(parseInt(entete.getAttribute("data-mois"), 10));
@@ -407,12 +476,12 @@
     });
   }
 
-  function preRemplirForm(dateIso) {
+  function preRemplirForm(dateIso, dateFinIso) {
     var champDate = document.getElementById("fr-date");
     var champTitre = document.getElementById("fr-titre");
     var champFin = document.getElementById("fr-datefin");
     if (champDate) champDate.value = dateIso || "";
-    if (champFin) champFin.value = dateIso || "";
+    if (champFin) champFin.value = dateFinIso || dateIso || "";
     if (champTitre) champTitre.focus();
     var barre = document.querySelector(".barre-ajout");
     if (barre) barre.scrollIntoView({ behavior: "smooth", block: "nearest" });
