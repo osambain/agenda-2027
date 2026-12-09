@@ -1,45 +1,14 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
 window.AGENDA = {
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-3",
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Septembre"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
-  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-09T17:40:19.644Z",
+  "dateMaj": "2026-12-09T18:14:53.440Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -73,15 +42,16 @@ window.AGENDA = {
       "facture": "",
       "client": "Apprcraft",
       "commentaire": "OP 06",
-      "envoi": "",
-      "paiement": "",
-      "urssaf": "Trimestre 1",
       "societe": "Dassault Systemes",
+      "contact": "",
       "ville": "Monaco",
       "lieu": "Grimaldi Forum",
       "region": "PACA",
       "forfait": "1800",
-      "frais": "100"
+      "frais": "100",
+      "envoi": "",
+      "paiement": "",
+      "urssaf": "Trimestre 1"
     }
   ],
   "clients": [
@@ -120,6 +90,37 @@ window.AGENDA = {
       "region": "",
       "forfait": "",
       "frais": ""
+    }
+  ],
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-3",
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Septembre"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
     }
   ],
   "evenements": [
@@ -183,10 +184,5 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ],
-  "suivi": {
-    "rev": {},
-    "inv": {},
-    "sal": {}
-  }
+  ]
 };
