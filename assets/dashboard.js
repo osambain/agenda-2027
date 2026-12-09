@@ -178,9 +178,11 @@
     var tTrim = sommesParTrimestre(ops);
     var revTrim = valeurCol(diversCourants().rev, "t" + k) || 0;
     var resteTrim = beneficeCol(tTrim, "t" + k) + revTrim - chargeInvestCol("t" + k);
-    items.push(["Salaire du trimestre en cours (T" + k + ")", formaterEuro(resteTrim / 3)]);
+    var salaireTrim = resteTrim / 3;
+    // Fond vert dès que le salaire mensuel atteint 2 500 €
+    items.push(["Salaire du trimestre en cours (T" + k + ")", formaterEuro(salaireTrim), salaireTrim >= 2500 ? "kpi-vert" : ""]);
     document.getElementById("kpis").innerHTML = items.map(function (it) {
-      return '<div class="kpi"><div class="libelle">' + escapeHtml(it[0]) + '</div><div class="valeur">' + escapeHtml(it[1]) + '</div></div>';
+      return '<div class="kpi' + (it[2] ? " " + it[2] : "") + '"><div class="libelle">' + escapeHtml(it[0]) + '</div><div class="valeur">' + escapeHtml(it[1]) + '</div></div>';
     }).join("");
   }
 
