@@ -594,9 +594,16 @@ header.site .infos-connexion span {
 .op-grille {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0.4rem 0 1rem;
-  align-items: start;
+  align-items: stretch;
+}
+/* Le bloc Commentaire s'étale sur toute la largeur (en long) */
+.op-carte.carte-commentaire { grid-column: 1 / -1; }
+.op-carte.carte-commentaire input[type="text"] { width: 100%; }
+@media (max-width: 980px) {
+  .op-grille { grid-template-columns: 1fr; }
+  .op-carte.carte-commentaire { grid-column: auto; }
 }
 .op-carte {
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
