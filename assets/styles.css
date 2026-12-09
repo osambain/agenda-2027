@@ -766,4 +766,23 @@ header.site .infos-connexion span {
   color: #1d4ed8;
   font-weight: 600;
 }
-.nav-actions { display: flex; align-items: center; gap: 0.35rem; margin-left: auto; }
+.nav-actions { display: flex; align-items: center; gap: 0.15rem; margin-left: auto; }
+/* Boutons d'action remontés dans la barre : même forme que les liens du menu */
+.nav-actions .btn,
+.nav-actions button {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #374151;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.88rem;
+  font-weight: normal;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.nav-actions .btn:hover,
+.nav-actions button:hover {
+  background: #f3f4f6;
+  color: #1d4ed8;
+}
+.nav-actions button:disabled { opacity: 0.55; }
