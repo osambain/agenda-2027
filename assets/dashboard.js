@@ -511,6 +511,10 @@
         }
         var def = TVA_HIST_DEFAUT[an] || {};
         var val = (hist[an] && hist[an][champ] != null) ? hist[an][champ] : (def[champ] != null ? def[champ] : null);
+        // Valeurs figées partout, sauf l'Échéance Juillet 2027 (seule case libre)
+        if (!(champ === "juillet" && an === "2027")) {
+          return '<td>' + (val == null ? "—" : formaterEuro(val)) + '</td>';
+        }
         return '<td><input type="text" class="cellule-edit" data-annee="' + an + '" data-champ="' + champ + '"' +
           ' inputmode="decimal" maxlength="14" value="' + (val == null ? "" : val) + '" placeholder="—"></td>';
       }).join("");
