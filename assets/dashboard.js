@@ -11,7 +11,6 @@
   var CLE_CHARGES = "agenda-2027-charges";
   var CLE_VISITEURS = "agenda-2027-visiteurs";
   var CLE_DIVERS = "agenda-2027-divers";
-  var COLS_RECAP = ["t1", "t2", "t3", "t4", "annee"];
 
   var COULEURS = [
     "#2563eb", "#e07a3f", "#2e7d32", "#8b5cf6", "#0ea5e9", "#f59e0b",
@@ -330,7 +329,7 @@
       ligne("Montant facturé", "facture") +
       ligne("Encaissé (payé)", "paye") +
       ligne("CA (forfaits)", "ca") +
-      ligne("Frais", "frais") +
+      ligne("Frais de déplacement", "frais") +
       ligne("TVA collectée 20 %", "tva") +
       ligne("Charges sociales (25,6 %)", "charges") +
       ligne("Bénéfice", "benef", true);
@@ -356,7 +355,7 @@
     }
     corps.innerHTML =
       ligne("Facture (montant facturé)", "facture") +
-      ligne("Frais", "frais") +
+      ligne("Frais de déplacement", "frais") +
       ligne("TVA collectée 20 %", "tva") +
       ligne("CA (forfaits)", "ca") +
       ligne("Charges variables (25,6 %)", "charges") +
@@ -435,12 +434,6 @@
     return total;
   }
 
-  // Cumul : T1 = mensuel ×3, T2 = ×6, T3 = ×9, T4 = ×12, Année = total
-  function chargeInvestCol(col) {
-    if (col === "annee") return chargesTotalAnnee();
-    return chargesParMois() * 3 * Number(col.charAt(1));
-  }
-
   function diversCourants() {
     var loc = lireJson(CLE_DIVERS, null);
     if (loc) return loc;
@@ -456,37 +449,6 @@
   function beneficeCol(t, col) {
     if (col === "annee") return t[1].benef + t[2].benef + t[3].benef + t[4].benef;
     return t[Number(col.charAt(1))].benef;
-  }
-
-  function majRecap(ops) {
-    var corps = document.getElementById("tbody-recap");
-    if (!corps) return;
-    var t = sommesParTrimestre(ops);
-    var d = diversCourants();
-    d.rev = d.rev || {}; d.inv = d.inv || {}; d.sal = d.sal || {};
-
-    function celluleBenefice(col) {
-      return '<td><strong>' + formaterEuro(beneficeCol(t, col)) + '</strong></td>';
-    }
-    function resteCol(col) {
-      return beneficeCol(t, col) - chargeInvestCol(col);
-    }
-    // Salaire = Reste ÷ 3 (T1), ÷ 6 (T2), ÷ 9 (T3), ÷ 12 (T4 et Année)
-    function salaireCol(col) {
-      var diviseur = col === "annee" ? 12 : 3 * Number(col.charAt(1));
-      return resteCol(col) / diviseur;
-    }
-    corps.innerHTML =
-      '<tr><td><strong>Bénéfice</strong></td>' + COLS_RECAP.map(celluleBenefice).join("") + '</tr>' +
-      '<tr><td>Charge + invest</td>' + COLS_RECAP.map(function (col) {
-        return '<td>' + formaterEuro(chargeInvestCol(col)) + '</td>';
-      }).join("") + '</tr>' +
-      '<tr><td>Reste</td>' + COLS_RECAP.map(function (col) {
-        return '<td><strong data-reste="' + col + '">' + formaterEuro(resteCol(col)) + '</strong></td>';
-      }).join("") + '</tr>' +
-      '<tr><td>Salaire</td>' + COLS_RECAP.map(function (col) {
-        return '<td><strong data-salaire="' + col + '">' + formaterEuro(salaireCol(col)) + '</strong></td>';
-      }).join("") + '</tr>';
   }
 
   // ===== Historique TVA (bloc année en cours + historique 2024 → 2027) =====
@@ -611,39 +573,12 @@
     });
   }
 
-  function installerRecap() {
-    var corps = document.getElementById("tbody-recap");
-    if (!corps) return;
-    corps.addEventListener("input", function (e) {
-      var inp = e.target.closest ? e.target.closest("input.cellule-edit") : null;
-      if (!inp) return;
-      var cle = inp.getAttribute("data-cle");
-      var col = inp.getAttribute("data-col");
-      if (!cle || !col) return;
-      var d = diversCourants();
-      d[cle] = d[cle] || {};
-      var n = parserMontant(inp.value);
-      if (n == null) delete d[cle][col]; else d[cle][col] = n;
-      ecrireJson(CLE_DIVERS, d);
-      // mise à jour du reste sans re-render (pour garder le focus de saisie)
-      var t = sommesParTrimestre(opsTriees());
-      var dd = diversCourants();
-      var r = beneficeCol(t, col) - chargeInvestCol(col);
-      var diviseur = col === "annee" ? 12 : 3 * Number(col.charAt(1));
-      var cible = corps.querySelector('[data-reste="' + col + '"]');
-      if (cible) cible.textContent = formaterEuro(r);
-      var cibleSal = corps.querySelector('[data-salaire="' + col + '"]');
-      if (cibleSal) cibleSal.textContent = formaterEuro(r / diviseur);
-    });
-  }
-
   function afficher() {
     var ops = opsTriees();
     majKpis(ops);
     majDonuts(ops);
     majSynthese(ops);
     majMensuel(ops);
-    majRecap(ops);
     majTvaBloc(ops);
     majTvaHistorique(ops);
   }
@@ -810,7 +745,6 @@
   }
 
   installerVerrouAdmin();
-  installerRecap();
   installerTvaHistorique();
   if (adminOk()) {
     afficher();
