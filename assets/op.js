@@ -258,8 +258,11 @@
     document.getElementById("compteur").textContent = ops.length;
     tbody.innerHTML = ops.map(function (op, i) {
       var calc = calculsOp(op);
+      var st = op.paiement ? ["Payée", "statut-paye"]
+        : (op.envoi || op.facture ? ["Facturée", "statut-facture"] : ["En attente", "statut-attente"]);
       return '<tr>' +
         '<td><strong>' + (i + 1) + '</strong></td>' +
+        '<td><span class="statut ' + st[1] + '">' + st[0] + '</span></td>' +
         '<td>' + escapeHtml(formaterDate(op.date)) + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.dateFin) || "—") + '</td>' +
         '<td>' + escapeHtml(op.client || "—") + '</td>' +

@@ -238,49 +238,6 @@
     }), true);
   }
 
-  function majTrimestres(ops) {
-    var corps = document.getElementById("tbody-trimestres");
-    var pied = document.getElementById("tfoot-trimestres");
-    var lignes = {};
-    ["Trimestre 1", "Trimestre 2", "Trimestre 3", "Trimestre 4"].forEach(function (t) {
-      lignes[t] = { nb: 0, ca: 0, frais: 0, tva: 0, charges: 0, benef: 0 };
-    });
-    var donnee = false;
-    ops.forEach(function (op) {
-      var t = trimestreDeDate(op.date);
-      var c = calculsOp(op);
-      if (!t || !c) return;
-      donnee = true;
-      var L = lignes[t];
-      L.nb++;
-      L.ca += parserMontant(op.forfait);
-      L.frais += parserMontant(op.frais) || 0;
-      L.tva += c.tva;
-      L.charges += c.charges;
-      L.benef += c.benefice;
-    });
-    if (!donnee) {
-      corps.innerHTML = '<tr><td colspan="7" style="text-align:center;">Aucune OP avec forfait renseigné.</td></tr>';
-      pied.innerHTML = "";
-      return;
-    }
-    var totaux = { nb: 0, ca: 0, frais: 0, tva: 0, charges: 0, benef: 0 };
-    corps.innerHTML = Object.keys(lignes).map(function (t) {
-      var L = lignes[t];
-      totaux.nb += L.nb; totaux.ca += L.ca; totaux.frais += L.frais;
-      totaux.tva += L.tva; totaux.charges += L.charges; totaux.benef += L.benef;
-      if (!L.nb) return "";
-      return '<tr><td><strong>' + t + '</strong></td><td>' + L.nb + '</td>' +
-        '<td>' + formaterEuro(L.ca) + '</td><td>' + formaterEuro(L.frais) + '</td>' +
-        '<td>' + formaterEuro(L.tva) + '</td><td>' + formaterEuro(L.charges) + '</td>' +
-        '<td><strong>' + formaterEuro(L.benef) + '</strong></td></tr>';
-    }).join("");
-    pied.innerHTML = '<tr><td>Total</td><td>' + totaux.nb + '</td>' +
-      '<td>' + formaterEuro(totaux.ca) + '</td><td>' + formaterEuro(totaux.frais) + '</td>' +
-      '<td>' + formaterEuro(totaux.tva) + '</td><td>' + formaterEuro(totaux.charges) + '</td>' +
-      '<td>' + formaterEuro(totaux.benef) + '</td></tr>';
-  }
-
   // ===== Synthèse par trimestre (trimestre de l'OP) + récapitulatif annuel =====
 
   function sommesParTrimestre(ops) {
@@ -641,46 +598,15 @@
     });
   }
 
-  function statutOp(op) {
-    if (op.paiement) return ["Payé", "statut-paye"];
-    if (op.envoi) return ["Facture envoyée", "statut-facture"];
-    if (op.facture) return ["Facturée (à envoyer)", "statut-attente"];
-    return ["À facturer", "statut-attente"];
-  }
-
-  function majSuivi(ops) {
-    var corps = document.getElementById("tbody-suivi");
-    if (!ops.length) {
-      corps.innerHTML = '<tr><td colspan="8" style="text-align:center;">Aucune OP enregistrée.</td></tr>';
-      return;
-    }
-    corps.innerHTML = ops.map(function (op, i) {
-      var c = calculsOp(op);
-      var st = statutOp(op);
-      return '<tr>' +
-        '<td><strong>' + (i + 1) + '</strong></td>' +
-        '<td>' + escapeHtml(op.client || "—") + '</td>' +
-        '<td>' + escapeHtml(regionOp(op)) + '</td>' +
-        '<td>' + (c ? escapeHtml(formaterEuro(parserMontant(op.forfait))) : "—") + '</td>' +
-        '<td><strong>' + (c ? escapeHtml(formaterEuro(c.benefice)) : "—") + '</strong></td>' +
-        '<td>' + escapeHtml(formaterDate(op.envoi) || "—") + '</td>' +
-        '<td>' + escapeHtml(formaterDate(op.paiement) || "—") + '</td>' +
-        '<td><span class="statut ' + st[1] + '">' + escapeHtml(st[0]) + '</span></td>' +
-        '</tr>';
-    }).join("");
-  }
-
   function afficher() {
     var ops = opsTriees();
     majKpis(ops);
     majDonuts(ops);
-    majTrimestres(ops);
     majSynthese(ops);
     majMensuel(ops);
     majRecap(ops);
     majTvaBloc(ops);
     majTvaHistorique(ops);
-    majSuivi(ops);
   }
 
   // ===== Export + publication (données complètes, rien n'est perdu) =====
