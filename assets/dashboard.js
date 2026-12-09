@@ -186,7 +186,7 @@
     // = Bénéfice du mois − Charge + invest du mois (charges annuelles ÷ 12)
     var m = moisAgendaEnCours();
     var parMois = sommesParMois(ops);
-    var salaireMois = parMois[m].benef - chargesParMois();
+    var salaireMois = parMois[m].benef - chargesDuMois(m);
     // Salaire moyen sur l'année = (Bénéfice annuel − Charge + invest annuel) ÷ 12
     var salaireMoyen = (beneficeCol(sommesParTrimestre(ops), "annee") - chargesTotalAnnee()) / 12;
     // Fond vert dès que le salaire mensuel atteint 2 500 € ; affiché en tête et en grand
@@ -394,6 +394,45 @@
 
   function chargesParMois() {
     return chargesTotalAnnee() / 12;
+  }
+
+  // ===== Charges réelles d'un mois donné (pour le salaire mensuel) =====
+
+  var MOIS_NOMS_NUM = {
+    janvier: 1, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6,
+    juillet: 7, aout: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12
+  };
+
+  function achatsListe() {
+    var loc = lireJson(CLE_ACHATS, null);
+    return (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []);
+  }
+
+  function moisDeRecurrence(nom) {
+    var n = String(nom || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return MOIS_NOMS_NUM[n] || 0;
+  }
+
+  // Charges du mois m :
+  //  - achats HT et frais de déplacement dont la DATE tombe sur ce mois
+  //  - charges pro mensuelles (récurrence « Mois »)
+  //  - charges pro ponctuelles dont la récurrence est ce mois (ex. « Décembre »)
+  //  - charges « Année » (ponctuelles sans mois) réparties sur 12 (prix ÷ 12 par mois)
+  function chargesDuMois(m) {
+    var total = 0;
+    achatsListe().forEach(function (a) {
+      var am = parseInt(String(a.date || "").slice(5, 7), 10);
+      if (am === m) total += parserMontant(a.ht) || 0;
+    });
+    var loc = lireJson(CLE_CHARGES, null);
+    var charges = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.charges) || []);
+    charges.forEach(function (c) {
+      var p = parserMontant(c.prix) || 0;
+      if (c.recurrence === "Mois") total += p;
+      else if (c.recurrence === "Année") total += p / 12;
+      else if (moisDeRecurrence(c.recurrence) === m) total += p;
+    });
+    return total;
   }
 
   // Cumul : T1 = mensuel ×3, T2 = ×6, T3 = ×9, T4 = ×12, Année = total
