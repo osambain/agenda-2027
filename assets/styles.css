@@ -494,6 +494,9 @@ button,
 .kpi.kpi-vert { background: #f0fdf4; border-color: #86efac; }
 .kpi.kpi-vert .libelle { color: #166534; }
 .kpi.kpi-vert .valeur { color: #15803d; }
+.kpi.kpi-salaire { grid-column: span 2; }
+.kpi.kpi-salaire .libelle { font-size: .8rem; }
+.kpi.kpi-salaire .valeur { font-size: 1.55rem; }
 .graph-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .donut-wrap svg { width: min(240px, 100%); height: auto; }
