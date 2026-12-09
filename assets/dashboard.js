@@ -442,7 +442,7 @@
     "2024": { collecte: 7955.79, decl: 7955.79, rattrapage: null, juillet: 3500, decembre: 4000 },
     "2025": { collecte: 7499, decl: 7499, rattrapage: 44.21, juillet: 3500, decembre: 4000 },
     "2026": { collecte: 8507.81, decl: 8507.81, rattrapage: 1, juillet: 4500, decembre: 3800 },
-    "2027": {}
+    "2027": { decl: 8507.81 }
   };
 
   function tvaAnnee(ops) {
@@ -471,6 +471,26 @@
       '<tr class="ligne-auto"><td><strong>Différence (TVA à payer)</strong></td><td><strong data-tva-diff>' + formaterEuro(t.diff) + '</strong></td></tr>';
   }
 
+  function valeurTva(hist, an, champ) {
+    if (hist[an] && hist[an][champ] != null) return hist[an][champ];
+    var def = TVA_HIST_DEFAUT[an] || {};
+    return def[champ] != null ? def[champ] : null;
+  }
+
+  // Échéance Décembre 2027 = Collecté 2027 − Échéance Juillet 2027
+  function tvaDecembre2027(hist, diff) {
+    var juillet = valeurTva(hist, "2027", "juillet") || 0;
+    return diff - juillet;
+  }
+
+  // Rattrapage Mai 2027 = Déclaration N-1 2027 − Échéance Juillet 2026 − Échéance Décembre 2026
+  function tvaRattrapage2027(hist) {
+    var decl = valeurTva(hist, "2027", "decl") || 0;
+    var j26 = valeurTva(hist, "2026", "juillet") || 0;
+    var d26 = valeurTva(hist, "2026", "decembre") || 0;
+    return decl - j26 - d26;
+  }
+
   function majTvaHistorique(ops) {
     var corps = document.getElementById("tbody-tva");
     if (!corps) return;
@@ -482,6 +502,12 @@
         if (champ === "collecte" && an === "2027") {
           // Collecté de l'année en cours = TVA à payer calculée automatiquement
           return '<td class="ligne-auto"><strong data-tva-collecte>' + formaterEuro(diff) + '</strong></td>';
+        }
+        if (champ === "decembre" && an === "2027") {
+          return '<td class="ligne-auto"><strong data-tva-decembre>' + formaterEuro(tvaDecembre2027(hist, diff)) + '</strong></td>';
+        }
+        if (champ === "rattrapage" && an === "2027") {
+          return '<td class="ligne-auto"><strong data-tva-rattrapage>' + formaterEuro(tvaRattrapage2027(hist)) + '</strong></td>';
         }
         var def = TVA_HIST_DEFAUT[an] || {};
         var val = (hist[an] && hist[an][champ] != null) ? hist[an][champ] : (def[champ] != null ? def[champ] : null);
@@ -507,6 +533,15 @@
       var n = parserMontant(inp.value);
       if (n == null) delete d.tvaHist[an][champ]; else d.tvaHist[an][champ] = n;
       ecrireJson(CLE_DIVERS, d);
+      // Recalcul des cellules automatiques 2027 sans re-render (le focus de saisie est conservé)
+      var hist2 = tvaHistCourants();
+      var diff2 = tvaAnnee(opsTriees()).diff;
+      var celCol = corps.querySelector("[data-tva-collecte]");
+      if (celCol) celCol.textContent = formaterEuro(diff2);
+      var celDec = corps.querySelector("[data-tva-decembre]");
+      if (celDec) celDec.textContent = formaterEuro(tvaDecembre2027(hist2, diff2));
+      var celRat = corps.querySelector("[data-tva-rattrapage]");
+      if (celRat) celRat.textContent = formaterEuro(tvaRattrapage2027(hist2));
     });
   }
 
