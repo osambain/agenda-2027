@@ -165,7 +165,8 @@
       ["OP enregistrées", String(tot.nb)],
       ["CA (forfaits)", formaterEuro(tot.ca)],
       ["Frais", formaterEuro(tot.frais)],
-      ["TVA collectée 20 %", formaterEuro(tot.tva)],
+      // TVA à payer = TVA collectée sur les OP − TVA déductible (achats)
+      ["TVA à Payer", formaterEuro(tot.tva - achatsTvaTotal())],
       ["Charges sociales", formaterEuro(tot.charges)],
       ["Bénéfice", formaterEuro(tot.benef)],
       ["Montant facturé", formaterEuro(tot.facture)],
@@ -336,6 +337,15 @@
     var achats = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []);
     var total = 0;
     achats.forEach(function (a) { total += parserMontant(a.ht) || 0; });
+    return total;
+  }
+
+  // TVA déductible : somme de la TVA de la page Achats
+  function achatsTvaTotal() {
+    var loc = lireJson(CLE_ACHATS, null);
+    var achats = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []);
+    var total = 0;
+    achats.forEach(function (a) { total += parserMontant(a.tva) || 0; });
     return total;
   }
 
