@@ -49,7 +49,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-10T15:03:57.421Z",
+  "dateMaj": "2026-12-10T15:05:20.163Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -87,11 +87,11 @@ window.AGENDA = {
       "paiement": "",
       "urssaf": "",
       "societe": "SIEA",
-      "ville": "bourg en bresse",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": ""
+      "ville": "Bourg-en-Bresse",
+      "lieu": "salle polyvalente de Villars les Dombes",
+      "region": "Auvergne-Rhône-Alpes",
+      "forfait": "775",
+      "frais": "300"
     },
     {
       "id": "op-1796494398490",
