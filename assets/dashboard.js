@@ -166,11 +166,11 @@
       var c = calculsOp(op);
       if (!c) return;
       var mp = parseInt(String(op.date || "").slice(5, 7), 10);
-      if (mp >= 1 && mp <= 12) prevu[mp] += c.montant;
+      if (mp >= 1 && mp <= 12 && anneeDeSite(op.date)) prevu[mp] += c.montant;
       var me = moisDe(op.envoi);
-      if (me) facture[me] += c.montant;
+      if (me && anneeDeSite(op.envoi)) facture[me] += c.montant;
       var my = moisDe(op.paiement);
-      if (my) paye[my] += c.montant;
+      if (my && anneeDeSite(op.paiement)) paye[my] += c.montant;
     });
     return { prevu: prevu, facture: facture, paye: paye };
   }
@@ -295,6 +295,13 @@
     return parseInt(String(iso || "").slice(5, 7), 10) || 0;
   }
 
+  // True si la date ISO appartient à l'année du site (2027) — évite qu'une OP de 2026
+  // payée fin décembre 2026 soit comptée dans le mois de décembre 2027
+  function anneeDeSite(iso) {
+    var a = parseInt(String(iso || "").slice(0, 4), 10) || 0;
+    return a === ((window.AGENDA && Number(window.AGENDA.annee)) || 2027);
+  }
+
   function sommesParTrimestre(ops) {
     function vide() { return { nb: 0, facture: 0, frais: 0, tva: 0, ca: 0, charges: 0, benef: 0 }; }
     var t = { 1: vide(), 2: vide(), 3: vide(), 4: vide() };
@@ -303,9 +310,9 @@
       if (!c) return;
       // « Facture » : toute OP dont la facture a été envoyée, au trimestre de l'envoi
       var me = moisDe(op.envoi);
-      if (me) t[Math.floor((me - 1) / 3) + 1].facture += c.montant;
+      if (me && anneeDeSite(op.envoi)) t[Math.floor((me - 1) / 3) + 1].facture += c.montant;
       var m = moisDe(op.paiement);
-      if (!m) return; // OP non payée : pas comptée ailleurs
+      if (!m || !anneeDeSite(op.paiement)) return; // OP non payée ou payée hors 2027 : pas comptée
       var L = t[Math.floor((m - 1) / 3) + 1];
       L.nb++;
       L.ca += parserMontant(op.forfait);
@@ -330,9 +337,9 @@
       if (!c) return;
       // « Montant facturé » : toute OP dont la facture a été envoyée, au mois de l'envoi
       var me = moisDe(op.envoi);
-      if (me) t[me].facture += c.montant;
+      if (me && anneeDeSite(op.envoi)) t[me].facture += c.montant;
       var m = moisDe(op.paiement);
-      if (!m) return; // OP non payée : pas comptée ailleurs
+      if (!m || !anneeDeSite(op.paiement)) return; // OP non payée ou payée hors 2027 : pas comptée
       var L = t[m];
       L.nb++;
       L.ca += parserMontant(op.forfait);
@@ -432,7 +439,7 @@
     var loc = lireJson(CLE_ACHATS, null);
     var achats = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []);
     var total = 0;
-    achats.forEach(function (a) { total += parserMontant(a.tva) || 0; });
+    achats.forEach(function (a) { if (anneeDeSite(a.date)) total += parserMontant(a.tva) || 0; }); // achats de 2027 uniquement
     return total;
   }
 
@@ -528,7 +535,7 @@
     var encaisse = 0;
     ops.forEach(function (op) {
       var c = calculsOp(op);
-      if (c) encaisse += c.tva;
+      if (c && anneeDeSite(op.date)) encaisse += c.tva; // OP de 2027 uniquement
     });
     var deductible = achatsTvaTotal();
     return { encaisse: encaisse, deductible: deductible, diff: encaisse - deductible };
@@ -663,7 +670,7 @@
       var c = calculsOp(op);
       if (!c) return;
       var m = moisDe(op.paiement);
-      if (m) benef[m - 1] += c.benefice;
+      if (m && anneeDeSite(op.paiement)) benef[m - 1] += c.benefice;
     });
     var out = [];
     for (var i = 0; i < 12; i++) out.push(benef[i] - chargesDuMois(i + 1));
@@ -769,9 +776,9 @@
       var c = calculsOp(op);
       if (!c) return;
       var mp = parseInt(String(op.date || "").slice(5, 7), 10);
-      if (mp >= 1 && mp <= 12) prevu[Math.floor((mp - 1) / 3) + 1] += c[champ];
+      if (mp >= 1 && mp <= 12 && anneeDeSite(op.date)) prevu[Math.floor((mp - 1) / 3) + 1] += c[champ];
       var my = moisDe(op.paiement);
-      if (my) paye[Math.floor((my - 1) / 3) + 1] += c[champ];
+      if (my && anneeDeSite(op.paiement)) paye[Math.floor((my - 1) / 3) + 1] += c[champ];
     });
     return { prevu: prevu, paye: paye };
   }
