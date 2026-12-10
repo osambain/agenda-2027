@@ -692,21 +692,35 @@
     maxV = maxV * 1.08;
     if (minV < 0) minV = minV * 1.08;
     var plage = maxV - minV;
-    var L = 76, R = 620, T = 14, B = 226; // marge gauche élargie : les étiquettes de l'échelle ne sont plus recouvertes par les barres
-    function x(i) { return L + (R - L) * (i / 11); }
+    var L = 84, R = 620, T = 14, B = 226; // zone d'étiquettes à gauche (jusqu'à L-8), tracé décalé de 16 px
+    function x(i) { return L + 16 + (R - L - 32) * (i / 11); }
     function y(v) { return B - (B - T) * ((v - minV) / plage); }
+    // Échelle « ronde » : gradulations à des valeurs rondes et régulièrement espacées
+    function jolieEtape(p) {
+      if (p <= 0) return 1000;
+      var cible = p / 5;
+      var puiss = Math.pow(10, Math.floor(Math.log(cible) / Math.LN10));
+      var m = cible / puiss;
+      var mult = m >= 5 ? 10 : (m >= 2 ? 5 : 2);
+      return mult * puiss;
+    }
+    var etape = jolieEtape(plage);
+    function libelle(v) {
+      return etape >= 1000 ? Math.round(v / 1000) + " k€" : (v / 1000).toFixed(1).replace(".", ",") + " k€";
+    }
     var grille = "";
-    for (var g = 0; g <= 4; g++) {
-      var vv = minV + plage * g / 4, yy = y(vv).toFixed(1);
+    var debut = Math.ceil(minV / etape), fin = Math.floor(maxV / etape);
+    for (var g = debut; g <= fin; g++) {
+      var vv = g * etape;
+      if (vv === 0) continue; // zéro tracé à part
+      var yy = y(vv).toFixed(1);
       grille += '<line x1="' + L + '" y1="' + yy + '" x2="' + R + '" y2="' + yy + '" stroke="#e2e8f0"></line>' +
-        '<text x="' + (L - 6) + '" y="' + (Number(yy) + 3) + '" text-anchor="end" font-size="9" fill="#64748b">' + Math.round(vv / 1000) + ' k€</text>';
+        '<text x="' + (L - 8) + '" y="' + (Number(yy) + 3) + '" text-anchor="end" font-size="10" fill="#64748b">' + libelle(vv) + '</text>';
     }
-    // Ligne zéro toujours visible avec son étiquette « 0 » (utile quand l'échelle descend sous 0)
-    if (minV < 0) {
-      var yz = y(0);
-      grille += '<line x1="' + L + '" y1="' + yz.toFixed(1) + '" x2="' + R + '" y2="' + yz.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4"></line>' +
-        '<text x="' + (L - 6) + '" y="' + (yz + 3).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="bold" fill="#334155">0</text>';
-    }
+    // Ligne zéro toujours visible avec son étiquette « 0 »
+    var yz = y(0);
+    grille += '<line x1="' + L + '" y1="' + yz.toFixed(1) + '" x2="' + R + '" y2="' + yz.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4"></line>' +
+      '<text x="' + (L - 8) + '" y="' + (yz + 3).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="bold" fill="#334155">0</text>';
     var moisTxt = MOIS_COURTS.map(function (nom, i) {
       return '<text x="' + x(i).toFixed(1) + '" y="' + (B + 14) + '" text-anchor="middle" font-size="9" fill="#64748b">' + nom + '</text>';
     }).join("");
@@ -718,7 +732,7 @@
     var lignes = series.map(function (s) {
       if (s.barres) {
         // Histogramme : une barre par mois, depuis la ligne zéro
-        var y0 = y(0), bw = (R - L) / 11 * 0.55;
+        var y0 = y(0), bw = (R - L - 32) / 11 * 0.55;
         var dessin = s.vals.map(function (v, i) {
           if (v == null) return "";
           var yv = y(v);
