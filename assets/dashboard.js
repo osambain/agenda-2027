@@ -192,15 +192,11 @@
       if (op.paiement) tot.paye += c.montant;
     });
     var items = [
-      ["OP enregistrées", String(tot.nb)],
       ["CA (forfaits)", formaterEuro(tot.ca)],
       ["Frais", formaterEuro(tot.frais)],
       // TVA à payer = TVA collectée sur les OP − TVA déductible (achats)
       ["TVA à Payer", formaterEuro(tot.tva - achatsTvaTotal())],
-      ["Charges sociales", formaterEuro(tot.charges)],
-      ["Montant facturé", formaterEuro(tot.facture)],
-      ["Payé", formaterEuro(tot.paye)],
-      ["En attente de paiement", formaterEuro(tot.facture - tot.paye)]
+      ["Charges sociales", formaterEuro(tot.charges)]
     ];
     // Salaire mensuel du mois en cours (avant/après l'année de l'agenda : 1er/dernier mois)
     // = Bénéfice du mois − Charge + invest du mois (charges annuelles ÷ 12)
