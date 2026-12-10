@@ -178,6 +178,39 @@
     });
   }
 
+  // Année de l'agenda (2027) : les OP d'autres années (ex. 2026) ont un numéro
+  // stocké et modifiable, et ne décalent pas la numérotation des OP 2027
+  function anneeAgenda() {
+    return (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
+  }
+
+  function anneeOp(op) {
+    return parseInt(String(op.date || "").slice(0, 4), 10) || 0;
+  }
+
+  // Renvoie { id -> numéro } : OP de l'année de l'agenda numérotées 1..n par date ;
+  // OP des autres années : numéro saisi (op.num), sinon null (champ à compléter)
+  function numerosOps(ops) {
+    var res = {}, compteurs = {};
+    opsTrieesDepuis(ops).forEach(function (op) {
+      var an = anneeOp(op);
+      if (an && an !== anneeAgenda()) {
+        res[op.id] = (op.num != null && op.num !== "") ? Number(op.num) : null;
+      } else {
+        compteurs[an] = (compteurs[an] || 0) + 1;
+        res[op.id] = compteurs[an];
+      }
+    });
+    return res;
+  }
+
+  function opsTrieesDepuis(ops) {
+    return (ops || opsCourantes()).slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.dateFin || "") < (b.dateFin || "") ? -1 : 1;
+    });
+  }
+
   function formaterDate(d) {
     var p = String(d || "").split("-");
     return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : (d || "");
@@ -255,13 +288,19 @@
 
   function renderTable() {
     var ops = opsTriees();
-    document.getElementById("compteur").textContent = ops.length;
-    tbody.innerHTML = ops.map(function (op, i) {
+    var numeros = numerosOps(ops);
+    var nbAgenda = ops.filter(function (op) { return anneeOp(op) === anneeAgenda(); }).length;
+    document.getElementById("compteur").textContent = nbAgenda + " OP " + anneeAgenda();
+    tbody.innerHTML = ops.map(function (op) {
       var calc = calculsOp(op);
       var st = op.paiement ? ["Payée", "statut-paye"]
         : (op.envoi || op.facture ? ["Facturée", "statut-facture"] : ["En attente", "statut-attente"]);
+      var horsAnnee = anneeOp(op) !== anneeAgenda();
+      var numCell = horsAnnee
+        ? '<input type="text" class="cellule-edit num-libre" inputmode="numeric" data-id="' + escapeHtml(op.id) + '" value="' + escapeHtml(op.num != null ? op.num : "") + '" placeholder="n°" style="width:52px;text-align:center;">'
+        : '<strong>' + (numeros[op.id] || "") + '</strong>';
       return '<tr>' +
-        '<td><strong>' + (i + 1) + '</strong></td>' +
+        '<td>' + numCell + '</td>' +
         '<td><span class="statut ' + st[1] + '">' + st[0] + '</span></td>' +
         '<td>' + escapeHtml(formaterDate(op.date)) + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.dateFin) || "—") + '</td>' +
@@ -285,6 +324,23 @@
       '</tr>';
     }).join("");
   }
+
+  // Numéro libre des OP hors année de l'agenda (ex. OP 2026 → 50)
+  tbody.addEventListener("change", function (e) {
+    var inp = e.target.closest ? e.target.closest("input.num-libre") : null;
+    if (!inp) return;
+    var id = inp.getAttribute("data-id");
+    var ops = opsCourantes();
+    for (var i = 0; i < ops.length; i++) {
+      if (ops[i].id === id) {
+        var v = parseInt(inp.value.trim(), 10);
+        ops[i].num = isNaN(v) ? "" : v;
+        break;
+      }
+    }
+    enregistrerOps(ops);
+    renderTable();
+  });
 
   tbody.addEventListener("click", function (e) {
     var bouton = e.target.closest("button[data-action]");
@@ -324,7 +380,8 @@
     majUrssaf();
     majCalculs();
     document.getElementById("btn-annuler").hidden = false;
-    document.getElementById("titre-formulaire").textContent = "Modifier l'OP n° " + (opsTriees().indexOf(op) + 1);
+    var numerosTitre = numerosOps();
+    document.getElementById("titre-formulaire").textContent = "Modifier l'OP n° " + (numerosTitre[op.id] != null ? numerosTitre[op.id] : "");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
@@ -534,6 +591,7 @@
       })(),
       ops: opsTriees().map(function (op) {
         var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "", envoi: op.envoi || "", paiement: op.paiement || "", urssaf: op.urssaf || "" };
+        if (op.num != null && op.num !== "") out.num = op.num; // numéro libre des OP hors année de l'agenda
         CHAMPS_CLIENT.forEach(function (cle) { out[cle] = op[cle] || ""; });
         return out;
       }),
