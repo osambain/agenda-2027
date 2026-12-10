@@ -831,31 +831,15 @@
     return { prevu: prevu, paye: paye };
   }
 
-  function tableUrssaf(ops, theadId, tbodyId, titre, champ, labelPaye) {
-    var thead = document.getElementById(theadId);
-    var tbody = document.getElementById(tbodyId);
-    if (!thead || !tbody) return;
-    var q = parTrimestre(ops, champ);
-    thead.innerHTML = '<tr><th>' + titre + '</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>Total</th></tr>';
-    function ligne(label, t) {
-      var total = t[1] + t[2] + t[3] + t[4];
-      return '<tr><td><strong>' + label + '</strong></td>' + [1, 2, 3, 4].map(function (i) {
-        return '<td>' + (t[i] ? formaterEuro(t[i]) : "—") + '</td>';
-      }).join("") + '<td><strong>' + formaterEuro(total) + '</strong></td></tr>';
-    }
-    tbody.innerHTML = ligne(labelPaye, q.paye); // seule la ligne "À Payer" est utile ici
-  }
-
   function majUrssaf(ops) {
-    tableUrssaf(ops, "thead-urssaf", "tbody-urssaf", "Charges sociales (25,6 %)", "charges", "À Payer");
-    majDonutUrssaf(ops);
+    majDonutUrssaf(ops); // le camembert remplace le tableau trimestriel
   }
 
   // Générateur de camembert à secteurs égaux : valeur + nom dans chaque
   // secteur, petit/grand texte au centre (utilisé pour OP et URSSAF)
-  function donutSecteurs(el, secteurs, centre) {
+  function donutSecteurs(el, secteurs, centre, debut) {
     if (!el) return;
-    var n = secteurs.length || 1, arc = 360 / n, ecart = 6;
+    var n = secteurs.length || 1, arc = 360 / n, ecart = 6, rot = debut || 0;
     function pt(r, a) {
       var rad = (a - 90) * Math.PI / 180;
       return (100 + r * Math.cos(rad)).toFixed(1) + "," + (100 + r * Math.sin(rad)).toFixed(1);
@@ -867,7 +851,7 @@
     }
     var svg = '<svg viewBox="0 0 200 200" role="img" style="width:190px;max-width:100%;display:block;">';
     secteurs.forEach(function (s, i) {
-      var a0 = i * arc + ecart / 2, a1 = (i + 1) * arc - ecart / 2;
+      var a0 = rot + i * arc + ecart / 2, a1 = rot + (i + 1) * arc - ecart / 2;
       svg += '<path d="' + anneau(88, 54, a0, a1) + '" fill="' + s.c + '"></path>';
       var rad = ((a0 + a1) / 2 - 90) * Math.PI / 180;
       var x = 100 + 71 * Math.cos(rad), y = 100 + 71 * Math.sin(rad);
@@ -917,9 +901,10 @@
       return String(Math.round(v));
     }
     var total = q[1] + q[2] + q[3] + q[4];
+    // T1 en haut à gauche, puis T2/T3/T4 dans l'ordre horaire
     donutSecteurs(el, [1, 2, 3, 4].map(function (t, i) {
       return { v: q[t] || 0, txt: compact(q[t] || 0), label: "T" + t, c: couleurs[i], fs: 15 };
-    }), { petit: "TOTAL", grand: formaterEuro(total), fs: 12.5 });
+    }), { petit: "TOTAL", grand: formaterEuro(total), fs: 12.5 }, 270);
   }
 
   function afficher() {
