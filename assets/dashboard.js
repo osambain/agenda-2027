@@ -692,7 +692,7 @@
     maxV = maxV * 1.08;
     if (minV < 0) minV = minV * 1.08;
     var plage = maxV - minV;
-    var L = 56, R = 620, T = 14, B = 226;
+    var L = 76, R = 620, T = 14, B = 226; // marge gauche élargie : les étiquettes de l'échelle ne sont plus recouvertes par les barres
     function x(i) { return L + (R - L) * (i / 11); }
     function y(v) { return B - (B - T) * ((v - minV) / plage); }
     var grille = "";
