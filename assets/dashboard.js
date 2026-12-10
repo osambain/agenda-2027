@@ -710,23 +710,39 @@
     var moisTxt = MOIS_COURTS.map(function (nom, i) {
       return '<text x="' + x(i).toFixed(1) + '" y="' + (B + 14) + '" text-anchor="middle" font-size="9" fill="#64748b">' + nom + '</text>';
     }).join("");
+    function moyenneSerie(vals) {
+      var sum = 0, cnt = 0;
+      vals.forEach(function (v) { if (v != null) { sum += v; cnt++; } });
+      return cnt ? sum / cnt : null;
+    }
     var lignes = series.map(function (s) {
       if (s.barres) {
         // Histogramme : une barre par mois, depuis la ligne zéro
         var y0 = y(0), bw = (R - L) / 11 * 0.55;
-        return s.vals.map(function (v, i) {
+        var dessin = s.vals.map(function (v, i) {
           if (v == null) return "";
           var yv = y(v);
           var top = Math.min(y0, yv), h = Math.abs(yv - y0);
           if (h < 1) h = 1;
           return '<rect x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + s.couleur + '" opacity="0.75" rx="2"></rect>';
         }).join("");
+        // Ligne pointillée de la moyenne de l'année
+        var moy = moyenneSerie(s.vals);
+        if (moy != null) {
+          dessin += '<line x1="' + L + '" y1="' + y(moy).toFixed(1) + '" x2="' + R + '" y2="' + y(moy).toFixed(1) + '" stroke="' + s.couleur + '" stroke-width="1.6" stroke-dasharray="5 4"></line>';
+        }
+        return dessin;
       }
       var pts = s.vals.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" ");
       return '<polyline points="' + pts + '" fill="none" stroke="' + s.couleur + '" stroke-width="2.2" stroke-linejoin="round"></polyline>';
     }).join("");
     var legende = '<div class="legende-courbes">' + series.map(function (s) {
-      return '<span><span class="trait" style="background:' + s.couleur + '"></span>' + s.nom + '</span>';
+      var sup = "";
+      if (s.barres) {
+        var moy = moyenneSerie(s.vals);
+        if (moy != null) sup = " (moy. " + formaterEuro(moy) + ")";
+      }
+      return '<span><span class="trait" style="background:' + s.couleur + '"></span>' + s.nom + sup + '</span>';
     }).join("") + '</div>';
     el.innerHTML = legende + '<svg viewBox="0 0 640 250" role="img">' + grille + moisTxt + lignes + '</svg>';
   }
