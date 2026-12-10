@@ -406,33 +406,6 @@
       ligneBeneficeNet();
   }
 
-  function majSynthese(ops) {
-    var corps = document.getElementById("tbody-synthese");
-    if (!corps) return;
-    var t = sommesParTrimestre(ops);
-    var donnee = t[1].nb + t[2].nb + t[3].nb + t[4].nb;
-    if (!donnee) {
-      corps.innerHTML = '<tr><td colspan="6" class="vide">Aucune OP avec forfait renseigné.</td></tr>';
-      return;
-    }
-    function ligne(label, key, forte) {
-      var total = 0;
-      var cellules = [1, 2, 3, 4].map(function (k) {
-        total += t[k][key];
-        return '<td>' + formaterEuro(t[k][key]) + '</td>';
-      }).join("");
-      return '<tr><td>' + (forte ? '<strong>' + label + '</strong>' : label) + '</td>' + cellules +
-        '<td><strong>' + formaterEuro(total) + '</strong></td></tr>';
-    }
-    corps.innerHTML =
-      ligne("Facture (montant facturé)", "facture") +
-      ligne("Frais de déplacement", "frais") +
-      ligne("TVA collectée 20 %", "tva") +
-      ligne("CA (forfaits)", "ca") +
-      ligne("Charges variables (25,6 %)", "charges") +
-      ligne("Bénéfice", "benef", true);
-  }
-
   // ===== Charges pro (page Charges) : total à l'année et par mois =====
 
   function achatsHTTotal() {
@@ -695,7 +668,6 @@
     majKpis(ops);
     majUrssaf(ops);
     majDonuts(ops);
-    majSynthese(ops);
     majMensuel(ops);
     majTvaBloc(ops);
     majTvaHistorique(ops);
