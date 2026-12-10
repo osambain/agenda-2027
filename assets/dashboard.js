@@ -628,7 +628,7 @@
     });
   }
 
-  // ===== Paiements cumulés : 2027 automatique + historiques 2025 / 2026 saisis =====
+  // ===== Salaire cumulé : 2027 automatique + historiques 2025 / 2026 saisis =====
 
   var PAIEMENTS_ANNEES = ["2025", "2026"];
 
@@ -655,16 +655,19 @@
     return out;
   }
 
-  function paiements2027(ops) {
-    var mois = [];
-    for (var i = 0; i < 12; i++) mois.push(0);
+  // Salaire 2027 par mois = bénéfice des OP payées du mois − charges pro du mois, puis cumul
+  function salaire2027(ops) {
+    var benef = [];
+    for (var i = 0; i < 12; i++) benef.push(0);
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
       var m = moisDe(op.paiement);
-      if (m) mois[m - 1] += c.montant;
+      if (m) benef[m - 1] += c.benefice;
     });
-    return cumulDepuisMensuel(mois);
+    var out = [], s = 0;
+    for (var i = 0; i < 12; i++) { s += benef[i] - chargesDuMois(i + 1); out.push(s); }
+    return out;
   }
 
   function courbePaiements(el, series) {
@@ -672,7 +675,7 @@
     var maxV = 0;
     series.forEach(function (s) { s.vals.forEach(function (v) { if (v > maxV) maxV = v; }); });
     if (!maxV) {
-      el.innerHTML = '<p class="aide">Aucun paiement pour l\u2019instant — renseignez les dates de paiement des OP.</p>';
+      el.innerHTML = '<p class="aide">Aucun salaire pour l\u2019instant — renseignez les dates de paiement des OP.</p>';
       return;
     }
     maxV = maxV * 1.08;
@@ -702,7 +705,7 @@
     var el = document.getElementById("courbe-paiements");
     if (!el) return;
     var hist = paiementsHistCourants();
-    var series = [{ nom: "2027", couleur: "#15803d", vals: paiements2027(ops) }];
+    var series = [{ nom: "2027", couleur: "#15803d", vals: salaire2027(ops) }];
     if (hist["2026"].some(function (v) { return v != null; })) series.unshift({ nom: "2026", couleur: "#b45309", vals: cumulDepuisMensuel(hist["2026"]) });
     if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: cumulDepuisMensuel(hist["2025"]) });
     courbePaiements(el, series);
@@ -712,7 +715,7 @@
     var tetes = document.getElementById("thead-paiements");
     var corps = document.getElementById("tbody-paiements");
     if (!tetes || !corps) return;
-    tetes.innerHTML = '<tr><th>Paiement du mois</th>' + MOIS_COURTS.map(function (n) { return '<th>' + n + '</th>'; }).join("") + '<th>Total</th></tr>';
+    tetes.innerHTML = '<tr><th>Salaire du mois</th>' + MOIS_COURTS.map(function (n) { return '<th>' + n + '</th>'; }).join("") + '<th>Total</th></tr>';
     corps.innerHTML = PAIEMENTS_ANNEES.map(function (an) {
       return '<tr><td><strong>' + an + '</strong></td>' + MOIS_COURTS.map(function (n, i) {
         return '<td><input type="text" class="cellule-edit" inputmode="decimal" data-an="' + an + '" data-mois="' + i + '" placeholder="—"></td>';
