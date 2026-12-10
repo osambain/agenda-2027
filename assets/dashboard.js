@@ -178,7 +178,7 @@
   function somme12(t) { var s = 0; for (var i = 1; i <= 12; i++) s += t[i]; return s; }
 
   function majKpis(ops) {
-    var tot = { nb: ops.length, nbCalc: 0, ca: 0, frais: 0, tva: 0, charges: 0, benef: 0, facture: 0, paye: 0 };
+    var tot = { nb: ops.length, nbCalc: 0, ca: 0, frais: 0, tva: 0, charges: 0, benef: 0, facture: 0, paye: 0, tvaMois: 0, chargesPaye: 0 };
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
@@ -189,14 +189,15 @@
       tot.charges += c.charges;
       tot.benef += c.benefice;
       tot.facture += c.montant;
-      if (op.paiement) tot.paye += c.montant;
+      if (op.paiement) { tot.paye += c.montant; tot.chargesPaye += c.charges; }
+      var md = parseInt(String(op.date || "").slice(5, 7), 10);
+      if (md === m) tot.tvaMois += c.tva;
     });
     var items = [
-      ["CA (forfaits)", formaterEuro(tot.ca)],
-      ["Frais", formaterEuro(tot.frais)],
-      // TVA à payer = TVA collectée sur les OP − TVA déductible (achats)
-      ["TVA à Payer", formaterEuro(tot.tva - achatsTvaTotal())],
-      ["Charges sociales", formaterEuro(tot.charges)]
+      // TVA à payer = TVA collectée sur les OP − TVA déductible (achats) : annuel + mois en cours
+      ["TVA à Payer", formaterEuro(tot.tva - achatsTvaTotal()), "", "Ce mois : " + formaterEuro(tot.tvaMois - achatsTvaDuMois(m))],
+      // Charges sociales : prévu (toutes les OP) et payé, sur l'année
+      ["Charges sociales", formaterEuro(tot.charges), "", "Payé : " + formaterEuro(tot.chargesPaye)]
     ];
     // Salaire mensuel du mois en cours (avant/après l'année de l'agenda : 1er/dernier mois)
     // = Bénéfice du mois − Charge + invest du mois (charges annuelles ÷ 12)
@@ -209,7 +210,7 @@
     function kpiHtml(it) {
       return '<div class="kpi' + (it[2] ? " " + it[2] : "") + '"><div class="libelle">' + escapeHtml(it[0]) + '</div>' +
         (it[1] ? '<div class="valeur">' + escapeHtml(it[1]) + '</div>' : '') +
-        (it[3] ? '<div class="sous">Année : ' + escapeHtml(it[3]) + '</div>' : '') + '</div>';
+        (it[3] ? '<div class="sous">' + escapeHtml(it[3]) + '</div>' : '') + '</div>';
     }
     // Deux carrés jumeaux : mois en cours + moyenne mensuelle sur l'année (mêmes indicateurs, même ordre)
     var bs = caParStatut(ops);
@@ -448,6 +449,17 @@
   }
 
   // TVA déductible : somme de la TVA de la page Achats
+  function achatsTvaDuMois(m) {
+    var loc = lireJson(CLE_ACHATS, null);
+    var achats = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []);
+    var total = 0;
+    achats.forEach(function (a) {
+      var ma = parseInt(String(a.date || "").slice(5, 7), 10);
+      if (ma === m) total += parserMontant(a.tva) || 0;
+    });
+    return total;
+  }
+
   function achatsTvaTotal() {
     var loc = lireJson(CLE_ACHATS, null);
     var achats = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []);
@@ -648,9 +660,35 @@
     });
   }
 
+  // ===== Charges sociales URSSAF : trimestriel, prévu (factures) et payé =====
+
+  function majUrssaf(ops) {
+    var thead = document.getElementById("thead-urssaf");
+    var tbody = document.getElementById("tbody-urssaf");
+    if (!thead || !tbody) return;
+    var prevu = { 1: 0, 2: 0, 3: 0, 4: 0 }, paye = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    ops.forEach(function (op) {
+      var c = calculsOp(op);
+      if (!c) return;
+      var mp = parseInt(String(op.date || "").slice(5, 7), 10);
+      if (mp >= 1 && mp <= 12) prevu[Math.floor((mp - 1) / 3) + 1] += c.charges;
+      var my = moisDe(op.paiement);
+      if (my) paye[Math.floor((my - 1) / 3) + 1] += c.charges;
+    });
+    thead.innerHTML = '<tr><th>Charges sociales URSSAF</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>Total</th></tr>';
+    function ligne(label, q) {
+      var total = q[1] + q[2] + q[3] + q[4];
+      return '<tr><td><strong>' + label + '</strong></td>' + [1, 2, 3, 4].map(function (i) {
+        return '<td>' + (q[i] ? formaterEuro(q[i]) : "—") + '</td>';
+      }).join("") + '<td><strong>' + formaterEuro(total) + '</strong></td></tr>';
+    }
+    tbody.innerHTML = ligne("Prévu (factures)", prevu) + ligne("Payé (encaissé)", paye);
+  }
+
   function afficher() {
     var ops = opsTriees();
     majKpis(ops);
+    majUrssaf(ops);
     majDonuts(ops);
     majSynthese(ops);
     majMensuel(ops);
