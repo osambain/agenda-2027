@@ -39,7 +39,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-10T08:57:34.431Z",
+  "dateMaj": "2026-12-10T08:59:05.708Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -59,26 +59,13 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
+    },
+    {
+      "nom": "Antoine",
+      "code": "70181773AL"
     }
   ],
   "ops": [
-    {
-      "id": "op-1796892851557",
-      "date": "2027-01-04",
-      "dateFin": "2027-01-04",
-      "facture": "",
-      "client": "Netkin",
-      "commentaire": "OP 75",
-      "envoi": "",
-      "paiement": "",
-      "urssaf": "",
-      "societe": "Netkin",
-      "ville": "PARIS",
-      "lieu": "",
-      "region": "Île-de-France",
-      "forfait": "",
-      "frais": ""
-    },
     {
       "id": "op-1796494398490",
       "date": "2027-01-18",
@@ -95,23 +82,6 @@ window.AGENDA = {
       "region": "PACA",
       "forfait": "1800",
       "frais": "100"
-    },
-    {
-      "id": "op-1796893034403",
-      "date": "2027-01-25",
-      "dateFin": "2027-01-27",
-      "facture": "",
-      "client": "Quizzbox",
-      "commentaire": "OP 34",
-      "envoi": "",
-      "paiement": "",
-      "urssaf": "",
-      "societe": "Amuico",
-      "ville": "Perols",
-      "lieu": "",
-      "region": "Occitanie",
-      "forfait": "800",
-      "frais": ""
     }
   ],
   "clients": [
