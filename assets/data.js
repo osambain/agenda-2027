@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-10T08:14:30.443Z",
+  "dateMaj": "2026-12-10T08:19:31.222Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -48,23 +48,6 @@ window.AGENDA = {
       "envoi": "",
       "paiement": "",
       "urssaf": "Trimestre 1"
-    },
-    {
-      "id": "op-1796890140048",
-      "date": "2027-01-06",
-      "dateFin": "2027-01-08",
-      "facture": "",
-      "client": "Netkin",
-      "commentaire": "OP 34",
-      "envoi": "",
-      "paiement": "",
-      "urssaf": "",
-      "societe": "Amuico",
-      "ville": "Perols",
-      "lieu": "",
-      "region": "Occitanie",
-      "forfait": "400",
-      "frais": "100"
     }
   ],
   "clients": [
@@ -143,6 +126,16 @@ window.AGENDA = {
       "dateFin": "2027-01-04",
       "heure": "",
       "titre": "Test",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
+    {
+      "id": "local-1796890751218",
+      "date": "2027-01-05",
+      "dateFin": "2027-01-05",
+      "heure": "",
+      "titre": "Test 2",
       "lieu": "",
       "categorie": "option",
       "description": ""
