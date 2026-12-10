@@ -841,7 +841,7 @@
         return '<td>' + (t[i] ? formaterEuro(t[i]) : "—") + '</td>';
       }).join("") + '<td><strong>' + formaterEuro(total) + '</strong></td></tr>';
     }
-    tbody.innerHTML = ligne("Prévu (factures)", q.prevu) + ligne(labelPaye, q.paye);
+    tbody.innerHTML = ligne(labelPaye, q.paye); // seule la ligne "À Payer" est utile ici
   }
 
   function majUrssaf(ops) {
