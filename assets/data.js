@@ -1,45 +1,14 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE TABLEAU DE BORD
 // =====================================================================
 
 window.AGENDA = {
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-3",
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Septembre"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
-  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-10T08:59:05.708Z",
+  "dateMaj": "2026-12-10T13:42:19.394Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -65,6 +34,37 @@ window.AGENDA = {
       "code": "70181773AL"
     }
   ],
+  "suivi": {
+    "rev": {},
+    "inv": {},
+    "sal": {},
+    "tvaHist": {
+      "2024": {
+        "collecte": 7955.79,
+        "juillet": 4500,
+        "decembre": 3500,
+        "rattrapage": 1032.64
+      },
+      "2025": {
+        "decl": 7955.79,
+        "rattrapage": -44.21
+      },
+      "2026": {
+        "decl": 7499,
+        "rattrapage": -1
+      },
+      "2027": {
+        "decl": 8507.81,
+        "rattrapage": 207.81
+      }
+    },
+    "paiements": {
+      "2026": [
+        1100,
+        2220
+      ]
+    }
+  },
   "ops": [
     {
       "id": "op-1796494398490",
@@ -73,9 +73,9 @@ window.AGENDA = {
       "facture": "",
       "client": "Apprcraft",
       "commentaire": "OP 06",
-      "envoi": "",
-      "paiement": "",
-      "urssaf": "Trimestre 1",
+      "envoi": "2027-04-06",
+      "paiement": "2027-04-07",
+      "urssaf": "Trimestre 2",
       "societe": "Dassault Systemes",
       "ville": "Monaco",
       "lieu": "Grimaldi Forum",
@@ -120,6 +120,47 @@ window.AGENDA = {
       "region": "",
       "forfait": "",
       "frais": ""
+    }
+  ],
+  "achats": [
+    {
+      "date": "2027-04-05",
+      "objet": "Ordinateur",
+      "fournisseur": "Amazon",
+      "ht": "100",
+      "tva": "20,00",
+      "ttc": "120",
+      "id": "achat-1796909726093"
+    }
+  ],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-3",
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Septembre"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
     }
   ],
   "evenements": [
@@ -183,30 +224,5 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ],
-  "suivi": {
-    "rev": {},
-    "inv": {},
-    "sal": {},
-    "tvaHist": {
-      "2024": {
-        "collecte": 7955.79,
-        "juillet": 4500,
-        "decembre": 3500,
-        "rattrapage": 1032.64
-      },
-      "2025": {
-        "decl": 7955.79,
-        "rattrapage": -44.21
-      },
-      "2026": {
-        "decl": 7499,
-        "rattrapage": -1
-      },
-      "2027": {
-        "decl": 8507.81,
-        "rattrapage": 207.81
-      }
-    }
-  }
+  ]
 };
