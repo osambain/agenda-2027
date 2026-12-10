@@ -215,10 +215,10 @@
     var bs = caParStatut(ops);
     var annee = (window.AGENDA && window.AGENDA.annee) || 2027;
     var cartesMois = [
-      ["CA Prévu", formaterEuro(bs.prevu[m]), "", formaterEuro(somme12(bs.prevu))],
-      ["CA Facturé", formaterEuro(bs.facture[m]), "", formaterEuro(somme12(bs.facture))],
-      ["CA Payé", formaterEuro(bs.paye[m]), "", formaterEuro(somme12(bs.paye))],
-      ["Charges pro du mois", formaterEuro(chargesDuMois(m)), "", formaterEuro(chargesTotalAnnee())],
+      ["CA Prévu", formaterEuro(bs.prevu[m])],
+      ["CA Facturé", formaterEuro(bs.facture[m])],
+      ["CA Payé", formaterEuro(bs.paye[m])],
+      ["Charges pro du mois", formaterEuro(chargesDuMois(m))],
       // Fond vert dès que le salaire mensuel atteint 2 500 €
       ["Salaire Mensuel", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
     ];
