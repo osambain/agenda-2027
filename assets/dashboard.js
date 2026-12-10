@@ -267,6 +267,8 @@
   }
 
   function majDonuts(ops) {
+    // Vision de l'année 2027 uniquement : les OP d'autres années (ex. 2026) sont exclues
+    var ops = ops.filter(function (op) { return anneeDeSite(op.date); });
     var parClient = {};
     var parRegion = {};
     ops.forEach(function (op) {
