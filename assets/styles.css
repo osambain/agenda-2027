@@ -498,6 +498,8 @@ button,
 .kpi.kpi-salaire { grid-column: span 2; }
 .kpi.kpi-salaire .libelle { font-size: .8rem; }
 .kpi.kpi-salaire .valeur { font-size: 1.55rem; }
+.kpi.kpi-chapeau { grid-column: 1 / -1; background: #eef2f7; border-color: #d7dee8; padding: 7px 12px; }
+.kpi.kpi-chapeau .libelle { font-size: .78rem; color: #334155; font-weight: 700; letter-spacing: .02em; }
 .graph-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .donut-wrap svg { width: min(240px, 100%); height: auto; }

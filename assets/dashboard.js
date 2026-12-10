@@ -198,7 +198,6 @@
       // TVA à payer = TVA collectée sur les OP − TVA déductible (achats)
       ["TVA à Payer", formaterEuro(tot.tva - achatsTvaTotal())],
       ["Charges sociales", formaterEuro(tot.charges)],
-      ["Bénéfice", formaterEuro(tot.benef)],
       ["Montant facturé", formaterEuro(tot.facture)],
       ["Payé", formaterEuro(tot.paye)],
       ["En attente de paiement", formaterEuro(tot.facture - tot.paye)]
@@ -210,16 +209,23 @@
     var salaireMois = parMois[m].benef - chargesDuMois(m);
     // Salaire moyen sur l'année = (Bénéfice annuel − Charge + invest annuel) ÷ 12
     var salaireMoyen = (beneficeCol(sommesParTrimestre(ops), "annee") - chargesTotalAnnee()) / 12;
-    // Fond vert dès que le salaire mensuel atteint 2 500 € ; affiché en tête et en grand
-    items.unshift(["Salaire Moyen (Année)", formaterEuro(salaireMoyen)]);
-    items.unshift(["Salaire Mensuel (" + MOIS_COURTS[m - 1] + ")", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]);
-    // Bénéfices Prévu / Facturé / Payé : mois en cours + cumul de l'année
+    // Bénéfices Prévu / Facturé / Payé : première rangée, chapeau = mois en cours
     var bs = beneficesParStatut(ops);
-    items.push(["Bénéfice Prévu (" + MOIS_COURTS[m - 1] + ")", formaterEuro(bs.prevu[m]), "", formaterEuro(somme12(bs.prevu))]);
-    items.push(["Bénéfice Facturé (" + MOIS_COURTS[m - 1] + ")", formaterEuro(bs.facture[m]), "", formaterEuro(somme12(bs.facture))]);
-    items.push(["Bénéfice Payé (" + MOIS_COURTS[m - 1] + ")", formaterEuro(bs.paye[m]), "", formaterEuro(somme12(bs.paye))]);
+    var benefices = [
+      ["Bénéfices — " + MOIS_COURTS[m - 1], "", "kpi-chapeau", ""],
+      ["Prévu", formaterEuro(bs.prevu[m]), "", formaterEuro(somme12(bs.prevu))],
+      ["Facturé", formaterEuro(bs.facture[m]), "", formaterEuro(somme12(bs.facture))],
+      ["Payé", formaterEuro(bs.paye[m]), "", formaterEuro(somme12(bs.paye))]
+    ];
+    // Fond vert dès que le salaire mensuel atteint 2 500 €
+    var salaire = [
+      ["Salaire Mensuel (" + MOIS_COURTS[m - 1] + ")", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"],
+      ["Salaire Moyen (Année)", formaterEuro(salaireMoyen)]
+    ];
+    items = benefices.concat(salaire, items);
     document.getElementById("kpis").innerHTML = items.map(function (it) {
-      return '<div class="kpi' + (it[2] ? " " + it[2] : "") + '"><div class="libelle">' + escapeHtml(it[0]) + '</div><div class="valeur">' + escapeHtml(it[1]) + '</div>' +
+      return '<div class="kpi' + (it[2] ? " " + it[2] : "") + '"><div class="libelle">' + escapeHtml(it[0]) + '</div>' +
+        (it[1] ? '<div class="valeur">' + escapeHtml(it[1]) + '</div>' : '') +
         (it[3] ? '<div class="sous">Année : ' + escapeHtml(it[3]) + '</div>' : '') + '</div>';
     }).join("");
   }
