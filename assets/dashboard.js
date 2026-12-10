@@ -209,25 +209,26 @@
     var salaireMois = parMois[m].benef - chargesDuMois(m);
     // Salaire moyen sur l'année = (Bénéfice annuel − Charge + invest annuel) ÷ 12
     var salaireMoyen = (beneficeCol(sommesParTrimestre(ops), "annee") - chargesTotalAnnee()) / 12;
-    // Bénéfices Prévu / Facturé / Payé : première rangée, chapeau = mois en cours
-    var bs = beneficesParStatut(ops);
-    var benefices = [
-      ["Bénéfices — " + MOIS_COURTS[m - 1], "", "kpi-chapeau", ""],
-      ["Prévu", formaterEuro(bs.prevu[m]), "", formaterEuro(somme12(bs.prevu))],
-      ["Facturé", formaterEuro(bs.facture[m]), "", formaterEuro(somme12(bs.facture))],
-      ["Payé", formaterEuro(bs.paye[m]), "", formaterEuro(somme12(bs.paye))]
-    ];
-    // Fond vert dès que le salaire mensuel atteint 2 500 €
-    var salaire = [
-      ["Salaire Mensuel (" + MOIS_COURTS[m - 1] + ")", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"],
-      ["Salaire Moyen (Année)", formaterEuro(salaireMoyen)]
-    ];
-    items = benefices.concat(salaire, items);
-    document.getElementById("kpis").innerHTML = items.map(function (it) {
+    // Rendu d'une carte
+    function kpiHtml(it) {
       return '<div class="kpi' + (it[2] ? " " + it[2] : "") + '"><div class="libelle">' + escapeHtml(it[0]) + '</div>' +
         (it[1] ? '<div class="valeur">' + escapeHtml(it[1]) + '</div>' : '') +
         (it[3] ? '<div class="sous">Année : ' + escapeHtml(it[3]) + '</div>' : '') + '</div>';
-    }).join("");
+    }
+    // Groupe encadré : chapeau (mois en cours) + 3 bénéfices + Salaire Mensuel du mois
+    var bs = beneficesParStatut(ops);
+    var groupe = [
+      ["Bénéfices — " + MOIS_COURTS[m - 1], "", "kpi-chapeau", ""],
+      ["Prévu", formaterEuro(bs.prevu[m]), "", formaterEuro(somme12(bs.prevu))],
+      ["Facturé", formaterEuro(bs.facture[m]), "", formaterEuro(somme12(bs.facture))],
+      ["Payé", formaterEuro(bs.paye[m]), "", formaterEuro(somme12(bs.paye))],
+      // Fond vert dès que le salaire mensuel atteint 2 500 €
+      ["Salaire Mensuel (" + MOIS_COURTS[m - 1] + ")", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
+    ];
+    var reste = [["Salaire Moyen (Année)", formaterEuro(salaireMoyen)]].concat(items);
+    document.getElementById("kpis").innerHTML =
+      '<div class="kpi-groupe">' + groupe.map(kpiHtml).join("") + '</div>' +
+      reste.map(kpiHtml).join("");
   }
 
   function donut(conteneur, groupes, uniteEuro) {
