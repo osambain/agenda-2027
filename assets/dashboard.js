@@ -637,10 +637,13 @@
     d.paiements = d.paiements || {};
     PAIEMENTS_ANNEES.forEach(function (an) {
       var arr = d.paiements[an];
-      if (!arr || arr.length !== 12) {
+      if (!arr || !arr.length) {
         var vide = [];
         for (var i = 0; i < 12; i++) vide.push(null);
         d.paiements[an] = vide;
+      } else {
+        // complète à 12 mois SANS effacer les valeurs déjà saisies
+        while (arr.length < 12) arr.push(null);
       }
     });
     return d.paiements;
@@ -724,6 +727,7 @@
       var d = diversCourants();
       d.paiements = d.paiements || {};
       d.paiements[an] = d.paiements[an] || [];
+      while (d.paiements[an].length <= idx) d.paiements[an].push(null);
       d.paiements[an][idx] = parserMontant(inp.value);
       ecrireJson(CLE_DIVERS, d);
       // Total de la ligne + courbe à jour (sans re-render des champs, le focus est conservé)
