@@ -698,14 +698,30 @@
     var grille = "";
     for (var g = 0; g <= 4; g++) {
       var vv = minV + plage * g / 4, yy = y(vv).toFixed(1);
-      var zero = (minV < 0 && Math.abs(vv) < plage / 1000);
-      grille += '<line x1="' + L + '" y1="' + yy + '" x2="' + R + '" y2="' + yy + '"' + (zero ? ' stroke="#94a3b8" stroke-width="1.4"' : ' stroke="#e2e8f0"') + '></line>' +
+      grille += '<line x1="' + L + '" y1="' + yy + '" x2="' + R + '" y2="' + yy + '" stroke="#e2e8f0"></line>' +
         '<text x="' + (L - 6) + '" y="' + (Number(yy) + 3) + '" text-anchor="end" font-size="9" fill="#64748b">' + Math.round(vv / 1000) + ' k€</text>';
+    }
+    // Ligne zéro toujours visible avec son étiquette « 0 » (utile quand l'échelle descend sous 0)
+    if (minV < 0) {
+      var yz = y(0);
+      grille += '<line x1="' + L + '" y1="' + yz.toFixed(1) + '" x2="' + R + '" y2="' + yz.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4"></line>' +
+        '<text x="' + (L - 6) + '" y="' + (yz + 3).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="bold" fill="#334155">0</text>';
     }
     var moisTxt = MOIS_COURTS.map(function (nom, i) {
       return '<text x="' + x(i).toFixed(1) + '" y="' + (B + 14) + '" text-anchor="middle" font-size="9" fill="#64748b">' + nom + '</text>';
     }).join("");
     var lignes = series.map(function (s) {
+      if (s.barres) {
+        // Histogramme : une barre par mois, depuis la ligne zéro
+        var y0 = y(0), bw = (R - L) / 11 * 0.55;
+        return s.vals.map(function (v, i) {
+          if (v == null) return "";
+          var yv = y(v);
+          var top = Math.min(y0, yv), h = Math.abs(yv - y0);
+          if (h < 1) h = 1;
+          return '<rect x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + s.couleur + '" opacity="0.75" rx="2"></rect>';
+        }).join("");
+      }
       var pts = s.vals.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" ");
       return '<polyline points="' + pts + '" fill="none" stroke="' + s.couleur + '" stroke-width="2.2" stroke-linejoin="round"></polyline>';
     }).join("");
@@ -720,7 +736,7 @@
     if (!el) return;
     var hist = paiementsHistCourants();
     var series = [{ nom: "2027", couleur: "#15803d", vals: salaire2027(ops) }];
-    if (hist["2026"].some(function (v) { return v != null; })) series.unshift({ nom: "2026", couleur: "#b45309", vals: hist["2026"].slice() });
+    if (hist["2026"].some(function (v) { return v != null; })) series.unshift({ nom: "2026", couleur: "#b45309", vals: hist["2026"].slice(), barres: true });
     if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: hist["2025"].slice() });
     courbePaiements(el, series);
   }
