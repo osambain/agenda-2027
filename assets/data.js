@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-10T13:42:19.394Z",
+  "dateMaj": "2026-12-10T14:40:56.246Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -60,7 +60,7 @@ window.AGENDA = {
     },
     "paiements": {
       "2026": [
-        1100,
+        1017.2,
         2220
       ]
     }
@@ -73,9 +73,9 @@ window.AGENDA = {
       "facture": "",
       "client": "Apprcraft",
       "commentaire": "OP 06",
-      "envoi": "2027-04-06",
-      "paiement": "2027-04-07",
-      "urssaf": "Trimestre 2",
+      "envoi": "",
+      "paiement": "",
+      "urssaf": "",
       "societe": "Dassault Systemes",
       "ville": "Monaco",
       "lieu": "Grimaldi Forum",
