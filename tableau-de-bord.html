@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tableau de bord — Agenda 2027</title>
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=13">
+  <link rel="stylesheet" href="assets/styles.css?v=14">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -33,12 +33,20 @@
     </section>
 
     <section class="panneau">
-      <h2>Charges sociales URSSAF (prévu / payé)</h2>
-      <div style="overflow-x:auto;">
-        <table class="table-evenements table-mensuel">
-          <thead id="thead-urssaf"></thead>
-          <tbody id="tbody-urssaf"></tbody>
-        </table>
+      <h2>URSSAF — trimestriel (prévu / payé)</h2>
+      <div class="tableaux-cote">
+        <div style="overflow-x:auto;">
+          <table class="table-evenements table-mensuel">
+            <thead id="thead-urssaf"></thead>
+            <tbody id="tbody-urssaf"></tbody>
+          </table>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="table-evenements table-mensuel">
+            <thead id="thead-tva-q"></thead>
+            <tbody id="tbody-tva-q"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -125,6 +133,6 @@
   <script src="assets/nav.js?v=4"></script>
   <script src="assets/auto-publie.js?v=3"></script>
   <script src="assets/villes.js"></script>
-  <script src="assets/dashboard.js?v=27"></script>
+  <script src="assets/dashboard.js?v=28"></script>
 </body>
 </html>

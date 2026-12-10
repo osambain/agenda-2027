@@ -193,12 +193,7 @@
       var md = parseInt(String(op.date || "").slice(5, 7), 10);
       if (md === m) tot.tvaMois += c.tva;
     });
-    var items = [
-      // TVA à payer = TVA collectée sur les OP − TVA déductible (achats) : annuel + mois en cours
-      ["TVA à Payer", formaterEuro(tot.tva - achatsTvaTotal()), "", "Ce mois : " + formaterEuro(tot.tvaMois - achatsTvaDuMois(m))],
-      // Charges sociales : prévu (toutes les OP) et payé, sur l'année
-      ["Charges sociales", formaterEuro(tot.charges), "", "Payé : " + formaterEuro(tot.chargesPaye)]
-    ];
+    var items = [];
     // Salaire mensuel du mois en cours (avant/après l'année de l'agenda : 1er/dernier mois)
     // = Bénéfice du mois − Charge + invest du mois (charges annuelles ÷ 12)
     var m = moisAgendaEnCours();
@@ -660,29 +655,39 @@
     });
   }
 
-  // ===== Charges sociales URSSAF : trimestriel, prévu (factures) et payé =====
+  // ===== URSSAF : charges sociales (25,6 %) et TVA (20 %) par trimestre, prévu et payé =====
 
-  function majUrssaf(ops) {
-    var thead = document.getElementById("thead-urssaf");
-    var tbody = document.getElementById("tbody-urssaf");
-    if (!thead || !tbody) return;
+  function parTrimestre(ops, champ) {
     var prevu = { 1: 0, 2: 0, 3: 0, 4: 0 }, paye = { 1: 0, 2: 0, 3: 0, 4: 0 };
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
       var mp = parseInt(String(op.date || "").slice(5, 7), 10);
-      if (mp >= 1 && mp <= 12) prevu[Math.floor((mp - 1) / 3) + 1] += c.charges;
+      if (mp >= 1 && mp <= 12) prevu[Math.floor((mp - 1) / 3) + 1] += c[champ];
       var my = moisDe(op.paiement);
-      if (my) paye[Math.floor((my - 1) / 3) + 1] += c.charges;
+      if (my) paye[Math.floor((my - 1) / 3) + 1] += c[champ];
     });
-    thead.innerHTML = '<tr><th>Charges sociales URSSAF</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>Total</th></tr>';
-    function ligne(label, q) {
-      var total = q[1] + q[2] + q[3] + q[4];
+    return { prevu: prevu, paye: paye };
+  }
+
+  function tableUrssaf(ops, theadId, tbodyId, titre, champ) {
+    var thead = document.getElementById(theadId);
+    var tbody = document.getElementById(tbodyId);
+    if (!thead || !tbody) return;
+    var q = parTrimestre(ops, champ);
+    thead.innerHTML = '<tr><th>' + titre + '</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>Total</th></tr>';
+    function ligne(label, t) {
+      var total = t[1] + t[2] + t[3] + t[4];
       return '<tr><td><strong>' + label + '</strong></td>' + [1, 2, 3, 4].map(function (i) {
-        return '<td>' + (q[i] ? formaterEuro(q[i]) : "—") + '</td>';
+        return '<td>' + (t[i] ? formaterEuro(t[i]) : "—") + '</td>';
       }).join("") + '<td><strong>' + formaterEuro(total) + '</strong></td></tr>';
     }
-    tbody.innerHTML = ligne("Prévu (factures)", prevu) + ligne("Payé (encaissé)", paye);
+    tbody.innerHTML = ligne("Prévu (factures)", q.prevu) + ligne("Payé (encaissé)", q.paye);
+  }
+
+  function majUrssaf(ops) {
+    tableUrssaf(ops, "thead-urssaf", "tbody-urssaf", "Charges sociales (25,6 %)", "charges");
+    tableUrssaf(ops, "thead-tva-q", "tbody-tva-q", "TVA (20 %)", "tva");
   }
 
   function afficher() {
