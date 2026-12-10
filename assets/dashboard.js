@@ -155,22 +155,22 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  // Bénéfices par statut, ventilés par mois :
+  // CA par statut, ventilés par mois (montant facturé, TVA incluse) :
   // - Prévu   : toutes les OP, au mois de leur date (planifié)
   // - Facturé : OP dont la facture est envoyée, au mois de l'envoi
   // - Payé    : OP payées, au mois du paiement
-  function beneficesParStatut(ops) {
+  function caParStatut(ops) {
     var prevu = [0], facture = [0], paye = [0];
     for (var i = 1; i <= 12; i++) { prevu.push(0); facture.push(0); paye.push(0); }
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
       var mp = parseInt(String(op.date || "").slice(5, 7), 10);
-      if (mp >= 1 && mp <= 12) prevu[mp] += c.benefice;
+      if (mp >= 1 && mp <= 12) prevu[mp] += c.montant;
       var me = moisDe(op.envoi);
-      if (me) facture[me] += c.benefice;
+      if (me) facture[me] += c.montant;
       var my = moisDe(op.paiement);
-      if (my) paye[my] += c.benefice;
+      if (my) paye[my] += c.montant;
     });
     return { prevu: prevu, facture: facture, paye: paye };
   }
@@ -215,19 +215,21 @@
         (it[1] ? '<div class="valeur">' + escapeHtml(it[1]) + '</div>' : '') +
         (it[3] ? '<div class="sous">Année : ' + escapeHtml(it[3]) + '</div>' : '') + '</div>';
     }
-    // Groupe encadré : chapeau (mois en cours) + 3 bénéfices + Salaire Mensuel du mois
-    var bs = beneficesParStatut(ops);
+    // Carré du mois en cours : CA Prévu / Facturé / Payé + Charges pro + Salaire Mensuel
+    // (le mois est indiqué par une pastille sur le bord du cadre)
+    var bs = caParStatut(ops);
     var groupe = [
-      ["Bénéfices — " + MOIS_COURTS[m - 1], "", "kpi-chapeau", ""],
-      ["Prévu", formaterEuro(bs.prevu[m]), "", formaterEuro(somme12(bs.prevu))],
-      ["Facturé", formaterEuro(bs.facture[m]), "", formaterEuro(somme12(bs.facture))],
-      ["Payé", formaterEuro(bs.paye[m]), "", formaterEuro(somme12(bs.paye))],
+      ["CA Prévu", formaterEuro(bs.prevu[m]), "", formaterEuro(somme12(bs.prevu))],
+      ["CA Facturé", formaterEuro(bs.facture[m]), "", formaterEuro(somme12(bs.facture))],
+      ["CA Payé", formaterEuro(bs.paye[m]), "", formaterEuro(somme12(bs.paye))],
+      ["Charges pro du mois", formaterEuro(chargesDuMois(m)), "", formaterEuro(chargesTotalAnnee())],
       // Fond vert dès que le salaire mensuel atteint 2 500 €
-      ["Salaire Mensuel (" + MOIS_COURTS[m - 1] + ")", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
+      ["Salaire Mensuel", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
     ];
     var reste = [["Salaire Moyen (Année)", formaterEuro(salaireMoyen)]].concat(items);
     document.getElementById("kpis").innerHTML =
-      '<div class="kpi-groupe">' + groupe.map(kpiHtml).join("") + '</div>' +
+      '<div class="kpi-groupe"><div class="kpi-legende">Mois en cours : ' + escapeHtml(MOIS_COURTS[m - 1]) + '</div>' +
+      groupe.map(kpiHtml).join("") + '</div>' +
       reste.map(kpiHtml).join("");
   }
 
