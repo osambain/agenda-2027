@@ -155,6 +155,28 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  // Bénéfices par statut, ventilés par mois :
+  // - Prévu   : toutes les OP, au mois de leur date (planifié)
+  // - Facturé : OP dont la facture est envoyée, au mois de l'envoi
+  // - Payé    : OP payées, au mois du paiement
+  function beneficesParStatut(ops) {
+    var prevu = [0], facture = [0], paye = [0];
+    for (var i = 1; i <= 12; i++) { prevu.push(0); facture.push(0); paye.push(0); }
+    ops.forEach(function (op) {
+      var c = calculsOp(op);
+      if (!c) return;
+      var mp = parseInt(String(op.date || "").slice(5, 7), 10);
+      if (mp >= 1 && mp <= 12) prevu[mp] += c.benefice;
+      var me = moisDe(op.envoi);
+      if (me) facture[me] += c.benefice;
+      var my = moisDe(op.paiement);
+      if (my) paye[my] += c.benefice;
+    });
+    return { prevu: prevu, facture: facture, paye: paye };
+  }
+
+  function somme12(t) { var s = 0; for (var i = 1; i <= 12; i++) s += t[i]; return s; }
+
   function majKpis(ops) {
     var tot = { nb: ops.length, nbCalc: 0, ca: 0, frais: 0, tva: 0, charges: 0, benef: 0, facture: 0, paye: 0 };
     ops.forEach(function (op) {
@@ -191,8 +213,14 @@
     // Fond vert dès que le salaire mensuel atteint 2 500 € ; affiché en tête et en grand
     items.unshift(["Salaire Moyen (Année)", formaterEuro(salaireMoyen)]);
     items.unshift(["Salaire Mensuel (" + MOIS_COURTS[m - 1] + ")", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]);
+    // Bénéfices Prévu / Facturé / Payé : mois en cours + cumul de l'année
+    var bs = beneficesParStatut(ops);
+    items.push(["Bénéfice Prévu (" + MOIS_COURTS[m - 1] + ")", formaterEuro(bs.prevu[m]), "", formaterEuro(somme12(bs.prevu))]);
+    items.push(["Bénéfice Facturé (" + MOIS_COURTS[m - 1] + ")", formaterEuro(bs.facture[m]), "", formaterEuro(somme12(bs.facture))]);
+    items.push(["Bénéfice Payé (" + MOIS_COURTS[m - 1] + ")", formaterEuro(bs.paye[m]), "", formaterEuro(somme12(bs.paye))]);
     document.getElementById("kpis").innerHTML = items.map(function (it) {
-      return '<div class="kpi' + (it[2] ? " " + it[2] : "") + '"><div class="libelle">' + escapeHtml(it[0]) + '</div><div class="valeur">' + escapeHtml(it[1]) + '</div></div>';
+      return '<div class="kpi' + (it[2] ? " " + it[2] : "") + '"><div class="libelle">' + escapeHtml(it[0]) + '</div><div class="valeur">' + escapeHtml(it[1]) + '</div>' +
+        (it[3] ? '<div class="sous">Année : ' + escapeHtml(it[3]) + '</div>' : '') + '</div>';
     }).join("");
   }
 
