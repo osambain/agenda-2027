@@ -211,10 +211,10 @@
         (it[1] ? '<div class="valeur">' + escapeHtml(it[1]) + '</div>' : '') +
         (it[3] ? '<div class="sous">Année : ' + escapeHtml(it[3]) + '</div>' : '') + '</div>';
     }
-    // Carré du mois en cours : CA Prévu / Facturé / Payé + Charges pro + Salaire Mensuel
-    // (le mois est indiqué par une pastille sur le bord du cadre)
+    // Deux carrés jumeaux : mois en cours + moyenne mensuelle sur l'année (mêmes indicateurs, même ordre)
     var bs = caParStatut(ops);
-    var groupe = [
+    var annee = (window.AGENDA && window.AGENDA.annee) || 2027;
+    var cartesMois = [
       ["CA Prévu", formaterEuro(bs.prevu[m]), "", formaterEuro(somme12(bs.prevu))],
       ["CA Facturé", formaterEuro(bs.facture[m]), "", formaterEuro(somme12(bs.facture))],
       ["CA Payé", formaterEuro(bs.paye[m]), "", formaterEuro(somme12(bs.paye))],
@@ -222,11 +222,20 @@
       // Fond vert dès que le salaire mensuel atteint 2 500 €
       ["Salaire Mensuel", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
     ];
-    var reste = [["Salaire Moyen (Année)", formaterEuro(salaireMoyen)]].concat(items);
+    var cartesMoyenne = [
+      ["CA Prévu", formaterEuro(somme12(bs.prevu) / 12)],
+      ["CA Facturé", formaterEuro(somme12(bs.facture) / 12)],
+      ["CA Payé", formaterEuro(somme12(bs.paye) / 12)],
+      ["Charges pro", formaterEuro(chargesTotalAnnee() / 12)],
+      ["Salaire Moyen / mois", formaterEuro(salaireMoyen), (salaireMoyen >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
+    ];
+    function grp(cartes, legende) {
+      return '<div class="kpi-groupe"><div class="kpi-legende">' + escapeHtml(legende) + '</div>' + cartes.map(kpiHtml).join("") + '</div>';
+    }
     document.getElementById("kpis").innerHTML =
-      '<div class="kpi-groupe"><div class="kpi-legende">Mois en cours : ' + escapeHtml(MOIS_COURTS[m - 1]) + '</div>' +
-      groupe.map(kpiHtml).join("") + '</div>' +
-      reste.map(kpiHtml).join("");
+      grp(cartesMois, "Mois en cours : " + MOIS_COURTS[m - 1]) +
+      grp(cartesMoyenne, "Moyenne " + annee) +
+      items.map(kpiHtml).join("");
   }
 
   function donut(conteneur, groupes, uniteEuro) {
