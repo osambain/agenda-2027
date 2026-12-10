@@ -660,7 +660,6 @@
 
   function majUrssaf(ops) {
     tableUrssaf(ops, "thead-urssaf", "tbody-urssaf", "Charges sociales (25,6 %)", "charges", "À Payer");
-    tableUrssaf(ops, "thead-tva-q", "tbody-tva-q", "TVA (20 %)", "tva", "Payé (encaissé)");
   }
 
   function afficher() {
