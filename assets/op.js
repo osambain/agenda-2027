@@ -278,8 +278,6 @@
         '<td>' + escapeHtml(op.facture || "à venir") + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.envoi) || "—") + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.paiement) || "—") + '</td>' +
-        '<td>' + escapeHtml(trimestreDeDate(op.date) || "—") + '</td>' +
-        '<td>' + escapeHtml(op.urssaf || trimestreDeDate(op.date) || "—") + '</td>' +
         '<td class="actions">' +
           '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + escapeHtml(op.id) + '">✏️</button> ' +
           '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + escapeHtml(op.id) + '">🗑</button>' +

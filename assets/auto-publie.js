@@ -21,6 +21,11 @@
 
   function lire(cle) { try { return localStorage.getItem(cle); } catch (e) { return null; } }
   function ecrire(cle, val) { try { localStorage.setItem(cle, val); } catch (e) { /* ignore */ } }
+  function lireJson(cle, defaut) {
+    try { var v = localStorage.getItem(cle); return v === null ? defaut : JSON.parse(v); }
+    catch (e) { return defaut; }
+  }
+  function ecrireJson(cle, val) { ecrire(cle, JSON.stringify(val)); }
   function actif() { return lire(CLE_AUTO) !== "0"; }
   function boutonPublie() { return document.getElementById("btn-export"); }
 
@@ -68,6 +73,7 @@
   function publierMaintenant() {
     minuterie = null;
     if (enCours || !actif()) return;
+    installerFusionAvantPublication();
     if (typeof window.publierPageSilencieux !== "function") return;
     enCours = true;
     majPastille("cours");
@@ -77,6 +83,27 @@
       enCours = false;
       majPastille("erreur", e && e.message);
     }
+  }
+
+  // Enrobe la publication de la page : on fusionne d'abord les données plus
+  // récentes de GitHub (autre appareil), puis on publie la copie locale.
+  function installerFusionAvantPublication() {
+    if (typeof window.publierPageSilencieux !== "function") return;
+    if (window.publierPageSilencieux.__fusion) return;
+    var original = window.publierPageSilencieux;
+    var enfonce = false;
+    window.publierPageSilencieux = function () {
+      if (enfonce) { original(); return; }
+      enfonce = true;
+      fusionnerDepuisGitHub().then(function () {
+        enfonce = false;
+        original();
+      }).catch(function () {
+        enfonce = false;
+        original();
+      });
+    };
+    window.publierPageSilencieux.__fusion = true;
   }
 
   // ===== Resynchronisation à l'ouverture de la page =====
@@ -102,6 +129,58 @@
     ecrire("agenda-2027-achats", JSON.stringify(frais.achats || []));
     ecrire("agenda-2027-charges", JSON.stringify(frais.charges || []));
     if (frais.suivi) ecrire("agenda-2027-divers", JSON.stringify(frais.suivi));
+    fusionnerEvenementsDistants(frais.evenements || []);
+  }
+
+  function cleDe(x) { return (x && (x.id || x.nom)) || ""; }
+
+  // Ajoute les événements présents sur GitHub mais absents de ce device
+  // (ils passent par la liste locale des ajouts, fusionnée par la page).
+  function fusionnerEvenementsDistants(dists) {
+    var locaux = lireJson("agenda-2027-ajouts", []);
+    var ids = {};
+    locaux.forEach(function (ev) { var k = cleDe(ev); if (k) ids[k] = true; });
+    var ajoutes = 0;
+    (dists || []).forEach(function (ev) {
+      var k = cleDe(ev);
+      if (k && !ids[k]) { locaux.push(ev); ids[k] = true; ajoutes++; }
+    });
+    if (ajoutes) ecrireJson("agenda-2027-ajouts", locaux);
+  }
+
+  // Avant chaque publication : si un autre appareil a publié des données que
+  // ce device n'a pas encore, on les fusionne dans la copie locale pour ne
+  // jamais écraser le travail de l'autre appareil.
+  function fusionnerListe(cleLocale, dists) {
+    var locaux = lireJson(cleLocale, null);
+    if (locaux === null) { // aucune copie locale : on prend GitHub tel quel
+      ecrireJson(cleLocale, dists || []);
+      return;
+    }
+    var ids = {};
+    locaux.forEach(function (x) { var k = cleDe(x); if (k) ids[k] = true; });
+    var ajouts = 0;
+    (dists || []).forEach(function (x) {
+      var k = cleDe(x);
+      if (k && !ids[k]) { locaux.push(x); ids[k] = true; ajouts++; }
+    });
+    if (ajouts) ecrireJson(cleLocale, locaux);
+  }
+
+  function fusionnerDepuisGitHub() {
+    return chargerAgendaFrais().then(function (frais) {
+      if (!frais || !frais.dateMaj) return;
+      // On fusionne si cette version de data.js n'a jamais été vue ici :
+      // un autre appareil a publié entre-temps. Les éléments inconnus sont
+      // ajoutés à la copie locale (les nôtres, déjà présents, sont gardés).
+      if (lire(CLE_VU) === frais.dateMaj) return;
+      fusionnerListe("agenda-2027-ops", frais.ops);
+      fusionnerListe("agenda-2027-societes", frais.clients);
+      fusionnerListe("agenda-2027-achats", frais.achats);
+      fusionnerListe("agenda-2027-charges", frais.charges);
+      fusionnerEvenementsDistants(frais.evenements);
+      ecrire(CLE_VU, frais.dateMaj);
+    });
   }
 
   function syncAuDemarrage() {
@@ -125,8 +204,8 @@
 
   // Appelée par les pages à chaque enregistrement de donnée (ecrireJson).
   window.autoPublierNotifier = function (cle) {
-    ecrire(CLE_ECRIT, String(Date.now()));
     if (!cle || CLES_EXCLUES.indexOf(cle) !== -1) return;
+    ecrire(CLE_ECRIT, String(Date.now()));
     if (!boutonPublie()) return;
     creerPastille();
     if (!actif()) return;
@@ -149,6 +228,8 @@
   // d'application ou qu'on verrouille l'écran. Pour ne jamais perdre une
   // modification en attente, on publie immédiatement au moment où l'on
   // quitte la page.
+  // Retour sur l'onglet : on revérifie GitHub (un autre appareil a peut-être
+  // publié pendant ce temps) — à ce moment-là rien n'est en cours de saisie.
   function publierSiEnAttente() {
     if (minuterie) {
       clearTimeout(minuterie);
@@ -158,6 +239,7 @@
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") publierSiEnAttente();
+    else syncAuDemarrage();
   });
   window.addEventListener("pagehide", publierSiEnAttente);
 
@@ -180,6 +262,7 @@
     creerPastille();
     // La barre (et son bouton ⬆) peut être injectée après coup (page planning).
     setTimeout(creerPastille, 1500);
+    setTimeout(installerFusionAvantPublication, 2000);
     syncAuDemarrage();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);

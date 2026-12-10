@@ -247,7 +247,12 @@
     }), true);
   }
 
-  // ===== Synthèse par trimestre (trimestre de l'OP) + récapitulatif annuel =====
+  // ===== Synthèse par trimestre + vue mensuelle =====
+  // Référence de date : la DATE DE PAIEMENT de l'OP (à défaut, sa date de début).
+
+  function dateRefOp(op) {
+    return (op && op.paiement) ? op.paiement : ((op && op.date) || "");
+  }
 
   function sommesParTrimestre(ops) {
     function vide() { return { nb: 0, facture: 0, frais: 0, tva: 0, ca: 0, charges: 0, benef: 0 }; }
@@ -255,7 +260,7 @@
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
-      var m = parseInt(String(op.date || "").slice(5, 7), 10);
+      var m = parseInt(String(dateRefOp(op) || "").slice(5, 7), 10);
       if (!m || m < 1 || m > 12) return;
       var L = t[Math.floor((m - 1) / 3) + 1];
       L.nb++;
@@ -269,7 +274,7 @@
     return t;
   }
 
-  // ===== Vue mensuelle (par date de l'OP) =====
+  // ===== Vue mensuelle (par date de paiement) =====
 
   var MOIS_COURTS = ["Janv", "Févr", "Mars", "Avril", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"];
 
@@ -280,7 +285,7 @@
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
-      var m = parseInt(String(op.date || "").slice(5, 7), 10);
+      var m = parseInt(String(dateRefOp(op) || "").slice(5, 7), 10);
       if (!m || m < 1 || m > 12) return;
       var L = t[m];
       L.nb++;
