@@ -901,10 +901,10 @@
       return String(Math.round(v));
     }
     var total = q[1] + q[2] + q[3] + q[4];
+    var libTotal = formaterEuro(total);
     // T1 en haut à gauche, puis T2/T3/T4 dans l'ordre horaire
     donutSecteurs(el, [1, 2, 3, 4].map(function (t, i) {
       return { v: q[t] || 0, txt: compact(q[t] || 0), label: "T" + t, c: couleurs[i], fs: 15 };
-    var libTotal = formaterEuro(total);
     }), { petit: "TOTAL", grand: libTotal, fs: libTotal.length > 9 ? 10 : 12.5 }, 270);
   }
 
