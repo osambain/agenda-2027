@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-10T08:35:03.109Z",
+  "dateMaj": "2026-12-10T08:37:15.906Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -28,10 +28,6 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
-    },
-    {
-      "nom": "Antoine",
-      "code": "70181773AL"
     }
   ],
   "ops": [
@@ -140,16 +136,6 @@ window.AGENDA = {
     }
   ],
   "evenements": [
-    {
-      "id": "local-1796891700268",
-      "date": "2027-01-07",
-      "dateFin": "2027-01-07",
-      "heure": "",
-      "titre": "tr",
-      "lieu": "",
-      "categorie": "option",
-      "description": ""
-    },
     {
       "id": "local-1796650375374",
       "date": "2027-01-16",
