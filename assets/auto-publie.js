@@ -98,6 +98,22 @@
     else majPastille(actif() ? "" : "off");
   };
 
+  // Mobile : Safari fige la page (et le minuteur de 20 s) dès qu'on change
+  // d'application ou qu'on verrouille l'écran. Pour ne jamais perdre une
+  // modification en attente, on publie immédiatement au moment où l'on
+  // quitte la page.
+  function publierSiEnAttente() {
+    if (minuterie) {
+      clearTimeout(minuterie);
+      minuterie = null;
+      publierMaintenant();
+    }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") publierSiEnAttente();
+  });
+  window.addEventListener("pagehide", publierSiEnAttente);
+
   // Styles de la pastille
   var style = document.createElement("style");
   style.textContent =
