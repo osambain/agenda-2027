@@ -16,6 +16,8 @@
 
   var minuterie = null;
   var enCours = false;
+  var CLE_ECRIT = "agenda-2027-ecrit-le"; // date du dernier enregistrement local de données
+  var CLE_VU = "agenda-2027-datemaj";    // dernière dateMaj de data.js vue/sur cet appareil
 
   function lire(cle) { try { return localStorage.getItem(cle); } catch (e) { return null; } }
   function ecrire(cle, val) { try { localStorage.setItem(cle, val); } catch (e) { /* ignore */ } }
@@ -77,8 +79,53 @@
     }
   }
 
+  // ===== Resynchronisation à l'ouverture de la page =====
+  // Chaque appareil garde une copie locale des données. Si un autre appareil
+  // a publié depuis (dateMaj de data.js plus récente), on récupère GitHub
+  // pour ne pas travailler (ni republier) sur une copie périmée.
+  function chargerAgendaFrais() {
+    return fetch("assets/data.js?sync=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (code) {
+        if (!code) return null;
+        try {
+          var contexte = {};
+          return new Function("window", code + "\n;return window.AGENDA;")(contexte);
+        } catch (e) { return null; }
+      })
+      .catch(function () { return null; });
+  }
+
+  function adopterDonnees(frais) {
+    ecrire("agenda-2027-ops", JSON.stringify(frais.ops || []));
+    ecrire("agenda-2027-societes", JSON.stringify(frais.clients || []));
+    ecrire("agenda-2027-achats", JSON.stringify(frais.achats || []));
+    ecrire("agenda-2027-charges", JSON.stringify(frais.charges || []));
+    if (frais.suivi) ecrire("agenda-2027-divers", JSON.stringify(frais.suivi));
+  }
+
+  function syncAuDemarrage() {
+    var t0 = Date.now();
+    chargerAgendaFrais().then(function (frais) {
+      if (!frais || !frais.dateMaj) return;
+      // si la réponse met trop longtemps à arriver, l'utilisateur a pu commencer
+      // à saisir : on ne touche plus à rien
+      if (Date.now() - t0 > 15000) return;
+      var vu = lire(CLE_VU);
+      if (vu === frais.dateMaj) return; // rien de nouveau depuis la dernière visite
+      // des modifications locales non publiées ? on n'écrase pas
+      var ecrit = parseInt(lire(CLE_ECRIT) || "0", 10);
+      var remote = new Date(frais.dateMaj).getTime() || 0;
+      if (ecrit > remote) return;
+      ecrire(CLE_VU, frais.dateMaj);
+      adopterDonnees(frais);
+      location.reload(); // recharge pour afficher les données à jour
+    });
+  }
+
   // Appelée par les pages à chaque enregistrement de donnée (ecrireJson).
   window.autoPublierNotifier = function (cle) {
+    ecrire(CLE_ECRIT, String(Date.now()));
     if (!cle || CLES_EXCLUES.indexOf(cle) !== -1) return;
     if (!boutonPublie()) return;
     creerPastille();
@@ -93,7 +140,7 @@
   // Appelée par la page quand une publication silencieuse se termine.
   window.autoPublieTermine = function (resultat, message) {
     enCours = false;
-    if (resultat === "ok") majPastille("ok");
+    if (resultat === "ok") { ecrire(CLE_VU, new Date().toISOString()); majPastille("ok"); }
     else if (resultat === "erreur") majPastille("erreur", message);
     else majPastille(actif() ? "" : "off");
   };
@@ -133,6 +180,7 @@
     creerPastille();
     // La barre (et son bouton ⬆) peut être injectée après coup (page planning).
     setTimeout(creerPastille, 1500);
+    syncAuDemarrage();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
   else auDemarrage();
