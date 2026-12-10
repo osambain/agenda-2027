@@ -850,10 +850,30 @@
     tableUrssaf(ops, "thead-urssaf", "tbody-urssaf", "Charges sociales (25,6 %)", "charges", "À Payer");
   }
 
+  // Pavé indicateur OP à côté du tableau URSSAF : OP prévues, options au
+  // planning, OP réalisées (facture envoyée) — année 2027 uniquement
+  function majPaveOp(ops) {
+    var prevues = 0, realisees = 0;
+    ops.forEach(function (op) {
+      if (!anneeDeSite(op.date)) return;
+      prevues++;
+      if (op.envoi) realisees++;
+    });
+    var options = 0;
+    evenementsExport().forEach(function (ev) {
+      if (ev.categorie === "option" && anneeDeSite(ev.date)) options++;
+    });
+    var el;
+    if ((el = document.getElementById("kpi-op-prevues"))) el.textContent = prevues;
+    if ((el = document.getElementById("kpi-op-options"))) el.textContent = options;
+    if ((el = document.getElementById("kpi-op-realisees"))) el.textContent = realisees;
+  }
+
   function afficher() {
     var ops = opsTriees();
     majKpis(ops);
     majUrssaf(ops);
+    majPaveOp(ops);
     majDonuts(ops);
     majMensuel(ops);
     majTvaBloc(ops);
