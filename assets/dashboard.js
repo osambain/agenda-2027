@@ -852,9 +852,9 @@
     var svg = '<svg viewBox="0 0 200 200" role="img" style="width:190px;max-width:100%;display:block;">';
     secteurs.forEach(function (s, i) {
       var a0 = rot + i * arc + ecart / 2, a1 = rot + (i + 1) * arc - ecart / 2;
-      svg += '<path d="' + anneau(88, 54, a0, a1) + '" fill="' + s.c + '"></path>';
+      svg += '<path d="' + anneau(88, 38, a0, a1) + '" fill="' + s.c + '"></path>';
       var rad = ((a0 + a1) / 2 - 90) * Math.PI / 180;
-      var x = 100 + 71 * Math.cos(rad), y = 100 + 71 * Math.sin(rad);
+      var x = 100 + 63 * Math.cos(rad), y = 100 + 63 * Math.sin(rad);
       svg += '<text x="' + x.toFixed(1) + '" y="' + (y - 1).toFixed(1) + '" text-anchor="middle" font-size="' + (s.fs || 20) + '" font-weight="700" fill="#ffffff">' + (s.txt != null ? s.txt : s.v) + '</text>';
       svg += '<text x="' + x.toFixed(1) + '" y="' + (y + 10).toFixed(1) + '" text-anchor="middle" font-size="7.5" letter-spacing=".05em" fill="#ffffff" opacity=".9">' + s.label + '</text>';
     });
@@ -904,7 +904,8 @@
     // T1 en haut à gauche, puis T2/T3/T4 dans l'ordre horaire
     donutSecteurs(el, [1, 2, 3, 4].map(function (t, i) {
       return { v: q[t] || 0, txt: compact(q[t] || 0), label: "T" + t, c: couleurs[i], fs: 15 };
-    }), { petit: "TOTAL", grand: formaterEuro(total), fs: 12.5 }, 270);
+    var libTotal = formaterEuro(total);
+    }), { petit: "TOTAL", grand: libTotal, fs: libTotal.length > 9 ? 10 : 12.5 }, 270);
   }
 
   function afficher() {
