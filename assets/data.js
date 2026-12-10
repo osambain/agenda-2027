@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE TABLEAU DE BORD
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE BACK OFFICE
 // =====================================================================
 
 window.AGENDA = {
@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-09T21:18:54.732Z",
+  "dateMaj": "2026-12-10T08:06:41.267Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -28,37 +28,8 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
-    },
-    {
-      "nom": "Antoine",
-      "code": "70181773AL"
     }
   ],
-  "suivi": {
-    "rev": {},
-    "inv": {},
-    "sal": {},
-    "tvaHist": {
-      "2024": {
-        "collecte": 7955.79,
-        "juillet": 4500,
-        "decembre": 3500,
-        "rattrapage": 1032.64
-      },
-      "2025": {
-        "decl": 7955.79,
-        "rattrapage": -44.21
-      },
-      "2026": {
-        "decl": 7499,
-        "rattrapage": -1
-      },
-      "2027": {
-        "decl": 8507.81,
-        "rattrapage": 207.81
-      }
-    }
-  },
   "ops": [
     {
       "id": "op-1796494398490",
@@ -117,17 +88,7 @@ window.AGENDA = {
       "frais": ""
     }
   ],
-  "achats": [
-    {
-      "date": "2027-01-06",
-      "objet": "TAXI",
-      "fournisseur": "Amazon",
-      "ht": "1000",
-      "tva": "200,00",
-      "ttc": "1200",
-      "id": "achat-1796849829005"
-    }
-  ],
+  "achats": [],
   "charges": [
     {
       "id": "charge-1",
@@ -215,6 +176,16 @@ window.AGENDA = {
       "dateFin": "2027-11-21",
       "heure": "",
       "titre": "Option 38",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
+    {
+      "id": "local-1796861344474",
+      "date": "2027-01-04",
+      "dateFin": "2027-01-04",
+      "heure": "",
+      "titre": "Test",
       "lieu": "",
       "categorie": "option",
       "description": ""
