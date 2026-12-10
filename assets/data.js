@@ -1,14 +1,45 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-3",
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Septembre"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-10T08:40:57.689Z",
+  "dateMaj": "2026-12-10T08:54:31.573Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -35,6 +66,23 @@ window.AGENDA = {
     }
   ],
   "ops": [
+    {
+      "id": "op-1796892851557",
+      "date": "2027-01-04",
+      "dateFin": "2027-01-04",
+      "facture": "",
+      "client": "Netkin",
+      "commentaire": "OP 75",
+      "envoi": "",
+      "paiement": "",
+      "urssaf": "",
+      "societe": "Netkin",
+      "ville": "PARIS",
+      "lieu": "",
+      "region": "Île-de-France",
+      "forfait": "",
+      "frais": ""
+    },
     {
       "id": "op-1796494398490",
       "date": "2027-01-18",
@@ -89,37 +137,6 @@ window.AGENDA = {
       "region": "",
       "forfait": "",
       "frais": ""
-    }
-  ],
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-3",
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Septembre"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
     }
   ],
   "evenements": [
@@ -183,5 +200,30 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ]
+  ],
+  "suivi": {
+    "rev": {},
+    "inv": {},
+    "sal": {},
+    "tvaHist": {
+      "2024": {
+        "collecte": 7955.79,
+        "juillet": 4500,
+        "decembre": 3500,
+        "rattrapage": 1032.64
+      },
+      "2025": {
+        "decl": 7955.79,
+        "rattrapage": -44.21
+      },
+      "2026": {
+        "decl": 7499,
+        "rattrapage": -1
+      },
+      "2027": {
+        "decl": 8507.81,
+        "rattrapage": 207.81
+      }
+    }
+  }
 };
