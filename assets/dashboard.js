@@ -670,7 +670,7 @@
     return { prevu: prevu, paye: paye };
   }
 
-  function tableUrssaf(ops, theadId, tbodyId, titre, champ) {
+  function tableUrssaf(ops, theadId, tbodyId, titre, champ, labelPaye) {
     var thead = document.getElementById(theadId);
     var tbody = document.getElementById(tbodyId);
     if (!thead || !tbody) return;
@@ -682,12 +682,12 @@
         return '<td>' + (t[i] ? formaterEuro(t[i]) : "—") + '</td>';
       }).join("") + '<td><strong>' + formaterEuro(total) + '</strong></td></tr>';
     }
-    tbody.innerHTML = ligne("Prévu (factures)", q.prevu) + ligne("Payé (encaissé)", q.paye);
+    tbody.innerHTML = ligne("Prévu (factures)", q.prevu) + ligne(labelPaye, q.paye);
   }
 
   function majUrssaf(ops) {
-    tableUrssaf(ops, "thead-urssaf", "tbody-urssaf", "Charges sociales (25,6 %)", "charges");
-    tableUrssaf(ops, "thead-tva-q", "tbody-tva-q", "TVA (20 %)", "tva");
+    tableUrssaf(ops, "thead-urssaf", "tbody-urssaf", "Charges sociales (25,6 %)", "charges", "À Payer");
+    tableUrssaf(ops, "thead-tva-q", "tbody-tva-q", "TVA (20 %)", "tva", "Payé (encaissé)");
   }
 
   function afficher() {
