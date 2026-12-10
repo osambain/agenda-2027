@@ -248,10 +248,13 @@
   }
 
   // ===== Synthèse par trimestre + vue mensuelle =====
-  // Référence de date : la DATE DE PAIEMENT de l'OP (à défaut, sa date de début).
+  // Seules les OP PAYÉES sont comptées, au mois/trimestre de leur date de
+  // paiement (aucun remplacement par la date d'OP).
+  // Exception : le « Montant facturé » / « Facture » est compté au mois /
+  // trimestre de la DATE D'ENVOI de la facture (OP payées comme envoyées).
 
-  function dateRefOp(op) {
-    return (op && op.paiement) ? op.paiement : ((op && op.date) || "");
+  function moisDe(iso) {
+    return parseInt(String(iso || "").slice(5, 7), 10) || 0;
   }
 
   function sommesParTrimestre(ops) {
@@ -260,8 +263,11 @@
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
-      var m = parseInt(String(dateRefOp(op) || "").slice(5, 7), 10);
-      if (!m || m < 1 || m > 12) return;
+      // « Facture » : toute OP dont la facture a été envoyée, au trimestre de l'envoi
+      var me = moisDe(op.envoi);
+      if (me) t[Math.floor((me - 1) / 3) + 1].facture += c.montant;
+      var m = moisDe(op.paiement);
+      if (!m) return; // OP non payée : pas comptée ailleurs
       var L = t[Math.floor((m - 1) / 3) + 1];
       L.nb++;
       L.ca += parserMontant(op.forfait);
@@ -269,12 +275,11 @@
       L.tva += c.tva;
       L.charges += c.charges;
       L.benef += c.benefice;
-      L.facture += c.montant;
     });
     return t;
   }
 
-  // ===== Vue mensuelle (par date de paiement) =====
+  // ===== Vue mensuelle (OP payées, par date de paiement) =====
 
   var MOIS_COURTS = ["Janv", "Févr", "Mars", "Avril", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"];
 
@@ -285,8 +290,11 @@
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
-      var m = parseInt(String(dateRefOp(op) || "").slice(5, 7), 10);
-      if (!m || m < 1 || m > 12) return;
+      // « Montant facturé » : toute OP dont la facture a été envoyée, au mois de l'envoi
+      var me = moisDe(op.envoi);
+      if (me) t[me].facture += c.montant;
+      var m = moisDe(op.paiement);
+      if (!m) return; // OP non payée : pas comptée ailleurs
       var L = t[m];
       L.nb++;
       L.ca += parserMontant(op.forfait);
@@ -294,8 +302,7 @@
       L.tva += c.tva;
       L.charges += c.charges;
       L.benef += c.benefice;
-      L.facture += c.montant;
-      if (op.paiement) L.paye += c.montant;
+      L.paye += c.montant;
     });
     return t;
   }
