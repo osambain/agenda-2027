@@ -848,11 +848,42 @@
 
   function majUrssaf(ops) {
     tableUrssaf(ops, "thead-urssaf", "tbody-urssaf", "Charges sociales (25,6 %)", "charges", "À Payer");
+    majDonutUrssaf(ops);
   }
 
-  // Camembert OP à côté du tableau URSSAF : un anneau divisé en 3 secteurs
-  // (OP prévues / Options / OP réalisées = facture envoyée), valeur dans chaque
-  // secteur — année 2027 uniquement
+  // Générateur de camembert à secteurs égaux : valeur + nom dans chaque
+  // secteur, petit/grand texte au centre (utilisé pour OP et URSSAF)
+  function donutSecteurs(el, secteurs, centre) {
+    if (!el) return;
+    var n = secteurs.length || 1, arc = 360 / n, ecart = 6;
+    function pt(r, a) {
+      var rad = (a - 90) * Math.PI / 180;
+      return (100 + r * Math.cos(rad)).toFixed(1) + "," + (100 + r * Math.sin(rad)).toFixed(1);
+    }
+    function anneau(rOut, rIn, a0, a1) {
+      var g = a1 - a0 > 180 ? 1 : 0;
+      return "M" + pt(rOut, a0) + " A" + rOut + "," + rOut + " 0 " + g + " 1 " + pt(rOut, a1) +
+        " L" + pt(rIn, a1) + " A" + rIn + "," + rIn + " 0 " + g + " 0 " + pt(rIn, a0) + " Z";
+    }
+    var svg = '<svg viewBox="0 0 200 200" role="img" style="width:190px;max-width:100%;display:block;">';
+    secteurs.forEach(function (s, i) {
+      var a0 = i * arc + ecart / 2, a1 = (i + 1) * arc - ecart / 2;
+      svg += '<path d="' + anneau(88, 54, a0, a1) + '" fill="' + s.c + '"></path>';
+      var rad = ((a0 + a1) / 2 - 90) * Math.PI / 180;
+      var x = 100 + 71 * Math.cos(rad), y = 100 + 71 * Math.sin(rad);
+      svg += '<text x="' + x.toFixed(1) + '" y="' + (y - 1).toFixed(1) + '" text-anchor="middle" font-size="' + (s.fs || 20) + '" font-weight="700" fill="#ffffff">' + (s.txt != null ? s.txt : s.v) + '</text>';
+      svg += '<text x="' + x.toFixed(1) + '" y="' + (y + 10).toFixed(1) + '" text-anchor="middle" font-size="7.5" letter-spacing=".05em" fill="#ffffff" opacity=".9">' + s.label + '</text>';
+    });
+    if (centre) {
+      svg += '<text x="100" y="97" text-anchor="middle" font-size="8" letter-spacing=".08em" fill="#64748b">' + centre.petit + '</text>';
+      svg += '<text x="100" y="113" text-anchor="middle" font-size="' + (centre.fs || 17) + '" font-weight="700" fill="#334155">' + centre.grand + '</text>';
+    }
+    svg += '</svg>';
+    el.innerHTML = svg;
+  }
+
+  // Camembert OP : OP prévues / options au planning / OP réalisées (facture
+  // envoyée) ; au centre, la somme des trois — année 2027 uniquement
   function majPaveOp(ops) {
     var el = document.getElementById("donut-op");
     if (!el) return;
@@ -866,32 +897,29 @@
     evenementsExport().forEach(function (ev) {
       if (ev.categorie === "option" && anneeDeSite(ev.date)) options++;
     });
-    function pt(r, a) {
-      var rad = (a - 90) * Math.PI / 180;
-      return (100 + r * Math.cos(rad)).toFixed(1) + "," + (100 + r * Math.sin(rad)).toFixed(1);
+    var total = prevues + options + realisees;
+    donutSecteurs(el, [
+      { v: prevues, label: "PRÉVUES", c: "#1d4ed8" },
+      { v: options, label: "OPTIONS", c: "#b45309" },
+      { v: realisees, label: "RÉALISÉES", c: "#15803d" }
+    ], { petit: "TOTAL", grand: total });
+  }
+
+  // Camembert URSSAF : charges sociales "À Payer" par trimestre, total au centre
+  function majDonutUrssaf(ops) {
+    var el = document.getElementById("donut-urssaf");
+    if (!el) return;
+    var q = parTrimestre(ops, "charges").paye;
+    var couleurs = ["#1d4ed8", "#0891b2", "#15803d", "#d97706"];
+    function compact(v) {
+      if (v >= 10000) return Math.round(v / 1000) + "k";
+      if (v >= 1000) return (v / 1000).toFixed(1).replace(".", ",") + "k";
+      return String(Math.round(v));
     }
-    function anneau(rOut, rIn, a0, a1) {
-      var g = a1 - a0 > 180 ? 1 : 0;
-      return "M" + pt(rOut, a0) + " A" + rOut + "," + rOut + " 0 " + g + " 1 " + pt(rOut, a1) +
-        " L" + pt(rIn, a1) + " A" + rIn + "," + rIn + " 0 " + g + " 0 " + pt(rIn, a0) + " Z";
-    }
-    var secteurs = [
-      { v: prevues, label: "PRÉVUES", c: "#1d4ed8", a0: 3, a1: 117 },
-      { v: options, label: "OPTIONS", c: "#b45309", a0: 123, a1: 237 },
-      { v: realisees, label: "RÉALISÉES", c: "#15803d", a0: 243, a1: 357 }
-    ];
-    var svg = '<svg viewBox="0 0 200 200" role="img" style="width:200px;max-width:100%;display:block;">';
-    secteurs.forEach(function (s) {
-      svg += '<path d="' + anneau(88, 54, s.a0, s.a1) + '" fill="' + s.c + '"></path>';
-      var rad = ((s.a0 + s.a1) / 2 - 90) * Math.PI / 180;
-      var x = 100 + 71 * Math.cos(rad), y = 100 + 71 * Math.sin(rad);
-      svg += '<text x="' + x.toFixed(1) + '" y="' + (y - 1).toFixed(1) + '" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">' + s.v + '</text>';
-      svg += '<text x="' + x.toFixed(1) + '" y="' + (y + 10).toFixed(1) + '" text-anchor="middle" font-size="7.5" letter-spacing=".05em" fill="#ffffff" opacity=".9">' + s.label + '</text>';
-    });
-    svg += '<text x="100" y="97" text-anchor="middle" font-size="8.5" letter-spacing=".08em" fill="#64748b">ANNÉE</text>';
-    svg += '<text x="100" y="113" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">2027</text>';
-    svg += '</svg>';
-    el.innerHTML = svg;
+    var total = q[1] + q[2] + q[3] + q[4];
+    donutSecteurs(el, [1, 2, 3, 4].map(function (t, i) {
+      return { v: q[t] || 0, txt: compact(q[t] || 0), label: "T" + t, c: couleurs[i], fs: 15 };
+    }), { petit: "TOTAL", grand: formaterEuro(total), fs: 12.5 });
   }
 
   function afficher() {

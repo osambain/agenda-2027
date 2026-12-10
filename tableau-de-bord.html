@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tableau de bord — Agenda 2027</title>
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=14">
+  <link rel="stylesheet" href="assets/styles.css?v=15">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -34,14 +34,21 @@
 
     <section class="panneau">
       <h2>URSSAF</h2>
-      <div class="tableaux-cote">
+      <div class="tableaux-trois">
         <div style="overflow-x:auto;">
           <table class="table-evenements table-mensuel">
             <thead id="thead-urssaf"></thead>
             <tbody id="tbody-urssaf"></tbody>
           </table>
         </div>
-        <div id="donut-op" style="display:flex;justify-content:center;align-items:center;"></div>
+        <div>
+          <div class="titre-donut">URSSAF</div>
+          <div id="donut-urssaf" style="display:flex;justify-content:center;align-items:center;"></div>
+        </div>
+        <div>
+          <div class="titre-donut">OP</div>
+          <div id="donut-op" style="display:flex;justify-content:center;align-items:center;"></div>
+        </div>
       </div>
     </section>
 
@@ -120,6 +127,6 @@
   <script src="assets/nav.js?v=4"></script>
   <script src="assets/auto-publie.js?v=3"></script>
   <script src="assets/villes.js"></script>
-  <script src="assets/dashboard.js?v=44"></script>
+  <script src="assets/dashboard.js?v=45"></script>
 </body>
 </html>
