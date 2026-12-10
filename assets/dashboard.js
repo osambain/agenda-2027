@@ -655,7 +655,7 @@
     return out;
   }
 
-  // Salaire 2027 par mois = bénéfice des OP payées du mois − charges pro du mois, puis cumul
+  // Salaire 2027 par mois = bénéfice des OP payées du mois − charges pro du mois
   function salaire2027(ops) {
     var benef = [];
     for (var i = 0; i < 12; i++) benef.push(0);
@@ -665,27 +665,34 @@
       var m = moisDe(op.paiement);
       if (m) benef[m - 1] += c.benefice;
     });
-    var out = [], s = 0;
-    for (var i = 0; i < 12; i++) { s += benef[i] - chargesDuMois(i + 1); out.push(s); }
+    var out = [];
+    for (var i = 0; i < 12; i++) out.push(benef[i] - chargesDuMois(i + 1));
     return out;
   }
 
   function courbePaiements(el, series) {
     if (!el) return;
-    var maxV = 0;
-    series.forEach(function (s) { s.vals.forEach(function (v) { if (v > maxV) maxV = v; }); });
-    if (!maxV) {
+    var maxV = 0, minV = 0;
+    series.forEach(function (s) { s.vals.forEach(function (v) {
+      if (v == null) return;
+      if (v > maxV) maxV = v;
+      if (v < minV) minV = v;
+    }); });
+    if (!maxV && !minV) {
       el.innerHTML = '<p class="aide">Aucun salaire pour l\u2019instant — renseignez les dates de paiement des OP.</p>';
       return;
     }
     maxV = maxV * 1.08;
+    if (minV < 0) minV = minV * 1.08;
+    var plage = maxV - minV;
     var L = 56, R = 620, T = 14, B = 226;
     function x(i) { return L + (R - L) * (i / 11); }
-    function y(v) { return B - (B - T) * (v / maxV); }
+    function y(v) { return B - (B - T) * ((v - minV) / plage); }
     var grille = "";
     for (var g = 0; g <= 4; g++) {
-      var vv = maxV * g / 4, yy = y(vv).toFixed(1);
-      grille += '<line x1="' + L + '" y1="' + yy + '" x2="' + R + '" y2="' + yy + '" stroke="#e2e8f0"></line>' +
+      var vv = minV + plage * g / 4, yy = y(vv).toFixed(1);
+      var zero = (minV < 0 && Math.abs(vv) < plage / 1000);
+      grille += '<line x1="' + L + '" y1="' + yy + '" x2="' + R + '" y2="' + yy + '"' + (zero ? ' stroke="#94a3b8" stroke-width="1.4"' : ' stroke="#e2e8f0"') + '></line>' +
         '<text x="' + (L - 6) + '" y="' + (Number(yy) + 3) + '" text-anchor="end" font-size="9" fill="#64748b">' + Math.round(vv / 1000) + ' k€</text>';
     }
     var moisTxt = MOIS_COURTS.map(function (nom, i) {
@@ -706,8 +713,8 @@
     if (!el) return;
     var hist = paiementsHistCourants();
     var series = [{ nom: "2027", couleur: "#15803d", vals: salaire2027(ops) }];
-    if (hist["2026"].some(function (v) { return v != null; })) series.unshift({ nom: "2026", couleur: "#b45309", vals: cumulDepuisMensuel(hist["2026"]) });
-    if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: cumulDepuisMensuel(hist["2025"]) });
+    if (hist["2026"].some(function (v) { return v != null; })) series.unshift({ nom: "2026", couleur: "#b45309", vals: hist["2026"].slice() });
+    if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: hist["2025"].slice() });
     courbePaiements(el, series);
   }
 
