@@ -1,14 +1,45 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-3",
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Septembre"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-10T08:19:31.222Z",
+  "dateMaj": "2026-12-10T08:21:20.783Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -38,16 +69,32 @@ window.AGENDA = {
       "facture": "",
       "client": "Apprcraft",
       "commentaire": "OP 06",
+      "envoi": "",
+      "paiement": "",
+      "urssaf": "Trimestre 1",
       "societe": "Dassault Systemes",
-      "contact": "",
       "ville": "Monaco",
       "lieu": "Grimaldi Forum",
       "region": "PACA",
       "forfait": "1800",
-      "frais": "100",
+      "frais": "100"
+    },
+    {
+      "id": "op-1796890860780",
+      "date": "2027-01-25",
+      "dateFin": "2027-01-27",
+      "facture": "",
+      "client": "Quizzbox",
+      "commentaire": "OP 34",
       "envoi": "",
       "paiement": "",
-      "urssaf": "Trimestre 1"
+      "urssaf": "",
+      "societe": "Amuico",
+      "ville": "Perols",
+      "lieu": "",
+      "region": "Occitanie",
+      "forfait": "550",
+      "frais": "200"
     }
   ],
   "clients": [
@@ -88,37 +135,6 @@ window.AGENDA = {
       "frais": ""
     }
   ],
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-3",
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Septembre"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
-  ],
   "evenements": [
     {
       "id": "local-1796861344474",
@@ -126,16 +142,6 @@ window.AGENDA = {
       "dateFin": "2027-01-04",
       "heure": "",
       "titre": "Test",
-      "lieu": "",
-      "categorie": "option",
-      "description": ""
-    },
-    {
-      "id": "local-1796890751218",
-      "date": "2027-01-05",
-      "dateFin": "2027-01-05",
-      "heure": "",
-      "titre": "Test 2",
       "lieu": "",
       "categorie": "option",
       "description": ""
