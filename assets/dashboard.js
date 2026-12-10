@@ -493,7 +493,7 @@
     var loc = lireJson(CLE_DIVERS, null);
     if (loc) return loc;
     var base = (window.AGENDA && window.AGENDA.suivi) || {};
-    return { rev: base.rev || {}, inv: base.inv || {}, sal: base.sal || {}, tvaHist: base.tvaHist || {} };
+    return { rev: base.rev || {}, inv: base.inv || {}, sal: base.sal || {}, tvaHist: base.tvaHist || {}, paiements: base.paiements || {} };
   }
 
   function valeurCol(obj, col) {
@@ -628,6 +628,125 @@
     });
   }
 
+  // ===== Paiements cumulés : 2027 automatique + historiques 2025 / 2026 saisis =====
+
+  var PAIEMENTS_ANNEES = ["2025", "2026"];
+
+  function paiementsHistCourants() {
+    var d = diversCourants();
+    d.paiements = d.paiements || {};
+    PAIEMENTS_ANNEES.forEach(function (an) {
+      var arr = d.paiements[an];
+      if (!arr || arr.length !== 12) {
+        var vide = [];
+        for (var i = 0; i < 12; i++) vide.push(null);
+        d.paiements[an] = vide;
+      }
+    });
+    return d.paiements;
+  }
+
+  function cumulDepuisMensuel(mois) {
+    var out = [], s = 0;
+    for (var i = 0; i < 12; i++) { s += parserMontant(mois[i]) || 0; out.push(s); }
+    return out;
+  }
+
+  function paiements2027(ops) {
+    var mois = [];
+    for (var i = 0; i < 12; i++) mois.push(0);
+    ops.forEach(function (op) {
+      var c = calculsOp(op);
+      if (!c) return;
+      var m = moisDe(op.paiement);
+      if (m) mois[m - 1] += c.montant;
+    });
+    return cumulDepuisMensuel(mois);
+  }
+
+  function courbePaiements(el, series) {
+    if (!el) return;
+    var maxV = 0;
+    series.forEach(function (s) { s.vals.forEach(function (v) { if (v > maxV) maxV = v; }); });
+    if (!maxV) {
+      el.innerHTML = '<p class="aide">Aucun paiement pour l\u2019instant — renseignez les dates de paiement des OP.</p>';
+      return;
+    }
+    maxV = maxV * 1.08;
+    var L = 56, R = 620, T = 14, B = 226;
+    function x(i) { return L + (R - L) * (i / 11); }
+    function y(v) { return B - (B - T) * (v / maxV); }
+    var grille = "";
+    for (var g = 0; g <= 4; g++) {
+      var vv = maxV * g / 4, yy = y(vv).toFixed(1);
+      grille += '<line x1="' + L + '" y1="' + yy + '" x2="' + R + '" y2="' + yy + '" stroke="#e2e8f0"></line>' +
+        '<text x="' + (L - 6) + '" y="' + (Number(yy) + 3) + '" text-anchor="end" font-size="9" fill="#64748b">' + Math.round(vv / 1000) + ' k€</text>';
+    }
+    var moisTxt = MOIS_COURTS.map(function (nom, i) {
+      return '<text x="' + x(i).toFixed(1) + '" y="' + (B + 14) + '" text-anchor="middle" font-size="9" fill="#64748b">' + nom + '</text>';
+    }).join("");
+    var lignes = series.map(function (s) {
+      var pts = s.vals.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" ");
+      return '<polyline points="' + pts + '" fill="none" stroke="' + s.couleur + '" stroke-width="2.2" stroke-linejoin="round"></polyline>';
+    }).join("");
+    var legende = '<div class="legende-courbes">' + series.map(function (s) {
+      return '<span><span class="trait" style="background:' + s.couleur + '"></span>' + s.nom + '</span>';
+    }).join("") + '</div>';
+    el.innerHTML = legende + '<svg viewBox="0 0 640 250" role="img">' + grille + moisTxt + lignes + '</svg>';
+  }
+
+  function majPaiements(ops) {
+    var el = document.getElementById("courbe-paiements");
+    if (!el) return;
+    var hist = paiementsHistCourants();
+    var series = [{ nom: "2027", couleur: "#15803d", vals: paiements2027(ops) }];
+    if (hist["2026"].some(function (v) { return v != null; })) series.unshift({ nom: "2026", couleur: "#b45309", vals: cumulDepuisMensuel(hist["2026"]) });
+    if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: cumulDepuisMensuel(hist["2025"]) });
+    courbePaiements(el, series);
+  }
+
+  function installerPaiements() {
+    var tetes = document.getElementById("thead-paiements");
+    var corps = document.getElementById("tbody-paiements");
+    if (!tetes || !corps) return;
+    tetes.innerHTML = '<tr><th>Paiement du mois</th>' + MOIS_COURTS.map(function (n) { return '<th>' + n + '</th>'; }).join("") + '<th>Total</th></tr>';
+    corps.innerHTML = PAIEMENTS_ANNEES.map(function (an) {
+      return '<tr><td><strong>' + an + '</strong></td>' + MOIS_COURTS.map(function (n, i) {
+        return '<td><input type="text" class="cellule-edit" inputmode="decimal" data-an="' + an + '" data-mois="' + i + '" placeholder="—"></td>';
+      }).join("") + '<td data-total="' + an + '">—</td></tr>';
+    }).join("");
+    corps.addEventListener("input", function (e) {
+      var inp = e.target.closest ? e.target.closest("input.cellule-edit") : null;
+      if (!inp) return;
+      var an = inp.getAttribute("data-an");
+      var idx = parseInt(inp.getAttribute("data-mois"), 10);
+      if (!an || isNaN(idx)) return;
+      var d = diversCourants();
+      d.paiements = d.paiements || {};
+      d.paiements[an] = d.paiements[an] || [];
+      d.paiements[an][idx] = parserMontant(inp.value);
+      ecrireJson(CLE_DIVERS, d);
+      // Total de la ligne + courbe à jour (sans re-render des champs, le focus est conservé)
+      var somme = 0;
+      d.paiements[an].forEach(function (v) { somme += parserMontant(v) || 0; });
+      var cel = corps.querySelector('[data-total="' + an + '"]');
+      if (cel) cel.textContent = somme ? formaterEuro(somme) : "—";
+      majPaiements(opsTriees());
+    });
+    // Pré-remplissage depuis les données publiées
+    var hist = paiementsHistCourants();
+    PAIEMENTS_ANNEES.forEach(function (an) {
+      var somme = 0;
+      hist[an].forEach(function (v, i) {
+        var inp = corps.querySelector('[data-an="' + an + '"][data-mois="' + i + '"]');
+        if (inp && v != null) inp.value = String(v).replace(".", ",");
+        somme += parserMontant(v) || 0;
+      });
+      var cel = corps.querySelector('[data-total="' + an + '"]');
+      if (cel && somme) cel.textContent = formaterEuro(somme);
+    });
+  }
+
   // ===== URSSAF : charges sociales (25,6 %) et TVA (20 %) par trimestre, prévu et payé =====
 
   function parTrimestre(ops, champ) {
@@ -670,6 +789,7 @@
     majMensuel(ops);
     majTvaBloc(ops);
     majTvaHistorique(ops);
+    majPaiements(ops);
   }
 
   // ===== Export + publication (données complètes, rien n'est perdu) =====
@@ -835,6 +955,7 @@
 
   installerVerrouAdmin();
   installerTvaHistorique();
+  installerPaiements();
   if (adminOk()) {
     afficher();
   } else {
