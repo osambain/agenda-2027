@@ -39,7 +39,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-10T08:54:31.573Z",
+  "dateMaj": "2026-12-10T08:57:34.431Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -59,10 +59,6 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
-    },
-    {
-      "nom": "Antoine",
-      "code": "70181773AL"
     }
   ],
   "ops": [
@@ -99,6 +95,23 @@ window.AGENDA = {
       "region": "PACA",
       "forfait": "1800",
       "frais": "100"
+    },
+    {
+      "id": "op-1796893034403",
+      "date": "2027-01-25",
+      "dateFin": "2027-01-27",
+      "facture": "",
+      "client": "Quizzbox",
+      "commentaire": "OP 34",
+      "envoi": "",
+      "paiement": "",
+      "urssaf": "",
+      "societe": "Amuico",
+      "ville": "Perols",
+      "lieu": "",
+      "region": "Occitanie",
+      "forfait": "800",
+      "frais": ""
     }
   ],
   "clients": [
