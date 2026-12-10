@@ -439,6 +439,27 @@
   document.getElementById("btn-export").addEventListener("click", function () { publierSurGitHub(false); });
   document.getElementById("btn-refresh-consult").addEventListener("click", rendreConsultations);
 
+  // Affichage du jeton GitHub enregistré dans ce navigateur (réservé au responsable)
+  var jetonChamp = document.getElementById("bo-jeton");
+  var btnAfficher = document.getElementById("btn-afficher-jeton");
+  var btnMasquer = document.getElementById("btn-masquer-jeton");
+  btnAfficher.addEventListener("click", function () {
+    var jeton = "";
+    try { jeton = localStorage.getItem("agenda-2027-token") || ""; } catch (e) { jeton = ""; }
+    jetonChamp.value = jeton || "(aucun jeton enregistré dans ce navigateur)";
+    jetonChamp.hidden = false;
+    btnAfficher.hidden = true;
+    btnMasquer.hidden = false;
+    jetonChamp.focus();
+    jetonChamp.select();
+  });
+  btnMasquer.addEventListener("click", function () {
+    jetonChamp.value = "";
+    jetonChamp.hidden = true;
+    btnAfficher.hidden = false;
+    btnMasquer.hidden = true;
+  });
+
   installerVerrouAdmin();
   appliquerPending();
   if (adminOk()) {

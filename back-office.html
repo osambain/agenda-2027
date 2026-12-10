@@ -98,6 +98,16 @@
         </table>
         </div>
       </section>
+
+      <section class="panneau">
+        <h2>Jeton de publication GitHub</h2>
+        <p class="note">Clé enregistrée dans ce navigateur, utilisée par « Publier sur GitHub ». Elle est propre à chaque appareil : pour publier depuis un autre ordinateur ou un téléphone, affichez-la ici, copiez-la, puis collez-la sur l'autre appareil quand le site la demande.</p>
+        <div class="boutons-form">
+          <button type="button" id="btn-afficher-jeton" class="btn-secondaire">👁 Afficher le jeton</button>
+          <button type="button" id="btn-masquer-jeton" class="btn-secondaire" hidden>Masquer</button>
+        </div>
+        <input type="text" id="bo-jeton" readonly hidden style="width:100%; font-family:monospace; font-size:0.85rem;">
+      </section>
     </div>
   </main>
 
@@ -108,6 +118,6 @@
   <script src="assets/data.js"></script>
   <script src="assets/nav.js?v=4"></script>
   <script src="assets/auto-publie.js"></script>
-  <script src="assets/back-office.js"></script>
+  <script src="assets/back-office.js?v=2"></script>
 </body>
 </html>
