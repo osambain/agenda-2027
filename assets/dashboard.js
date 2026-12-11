@@ -244,7 +244,7 @@
     }
     var total = liste.reduce(function (s, g) { return s + g.value; }, 0);
     var rayon = 70, cx = 100, cy = 100, epaisseur = 36, vue = "0 0 200 200";
-    if (etiquettes) { rayon = 60; cx = 180; cy = 110; epaisseur = 38; vue = "0 0 360 220"; }
+    if (etiquettes) { rayon = 70; cx = 200; cy = 120; epaisseur = 40; vue = "0 0 400 240"; }
     var circonference = 2 * Math.PI * rayon;
     var cumul = 0;
     var milieux = [];
@@ -271,13 +271,11 @@
         var anchor = co >= 0 ? "start" : "end";
         var tx = x2 + (co >= 0 ? 5 : -5);
         var y0 = cy + si * (rayon + epaisseur / 2 + 16);
-        if (y0 < 14) y0 = 14;
-        if (y0 > 200) y0 = 200;
-        var detail = (g.nb != null) ? g.nb + ' OP · ' + formaterEuro(g.parOp) + '/OP' : pourcent + ' %';
+        if (y0 < 18) y0 = 18;
+        if (y0 > 222) y0 = 222;
         return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#94a3b8" stroke-width="1"></line>' +
-          '<text x="' + tx.toFixed(1) + '" y="' + (y0 - 6).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" font-weight="700" fill="#0f172a">' + escapeHtml(g.label) + '</text>' +
-          '<text x="' + tx.toFixed(1) + '" y="' + (y0 + 5).toFixed(1) + '" text-anchor="' + anchor + '" font-size="9.5" font-weight="600" fill="#334155">' + escapeHtml(valeur + ' · ' + pourcent + ' %') + '</text>' +
-          '<text x="' + tx.toFixed(1) + '" y="' + (y0 + 15).toFixed(1) + '" text-anchor="' + anchor + '" font-size="8.5" fill="#64748b">' + escapeHtml(detail) + '</text>';
+          '<text x="' + tx.toFixed(1) + '" y="' + (y0 - 5).toFixed(1) + '" text-anchor="' + anchor + '" font-size="11.5" font-weight="700" fill="#0f172a">' + escapeHtml(g.label) + '</text>' +
+          '<text x="' + tx.toFixed(1) + '" y="' + (y0 + 7).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" font-weight="600" fill="#334155">' + escapeHtml(valeur + ' · ' + pourcent + ' %') + '</text>';
       }).join("");
     }
     var legende = '<ul class="legende">' + liste.map(function (g, i) {
@@ -289,7 +287,7 @@
         '<span class="val">' + escapeHtml(valeur + sup) + ' · ' + pourcent + ' %</span></li>';
     }).join("") + '</ul>';
     if (etiquettes) {
-      el.innerHTML = '<svg viewBox="' + vue + '" role="img" style="width:100%;max-width:380px;">' + arcs + cotes + '</svg>';
+      el.innerHTML = '<svg viewBox="' + vue + '" role="img" style="width:100%;max-width:460px;">' + arcs + cotes + '</svg>';
     } else {
       el.innerHTML = '<svg viewBox="0 0 200 200" role="img">' + arcs + '</svg>' + legende;
     }
@@ -298,25 +296,23 @@
   function majDonuts(ops) {
     // Vision de l'année 2027 uniquement : les OP d'autres années (ex. 2026) sont exclues
     var ops = ops.filter(function (op) { return anneeDeSite(op.date); });
-    var parClient = {}, nbClient = {};
+    var parClient = {};
     var parRegion = {};
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
       var client = op.client || "Sans client";
       parClient[client] = (parClient[client] || 0) + c.benefice;
-      nbClient[client] = (nbClient[client] || 0) + 1;
       var region = regionOp(op);
       parRegion[region] = (parRegion[region] || 0) + c.benefice;
     });
-    // Clients : avec nombre d'OP et bénéfice moyen par OP, indications sur les tranches
+    // Clients et régions : bénéfice, indications à côté des tranches
     donut("donut-clients", Object.keys(parClient).map(function (k) {
-      var nb = nbClient[k] || 0;
-      return { label: k, value: parClient[k], nb: nb, parOp: nb ? parClient[k] / nb : 0 };
+      return { label: k, value: parClient[k] };
     }), true, true);
     donut("donut-regions", Object.keys(parRegion).map(function (k) {
       return { label: k, value: parRegion[k] };
-    }), true);
+    }), true, true);
   }
 
   // ===== Synthèse par trimestre + vue mensuelle =====
