@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-11T19:46:13.825Z",
+  "dateMaj": "2026-12-11T22:01:56.299Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -28,6 +28,10 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
+    },
+    {
+      "nom": "Antoine",
+      "code": "70181773AL"
     }
   ],
   "ops": [
@@ -64,6 +68,23 @@ window.AGENDA = {
       "lieu": "Grimaldi Forum",
       "region": "PACA",
       "forfait": "1800",
+      "frais": "100"
+    },
+    {
+      "id": "op-1797025671606",
+      "date": "2027-01-04",
+      "dateFin": "2027-01-04",
+      "facture": "",
+      "client": "Netkin",
+      "commentaire": "OP 75",
+      "envoi": "",
+      "paiement": "",
+      "urssaf": "",
+      "societe": "Netkin",
+      "ville": "PARIS",
+      "lieu": "",
+      "region": "Île-de-France",
+      "forfait": "600",
       "frais": "100"
     }
   ],
@@ -168,9 +189,9 @@ window.AGENDA = {
       "description": ""
     },
     {
-      "id": "local-1796650054033",
-      "date": "2027-03-08",
-      "dateFin": "2027-03-10",
+      "id": "local-1797026513234",
+      "date": "2027-03-15",
+      "dateFin": "2027-03-17",
       "heure": "",
       "titre": "Option 59",
       "lieu": "",
