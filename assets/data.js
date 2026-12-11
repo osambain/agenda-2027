@@ -1,14 +1,45 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-11T22:01:56.299Z",
+  "dateMaj": "2026-12-11T22:06:28.117Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -39,13 +70,14 @@ window.AGENDA = {
       "id": "op-1796915017220",
       "date": "2026-12-11",
       "dateFin": "2026-12-11",
-      "num": 50,
       "facture": "",
       "client": "Quizzbox",
       "commentaire": "OP 01",
       "envoi": "",
       "paiement": "",
+      "paiementFrais": "",
       "urssaf": "",
+      "num": 50,
       "societe": "SIEA",
       "ville": "Bourg-en-Bresse",
       "lieu": "salle polyvalente de Villars les Dombes",
@@ -62,29 +94,13 @@ window.AGENDA = {
       "commentaire": "OP 06",
       "envoi": "",
       "paiement": "",
+      "paiementFrais": "",
       "urssaf": "",
       "societe": "Dassault Systemes",
       "ville": "Monaco",
       "lieu": "Grimaldi Forum",
       "region": "PACA",
       "forfait": "1800",
-      "frais": "100"
-    },
-    {
-      "id": "op-1797025671606",
-      "date": "2027-01-04",
-      "dateFin": "2027-01-04",
-      "facture": "",
-      "client": "Netkin",
-      "commentaire": "OP 75",
-      "envoi": "",
-      "paiement": "",
-      "urssaf": "",
-      "societe": "Netkin",
-      "ville": "PARIS",
-      "lieu": "",
-      "region": "Île-de-France",
-      "forfait": "600",
       "frais": "100"
     }
   ],
@@ -124,37 +140,6 @@ window.AGENDA = {
       "region": "",
       "forfait": "",
       "frais": ""
-    }
-  ],
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
     }
   ],
   "evenements": [
@@ -228,5 +213,49 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ]
+  ],
+  "suivi": {
+    "rev": {},
+    "inv": {},
+    "sal": {},
+    "tvaHist": {
+      "2024": {
+        "collecte": 7955.79,
+        "juillet": 4500,
+        "decembre": 3500,
+        "rattrapage": 1032.64
+      },
+      "2025": {
+        "decl": 7955.79,
+        "rattrapage": -44.21
+      },
+      "2026": {
+        "decl": 7499,
+        "rattrapage": -1
+      },
+      "2027": {
+        "decl": 8507.81,
+        "rattrapage": 207.81
+      }
+    },
+    "paiements": {
+      "2025": [
+        null
+      ],
+      "2026": [
+        1017,
+        1087,
+        836,
+        2813,
+        5738,
+        3017,
+        5510,
+        410.6,
+        2226.8,
+        1050.4,
+        2397.4,
+        2896
+      ]
+    }
+  }
 };
