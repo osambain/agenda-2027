@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PRESTATIONS
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
 window.AGENDA = {
@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-11T22:29:51.996Z",
+  "dateMaj": "2026-12-11T22:47:17.392Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -28,10 +28,6 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
-    },
-    {
-      "nom": "Antoine",
-      "code": "70181773AL"
     }
   ],
   "ops": [
@@ -73,6 +69,38 @@ window.AGENDA = {
       "frais": "100"
     }
   ],
+  "prestations": [
+    {
+      "id": "pr-1797027449998",
+      "client": "Apprcraft",
+      "nom": "Forfait journée",
+      "prix": "400"
+    },
+    {
+      "id": "pr-1797027460714",
+      "client": "Netkin",
+      "nom": "Forfait journée",
+      "prix": "400"
+    },
+    {
+      "id": "pr-1797027470043",
+      "client": "Netkin",
+      "nom": "Forfait journée longue",
+      "prix": "500"
+    },
+    {
+      "id": "pr-1797028159148",
+      "client": "Quizzbox",
+      "nom": "Forfait Préparation et prestation Online",
+      "prix": "400"
+    },
+    {
+      "id": "pr-1797028185329",
+      "client": "Quizzbox",
+      "nom": "Forfait Préparation et prestation Présentiel",
+      "prix": "525"
+    }
+  ],
   "clients": [
     {
       "nom": "Netkin",
@@ -109,38 +137,6 @@ window.AGENDA = {
       "region": "",
       "forfait": "",
       "frais": ""
-    }
-  ],
-  "prestations": [
-    {
-      "id": "pr-1797027449998",
-      "client": "Apprcraft",
-      "nom": "Forfait journée",
-      "prix": "400"
-    },
-    {
-      "id": "pr-1797027460714",
-      "client": "Netkin",
-      "nom": "Forfait journée",
-      "prix": "400"
-    },
-    {
-      "id": "pr-1797027470043",
-      "client": "Netkin",
-      "nom": "Forfait journée longue",
-      "prix": "500"
-    },
-    {
-      "id": "pr-1797028159148",
-      "client": "Quizzbox",
-      "nom": "Forfait Préparation et prestation Online",
-      "prix": "400"
-    },
-    {
-      "id": "pr-1797028185329",
-      "client": "Quizzbox",
-      "nom": "Forfait Préparation et prestation Présentiel",
-      "prix": "525"
     }
   ],
   "achats": [],
@@ -245,49 +241,5 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ],
-  "suivi": {
-    "rev": {},
-    "inv": {},
-    "sal": {},
-    "tvaHist": {
-      "2024": {
-        "collecte": 7955.79,
-        "juillet": 4500,
-        "decembre": 3500,
-        "rattrapage": 1032.64
-      },
-      "2025": {
-        "decl": 7955.79,
-        "rattrapage": -44.21
-      },
-      "2026": {
-        "decl": 7499,
-        "rattrapage": -1
-      },
-      "2027": {
-        "decl": 8507.81,
-        "rattrapage": 207.81
-      }
-    },
-    "paiements": {
-      "2025": [
-        null
-      ],
-      "2026": [
-        1017,
-        1087,
-        836,
-        2813,
-        5738,
-        3017,
-        5510,
-        410.6,
-        2226.8,
-        1050.4,
-        2397.4,
-        2896
-      ]
-    }
-  }
+  ]
 };
