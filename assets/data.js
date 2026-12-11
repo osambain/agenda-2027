@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE TABLEAU DE BORD
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
 window.AGENDA = {
@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-11T08:14:24.753Z",
+  "dateMaj": "2026-12-11T19:46:13.825Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -28,56 +28,8 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "code": "oliviertest2027"
-    },
-    {
-      "nom": "Antoine",
-      "code": "70181773AL"
     }
   ],
-  "suivi": {
-    "rev": {},
-    "inv": {},
-    "sal": {},
-    "tvaHist": {
-      "2024": {
-        "collecte": 7955.79,
-        "juillet": 4500,
-        "decembre": 3500,
-        "rattrapage": 1032.64
-      },
-      "2025": {
-        "decl": 7955.79,
-        "rattrapage": -44.21
-      },
-      "2026": {
-        "decl": 7499,
-        "rattrapage": -1
-      },
-      "2027": {
-        "decl": 8507.81,
-        "rattrapage": 207.81
-      }
-    },
-    "paiements": {
-      "2025": [
-        null
-      ],
-      "2026": [
-        1017,
-        1087,
-        836,
-        2813,
-        5738,
-        3017,
-        5510,
-        410.6,
-        2226.8,
-        1050.4,
-        2397.4,
-        2896
-      ]
-    }
-  },
   "ops": [
     {
       "id": "op-1796915017220",
@@ -201,6 +153,16 @@ window.AGENDA = {
       "dateFin": "2027-02-23",
       "heure": "",
       "titre": "Option 75",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
+    {
+      "id": "local-1797018370217",
+      "date": "2027-03-06",
+      "dateFin": "2027-03-06",
+      "heure": "",
+      "titre": "Option 01",
       "lieu": "",
       "categorie": "option",
       "description": ""
