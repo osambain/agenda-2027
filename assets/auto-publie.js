@@ -128,6 +128,7 @@
     ecrire("agenda-2027-societes", JSON.stringify(frais.clients || []));
     ecrire("agenda-2027-achats", JSON.stringify(frais.achats || []));
     ecrire("agenda-2027-charges", JSON.stringify(frais.charges || []));
+    if (frais.prestations) ecrire("agenda-2027-prestations", JSON.stringify(frais.prestations));
     if (frais.suivi) ecrire("agenda-2027-divers", JSON.stringify(frais.suivi));
     fusionnerEvenementsDistants(frais.evenements || []);
   }
@@ -178,6 +179,7 @@
       fusionnerListe("agenda-2027-societes", frais.clients);
       fusionnerListe("agenda-2027-achats", frais.achats);
       fusionnerListe("agenda-2027-charges", frais.charges);
+      if (frais.prestations) fusionnerListe("agenda-2027-prestations", frais.prestations);
       fusionnerEvenementsDistants(frais.evenements);
       ecrire(CLE_VU, frais.dateMaj);
     });

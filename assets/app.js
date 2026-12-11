@@ -564,6 +564,11 @@
         categories: data.categories,
         visiteurs: getVisiteurs(),
         ops: getOps(),
+        prestations: (function () {
+          var loc = lireJson("agenda-2027-prestations", null);
+          if (loc && loc.length !== undefined) return loc;
+          return (((window.AGENDA && window.AGENDA.prestations)) || []).slice();
+        })(),
         clients: getClients(),
         achats: getAchats(),
         charges: getCharges(),

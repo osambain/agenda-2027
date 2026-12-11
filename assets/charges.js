@@ -225,6 +225,11 @@
         if (a.date !== b.date) return a.date < b.date ? -1 : 1;
         return (a.id || "") < (b.id || "") ? -1 : 1;
       }),
+      prestations: (function () {
+        var loc = lireJson("agenda-2027-prestations", null);
+        if (loc && loc.length !== undefined) return loc;
+        return (((window.AGENDA && window.AGENDA.prestations)) || []).slice();
+      })(),
       clients: (data.clients || data.societes || []),
       evenements: ((data.evenements) || []).filter(function (ev) {
         return !(ev.id && ev.id.indexOf("op:") === 0);

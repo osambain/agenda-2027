@@ -7,6 +7,7 @@
   var PAGES = [
     { href: "index.html", label: "Planning" },
     { href: "op.html", label: "Fiches OP" },
+    { href: "prestations.html", label: "Prestations" },
     { href: "tableau-de-bord.html", label: "Tableau de bord" },
     { href: "achats.html", label: "Achats" },
     { href: "charges.html", label: "Charges pro" },

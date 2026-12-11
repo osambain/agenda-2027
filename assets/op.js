@@ -9,6 +9,7 @@
   var CLE_AJOUTS = "agenda-2027-ajouts";
   var CLE_ACHATS = "agenda-2027-achats";
   var CLE_CHARGES = "agenda-2027-charges";
+  var CLE_PRESTATIONS = "agenda-2027-prestations";
 
   function lireJson(cle, defaut) {
     try {
@@ -98,7 +99,27 @@
       var el = document.getElementById("op-" + cle);
       if (el) el.value = c ? (c[cle] || "") : "";
     });
+    remplirPrestations(nom);
     majCalculs();
+  }
+
+  // Catalogue des prestations (page Prestations) : remplissage auto du forfait
+  function prestationsPour(nom) {
+    var loc = lireJson(CLE_PRESTATIONS, null);
+    var liste = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.prestations) || []);
+    return liste.filter(function (p) { return p && p.client === nom; });
+  }
+
+  function remplirPrestations(nom) {
+    var sel = document.getElementById("op-prestation");
+    if (!sel) return;
+    var liste = prestationsPour(nom);
+    sel.innerHTML = '<option value="">— Prestation (optionnel) —</option>' +
+      liste.map(function (p) {
+        return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.nom || "") + (p.prix ? ' — ' + escapeHtml(p.prix) + ' € HT' : '') + '</option>';
+      }).join("");
+    sel.value = "";
+    sel.disabled = liste.length === 0;
   }
 
   function parserMontant(v) {
@@ -374,6 +395,7 @@
       var el = document.getElementById("op-" + cle);
       if (el) el.value = op[cle] || "";
     });
+    remplirPrestations(op.client || "");
     completerRegionDepuisVille();
     document.getElementById("op-envoi").value = op.envoi || "";
     document.getElementById("op-paiement").value = op.paiement || "";
@@ -483,6 +505,21 @@
 
   document.getElementById("op-client").addEventListener("change", function () {
     remplirChampsClient(this.value);
+  });
+
+  // Choisir une prestation du catalogue remplit le forfait HT
+  document.getElementById("op-prestation").addEventListener("change", function () {
+    var id = this.value;
+    if (!id) return;
+    var liste = prestationsPour(document.getElementById("op-client").value);
+    for (var i = 0; i < liste.length; i++) {
+      if (liste[i].id === id) {
+        var f = document.getElementById("op-forfait");
+        if (f) f.value = liste[i].prix || "";
+        majCalculs();
+        break;
+      }
+    }
   });
 
   ["op-forfait", "op-frais"].forEach(function (id) {
@@ -598,6 +635,11 @@
         CHAMPS_CLIENT.forEach(function (cle) { out[cle] = op[cle] || ""; });
         return out;
       }),
+      prestations: (function () {
+        var loc = lireJson("agenda-2027-prestations", null);
+        if (loc && loc.length !== undefined) return loc;
+        return (((window.AGENDA && window.AGENDA.prestations)) || []).slice();
+      })(),
       clients: clientsCourants(),
       evenements: ((data.evenements) || []).map(function (ev) {
         return {

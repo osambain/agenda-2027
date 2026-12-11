@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prestations — Agenda 2027</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css?v=15">
+</head>
+<body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Espace responsable</h2>
+      <p>Catalogue des prestations — réservé au responsable.<br>Merci de saisir le code responsable.</p>
+      <input type="password" id="code-acces" placeholder="Code responsable" autocomplete="off" required>
+      <button type="submit" class="btn-primaire">Ouvrir les prestations</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
+  <header class="site">
+    <h1>Prestations</h1>
+  </header>
+
+  <main>
+    <div class="barre-ajout">
+      <button type="button" id="btn-export" class="btn-primaire">&#11014; Publier sur GitHub</button>
+    </div>
+
+    <div class="admin-layout empile">
+      <section class="panneau">
+        <h2 id="titre-formulaire">Nouvelle prestation</h2>
+        <form id="form-prestation">
+          <input type="hidden" id="p-id">
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="p-client">Client *</label>
+              <select id="p-client"></select>
+            </div>
+            <div class="champ">
+              <label for="p-prix">Prix HT (€)</label>
+              <input type="text" id="p-prix" inputmode="decimal" maxlength="20" placeholder="0,00">
+            </div>
+          </div>
+          <div class="champ">
+            <label for="p-nom">Type de prestation (référence) *</label>
+            <input type="text" id="p-nom" maxlength="80" placeholder="Ex. Journée formation, Audit, Développement…">
+          </div>
+          <p class="aide">Le catalogue sert aussi sur les Fiches OP : quand vous choisissez un client puis une prestation, le forfait HT se remplit automatiquement.</p>
+          <div class="boutons">
+            <button type="submit" class="btn-primaire" id="btn-enregistrer">Enregistrer la prestation</button>
+            <button type="button" class="btn-secondaire" id="btn-annuler" hidden>Annuler</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panneau">
+        <h2>Catalogue (<span id="compteur">0</span>)</h2>
+        <div style="overflow-x:auto;">
+          <table class="table-evenements">
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Type de prestation</th>
+                <th>Prix HT</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-prestations"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    <p>Le catalogue est classé par client puis par prestation. Publiez pour qu'il soit disponible sur tous vos appareils.</p>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/nav.js?v=5"></script>
+  <script src="assets/auto-publie.js?v=4"></script>
+  <script src="assets/prestations.js"></script>
+</body>
+</html>
