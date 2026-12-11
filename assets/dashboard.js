@@ -259,9 +259,10 @@
     var legende = '<ul class="legende">' + liste.map(function (g, i) {
       var pourcent = Math.round((g.value / total) * 100);
       var valeur = uniteEuro ? formaterEuro(g.value) : String(g.value);
+      var sup = (g.nb != null) ? ' · ' + g.nb + (g.nb > 1 ? ' OP' : ' OP') + ' · ' + formaterEuro(g.parOp) + '/OP' : '';
       return '<li><span class="pastille" style="background:' + COULEURS[i % COULEURS.length] + '"></span>' +
         '<span class="nom">' + escapeHtml(g.label) + '</span>' +
-        '<span class="val">' + escapeHtml(valeur) + ' · ' + pourcent + ' %</span></li>';
+        '<span class="val">' + escapeHtml(valeur + sup) + ' · ' + pourcent + ' %</span></li>';
     }).join("") + '</ul>';
     el.innerHTML = '<svg viewBox="0 0 200 200" role="img">' + arcs + '</svg>' + legende;
   }
@@ -269,18 +270,21 @@
   function majDonuts(ops) {
     // Vision de l'année 2027 uniquement : les OP d'autres années (ex. 2026) sont exclues
     var ops = ops.filter(function (op) { return anneeDeSite(op.date); });
-    var parClient = {};
+    var parClient = {}, nbClient = {};
     var parRegion = {};
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
       var client = op.client || "Sans client";
       parClient[client] = (parClient[client] || 0) + c.benefice;
+      nbClient[client] = (nbClient[client] || 0) + 1;
       var region = regionOp(op);
       parRegion[region] = (parRegion[region] || 0) + c.benefice;
     });
+    // Clients : avec nombre d'OP et bénéfice moyen par OP
     donut("donut-clients", Object.keys(parClient).map(function (k) {
-      return { label: k, value: parClient[k] };
+      var nb = nbClient[k] || 0;
+      return { label: k, value: parClient[k], nb: nb, parOp: nb ? parClient[k] / nb : 0 };
     }), true);
     donut("donut-regions", Object.keys(parRegion).map(function (k) {
       return { label: k, value: parRegion[k] };
