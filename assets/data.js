@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-11T22:29:27.758Z",
+  "dateMaj": "2026-12-11T22:29:51.996Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -135,6 +135,12 @@ window.AGENDA = {
       "client": "Quizzbox",
       "nom": "Forfait Préparation et prestation Online",
       "prix": "400"
+    },
+    {
+      "id": "pr-1797028185329",
+      "client": "Quizzbox",
+      "nom": "Forfait Préparation et prestation Présentiel",
+      "prix": "525"
     }
   ],
   "achats": [],
