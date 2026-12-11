@@ -123,9 +123,28 @@
   }
 
   // ===== Lignes de prestations de l'OP en cours (plusieurs possibles) =====
-  // Chaque prestation choisie s'AJOUTE au forfait ; le détail est conservé
-  // avec l'OP (op.lignes) et affiché dans la dernière colonne du tableau.
+  // Chaque prestation a un MULTIPLICATEUR (1 par défaut ; 0,5 = moitié,
+  // 2 = double…). Le forfait = somme des (prix × multiplicateur) et est
+  // recalculé à chaque changement. Le détail est conservé avec l'OP
+  // (op.lignes) et affiché dans la dernière colonne du tableau.
   var lignesOpCourantes = [];
+
+  function lignesCoef(l) {
+    var c = parseFloat(l.coef);
+    if (isNaN(c) || c < 0) c = 1;
+    return c;
+  }
+
+  function lignesPrixEffectif(l) {
+    return Math.round((parserMontant(l.prix) || 0) * lignesCoef(l) * 100) / 100;
+  }
+
+  function lignesRecalculerForfait() {
+    var total = 0;
+    lignesOpCourantes.forEach(function (l) { total += lignesPrixEffectif(l); });
+    var f = document.getElementById("op-forfait");
+    if (f) f.value = String(Math.round(total * 100) / 100);
+  }
 
   function lignesRender() {
     var cont = document.getElementById("liste-prestations-op");
@@ -135,28 +154,26 @@
       return;
     }
     cont.innerHTML = lignesOpCourantes.map(function (l, i) {
+      var coefAff = String(lignesCoef(l)).replace(".", ",");
       return '<span style="display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#1e3a8a;border-radius:999px;padding:3px 10px;margin:3px 6px 3px 0;font-size:.85rem;">' +
-        escapeHtml(l.nom) + ' · ' + escapeHtml(String(l.prix)) + ' € HT' +
+        escapeHtml(l.nom) + ' × ' +
+        '<input type="text" inputmode="decimal" data-coef-ligne="' + i + '" value="' + coefAff + '" title="Multiplicateur : 0,5 = moitié, 2 = double…" style="width:46px;text-align:center;border:1px solid #c7d2fe;border-radius:8px;padding:1px 2px;font-size:.85rem;color:#1e3a8a;background:#fff;"> ' +
+        '<span class="prix-ligne">= ' + escapeHtml(formaterEuro(lignesPrixEffectif(l))) + ' HT</span>' +
         '<button type="button" data-retirer-ligne="' + i + '" title="Retirer cette prestation" style="border:none;background:none;cursor:pointer;color:#1e3a8a;font-weight:700;padding:0;">✕</button></span>';
     }).join("");
   }
 
   function lignesAjouter(p) {
-    lignesOpCourantes.push({ nom: p.nom || "", prix: String(p.prix || "") });
-    var f = document.getElementById("op-forfait");
-    var actuel = parserMontant(f ? f.value : null) || 0;
-    if (f) f.value = String(Math.round((actuel + (parserMontant(p.prix) || 0)) * 100) / 100);
+    lignesOpCourantes.push({ nom: p.nom || "", prix: String(p.prix || ""), coef: 1 });
+    lignesRecalculerForfait();
     lignesRender();
     majCalculs();
   }
 
   function lignesRetirer(i) {
-    var l = lignesOpCourantes[i];
-    if (!l) return;
+    if (!lignesOpCourantes[i]) return;
     lignesOpCourantes.splice(i, 1);
-    var f = document.getElementById("op-forfait");
-    var actuel = parserMontant(f ? f.value : null) || 0;
-    if (f) f.value = String(Math.round((actuel - (parserMontant(l.prix) || 0)) * 100) / 100);
+    lignesRecalculerForfait();
     lignesRender();
     majCalculs();
   }
@@ -370,7 +387,10 @@
         '<td>' + escapeHtml(op.societe || "—") + '</td>' +
         '<td>' + escapeHtml(op.ville || "—") + '</td>' +
         '<td>' + escapeHtml(op.forfait || "—") + '</td>' +
-        '<td>' + (op.lignes && op.lignes.length ? escapeHtml(op.lignes.map(function (l) { return l.nom || ""; }).join(", ")) : "—") + '</td>' +
+        '<td>' + (op.lignes && op.lignes.length ? escapeHtml(op.lignes.map(function (l) {
+          var c = parseFloat(l.coef);
+          return (l.nom || "") + (!isNaN(c) && c !== 1 ? " × " + String(c).replace(".", ",") : "");
+        }).join(", ")) : "—") + '</td>' +
         '<td>' + escapeHtml(op.frais || "—") + '</td>' +
         '<td>' + (calc ? escapeHtml(formaterEuro(calc.totalHt)) : "—") + '</td>' +
         '<td>' + (calc ? escapeHtml(formaterEuro(calc.tva)) : "—") + '</td>' +
@@ -568,6 +588,22 @@
   if (contLignesOp) contLignesOp.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest("button[data-retirer-ligne]") : null;
     if (btn) lignesRetirer(parseInt(btn.getAttribute("data-retirer-ligne"), 10));
+  });
+  // Multiplicateur saisi en face d'une prestation : forfait recalculé en direct
+  if (contLignesOp) contLignesOp.addEventListener("input", function (e) {
+    var inp = e.target.closest ? e.target.closest("input[data-coef-ligne]") : null;
+    if (!inp) return;
+    var l = lignesOpCourantes[parseInt(inp.getAttribute("data-coef-ligne"), 10)];
+    if (!l) return;
+    var v = parserMontant(inp.value);
+    l.coef = (v == null || v < 0) ? 1 : v;
+    lignesRecalculerForfait();
+    majCalculs();
+  });
+  if (contLignesOp) contLignesOp.addEventListener("change", function (e) {
+    var inp = e.target.closest ? e.target.closest("input[data-coef-ligne]") : null;
+    if (!inp) return;
+    lignesRender(); // normalise l'affichage (multiplicateur et prix de la ligne)
   });
 
   ["op-forfait", "op-frais"].forEach(function (id) {
