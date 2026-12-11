@@ -317,6 +317,7 @@
         '<td>' + escapeHtml(op.facture || "à venir") + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.envoi) || "—") + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.paiement) || "—") + '</td>' +
+        '<td>' + escapeHtml(formaterDate(op.paiementFrais) || "—") + '</td>' +
         '<td class="actions">' +
           '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + escapeHtml(op.id) + '">✏️</button> ' +
           '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + escapeHtml(op.id) + '">🗑</button>' +
@@ -376,6 +377,7 @@
     completerRegionDepuisVille();
     document.getElementById("op-envoi").value = op.envoi || "";
     document.getElementById("op-paiement").value = op.paiement || "";
+    if (document.getElementById("op-paiementfrais")) document.getElementById("op-paiementfrais").value = op.paiementFrais || "";
     majTrimestre();
     majUrssaf();
     majCalculs();
@@ -436,6 +438,7 @@
     var commentaire = document.getElementById("op-commentaire").value.trim();
     var envoi = document.getElementById("op-envoi").value;
     var paiement = document.getElementById("op-paiement").value;
+    var paiementFrais = document.getElementById("op-paiementfrais") ? document.getElementById("op-paiementfrais").value : "";
     var urssaf = trimestreDeDate(paiement);
     var extra = collecterChampsClient();
     if (!date) return;
@@ -461,13 +464,13 @@
         if (ops[i].id === id) {
           ops[i].date = date; ops[i].dateFin = dateFin; ops[i].client = client;
           ops[i].facture = facture; ops[i].commentaire = commentaire;
-          ops[i].envoi = envoi; ops[i].paiement = paiement; ops[i].urssaf = urssaf;
+          ops[i].envoi = envoi; ops[i].paiement = paiement; ops[i].paiementFrais = paiementFrais; ops[i].urssaf = urssaf;
           CHAMPS_CLIENT.forEach(function (cle) { ops[i][cle] = extra[cle]; });
           break;
         }
       }
     } else {
-      var nouvelle = { id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, client: client, commentaire: commentaire, envoi: envoi, paiement: paiement, urssaf: urssaf };
+      var nouvelle = { id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, client: client, commentaire: commentaire, envoi: envoi, paiement: paiement, paiementFrais: paiementFrais, urssaf: urssaf };
       CHAMPS_CLIENT.forEach(function (cle) { nouvelle[cle] = extra[cle]; });
       ops.push(nouvelle);
     }
@@ -590,7 +593,7 @@
         return (data.visiteurs || []).slice();
       })(),
       ops: opsTriees().map(function (op) {
-        var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "", envoi: op.envoi || "", paiement: op.paiement || "", urssaf: op.urssaf || "" };
+        var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "", envoi: op.envoi || "", paiement: op.paiement || "", paiementFrais: op.paiementFrais || "", urssaf: op.urssaf || "" };
         if (op.num != null && op.num !== "") out.num = op.num; // numéro libre des OP hors année de l'agenda
         CHAMPS_CLIENT.forEach(function (cle) { out[cle] = op[cle] || ""; });
         return out;

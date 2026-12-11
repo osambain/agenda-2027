@@ -447,6 +447,63 @@
       ligneBeneficeNet();
   }
 
+  // ===== Suivi des frais de déplacement facturés =====
+  // - Prévus    : frais des OP de 2027, au mois de la date d'OP
+  // - Facturés  : frais envoyés avec la facture, au mois de l'ENVOI de la facture
+  // - Payés     : au mois de la date « Paiement des frais » de l'OP
+  //               (si vide, on utilise la date de paiement de l'OP)
+
+  function fraisParMois(ops) {
+    function vide() { return { prevu: 0, facture: 0, paye: 0 }; }
+    var t = [];
+    for (var i = 1; i <= 12; i++) t[i] = vide();
+    ops.forEach(function (op) {
+      var frais = parserMontant(op.frais) || 0;
+      if (!frais) return; // OP sans frais de déplacement : rien à suivre
+      var mp = moisDe(op.date);
+      if (mp && anneeDeSite(op.date)) t[mp].prevu += frais;
+      var me = moisDe(op.envoi);
+      if (me && anneeDeSite(op.envoi)) t[me].facture += frais;
+      var datePaiementFrais = op.paiementFrais || op.paiement;
+      var mf = moisDe(datePaiementFrais);
+      if (mf && anneeDeSite(datePaiementFrais)) t[mf].paye += frais;
+    });
+    return t;
+  }
+
+  function majFrais(ops) {
+    var corps = document.getElementById("tbody-frais");
+    var tetes = document.getElementById("thead-frais");
+    if (!corps || !tetes) return;
+    var t = fraisParMois(ops);
+    var moisActuel = (window.AGENDA && window.AGENDA.annee) === (new Date()).getFullYear() ? (new Date()).getMonth() + 1 : 0;
+    tetes.innerHTML = '<tr><th></th>' + MOIS_COURTS.map(function (nom, i) {
+      return '<th' + (i + 1 === moisActuel ? ' class="mois-courant"' : '') + '>' + nom + '</th>';
+    }).join("") + '<th>Total</th></tr>';
+    var quelqueChose = false;
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].forEach(function (m) {
+      if (t[m].prevu || t[m].facture || t[m].paye) quelqueChose = true;
+    });
+    if (!quelqueChose) {
+      corps.innerHTML = '<tr><td colspan="14" class="vide">Aucun frais de déplacement renseigné pour 2027.</td></tr>';
+      return;
+    }
+    function ligne(label, key) {
+      var total = 0;
+      var cellules = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) {
+        total += t[m][key];
+        return '<td' + (m === moisActuel ? ' class="mois-courant"' : '') + '>' +
+          (t[m][key] ? formaterEuro(t[m][key]) : "\u2014") + '</td>';
+      }).join("");
+      return '<tr><td>' + label + '</td>' + cellules +
+        '<td><strong>' + formaterEuro(total) + '</strong></td></tr>';
+    }
+    corps.innerHTML =
+      ligne("Frais prévus", "prevu") +
+      ligne("Frais facturés (envoi facture)", "facture") +
+      ligne("Frais payés", "paye");
+  }
+
   // ===== Charges pro (page Charges) : total à l'année et par mois =====
 
   function achatsHTTotal() {
@@ -947,6 +1004,7 @@
     majPaveOp(ops);
     majDonuts(ops);
     majMensuel(ops);
+    majFrais(ops);
     majTvaBloc(ops);
     majTvaHistorique(ops);
     majPaiements(ops);
