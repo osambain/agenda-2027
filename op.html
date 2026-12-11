@@ -50,8 +50,9 @@
                 <select id="op-client"></select>
               </div>
               <div class="champ op-pleine">
-                <label for="op-prestation">Prestation (catalogue)</label>
+                <label for="op-prestation">Prestations du catalogue — chaque choix s'ajoute au forfait</label>
                 <select id="op-prestation"></select>
+                <div id="liste-prestations-op" style="margin-top:4px;"></div>
               </div>
             </div>
             <div class="op-actions-client">
@@ -177,6 +178,7 @@
               <th>Société</th>
               <th>Ville</th>
               <th>Forfait (€)</th>
+              <th>Prestations</th>
               <th>Frais prévu (€)</th>
               <th>Forfait + Frais</th>
               <th>TVA 20 %</th>
@@ -204,6 +206,6 @@
   <script src="assets/nav.js?v=5"></script>
   <script src="assets/auto-publie.js?v=4"></script>
   <script src="assets/villes.js"></script>
-  <script src="assets/op.js?v=6"></script>
+  <script src="assets/op.js?v=7"></script>
 </body>
 </html>

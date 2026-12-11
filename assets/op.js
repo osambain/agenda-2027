@@ -114,12 +114,51 @@
     var sel = document.getElementById("op-prestation");
     if (!sel) return;
     var liste = prestationsPour(nom);
-    sel.innerHTML = '<option value="">— Prestation (optionnel) —</option>' +
+    sel.innerHTML = '<option value="">— Ajouter une prestation…</option>' +
       liste.map(function (p) {
         return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.nom || "") + (p.prix ? ' — ' + escapeHtml(p.prix) + ' € HT' : '') + '</option>';
       }).join("");
     sel.value = "";
     sel.disabled = liste.length === 0;
+  }
+
+  // ===== Lignes de prestations de l'OP en cours (plusieurs possibles) =====
+  // Chaque prestation choisie s'AJOUTE au forfait ; le détail est conservé
+  // avec l'OP (op.lignes) et affiché dans la dernière colonne du tableau.
+  var lignesOpCourantes = [];
+
+  function lignesRender() {
+    var cont = document.getElementById("liste-prestations-op");
+    if (!cont) return;
+    if (!lignesOpCourantes.length) {
+      cont.innerHTML = '<span class="aide">Aucune prestation du catalogue ajoutée — le forfait reste libre.</span>';
+      return;
+    }
+    cont.innerHTML = lignesOpCourantes.map(function (l, i) {
+      return '<span style="display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#1e3a8a;border-radius:999px;padding:3px 10px;margin:3px 6px 3px 0;font-size:.85rem;">' +
+        escapeHtml(l.nom) + ' · ' + escapeHtml(String(l.prix)) + ' € HT' +
+        '<button type="button" data-retirer-ligne="' + i + '" title="Retirer cette prestation" style="border:none;background:none;cursor:pointer;color:#1e3a8a;font-weight:700;padding:0;">✕</button></span>';
+    }).join("");
+  }
+
+  function lignesAjouter(p) {
+    lignesOpCourantes.push({ nom: p.nom || "", prix: String(p.prix || "") });
+    var f = document.getElementById("op-forfait");
+    var actuel = parserMontant(f ? f.value : null) || 0;
+    if (f) f.value = String(Math.round((actuel + (parserMontant(p.prix) || 0)) * 100) / 100);
+    lignesRender();
+    majCalculs();
+  }
+
+  function lignesRetirer(i) {
+    var l = lignesOpCourantes[i];
+    if (!l) return;
+    lignesOpCourantes.splice(i, 1);
+    var f = document.getElementById("op-forfait");
+    var actuel = parserMontant(f ? f.value : null) || 0;
+    if (f) f.value = String(Math.round((actuel - (parserMontant(l.prix) || 0)) * 100) / 100);
+    lignesRender();
+    majCalculs();
   }
 
   function parserMontant(v) {
@@ -303,6 +342,8 @@
     document.getElementById("op-id").value = "";
     document.getElementById("btn-annuler").hidden = true;
     document.getElementById("titre-formulaire").textContent = "Nouvelle OP";
+    lignesOpCourantes = [];
+    lignesRender();
     remplirClients("");
     remplirChampsClient("");
   }
@@ -329,6 +370,7 @@
         '<td>' + escapeHtml(op.societe || "—") + '</td>' +
         '<td>' + escapeHtml(op.ville || "—") + '</td>' +
         '<td>' + escapeHtml(op.forfait || "—") + '</td>' +
+        '<td>' + (op.lignes && op.lignes.length ? escapeHtml(op.lignes.map(function (l) { return l.nom || ""; }).join(", ")) : "—") + '</td>' +
         '<td>' + escapeHtml(op.frais || "—") + '</td>' +
         '<td>' + (calc ? escapeHtml(formaterEuro(calc.totalHt)) : "—") + '</td>' +
         '<td>' + (calc ? escapeHtml(formaterEuro(calc.tva)) : "—") + '</td>' +
@@ -396,6 +438,8 @@
       if (el) el.value = op[cle] || "";
     });
     remplirPrestations(op.client || "");
+    lignesOpCourantes = (op.lignes || []).slice();
+    lignesRender();
     completerRegionDepuisVille();
     document.getElementById("op-envoi").value = op.envoi || "";
     document.getElementById("op-paiement").value = op.paiement || "";
@@ -487,12 +531,13 @@
           ops[i].date = date; ops[i].dateFin = dateFin; ops[i].client = client;
           ops[i].facture = facture; ops[i].commentaire = commentaire;
           ops[i].envoi = envoi; ops[i].paiement = paiement; ops[i].paiementFrais = paiementFrais; ops[i].urssaf = urssaf;
+          ops[i].lignes = lignesOpCourantes.slice();
           CHAMPS_CLIENT.forEach(function (cle) { ops[i][cle] = extra[cle]; });
           break;
         }
       }
     } else {
-      var nouvelle = { id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, client: client, commentaire: commentaire, envoi: envoi, paiement: paiement, paiementFrais: paiementFrais, urssaf: urssaf };
+      var nouvelle = { id: "op-" + Date.now(), date: date, dateFin: dateFin, facture: facture, client: client, commentaire: commentaire, envoi: envoi, paiement: paiement, paiementFrais: paiementFrais, urssaf: urssaf, lignes: lignesOpCourantes.slice() };
       CHAMPS_CLIENT.forEach(function (cle) { nouvelle[cle] = extra[cle]; });
       ops.push(nouvelle);
     }
@@ -507,19 +552,22 @@
     remplirChampsClient(this.value);
   });
 
-  // Choisir une prestation du catalogue remplit le forfait HT
+  // Choisir une prestation du catalogue l'AJOUTE au forfait (cumul possible)
   document.getElementById("op-prestation").addEventListener("change", function () {
     var id = this.value;
     if (!id) return;
     var liste = prestationsPour(document.getElementById("op-client").value);
     for (var i = 0; i < liste.length; i++) {
-      if (liste[i].id === id) {
-        var f = document.getElementById("op-forfait");
-        if (f) f.value = liste[i].prix || "";
-        majCalculs();
-        break;
-      }
+      if (liste[i].id === id) { lignesAjouter(liste[i]); break; }
     }
+    this.value = ""; // prêt pour ajouter une autre prestation
+  });
+
+  // Retrait d'une ligne (✕ sur l'étiquette)
+  var contLignesOp = document.getElementById("liste-prestations-op");
+  if (contLignesOp) contLignesOp.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("button[data-retirer-ligne]") : null;
+    if (btn) lignesRetirer(parseInt(btn.getAttribute("data-retirer-ligne"), 10));
   });
 
   ["op-forfait", "op-frais"].forEach(function (id) {
@@ -632,6 +680,7 @@
       ops: opsTriees().map(function (op) {
         var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "", envoi: op.envoi || "", paiement: op.paiement || "", paiementFrais: op.paiementFrais || "", urssaf: op.urssaf || "" };
         if (op.num != null && op.num !== "") out.num = op.num; // numéro libre des OP hors année de l'agenda
+        if (op.lignes && op.lignes.length) out.lignes = op.lignes; // prestations ajoutées au forfait
         CHAMPS_CLIENT.forEach(function (cle) { out[cle] = op[cle] || ""; });
         return out;
       }),
