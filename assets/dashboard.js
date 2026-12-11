@@ -234,7 +234,7 @@
       items.map(kpiHtml).join("");
   }
 
-  function donut(conteneur, groupes, uniteEuro) {
+  function donut(conteneur, groupes, uniteEuro, etiquettes) {
     var el = document.getElementById(conteneur);
     if (!el) return;
     var liste = groupes.filter(function (g) { return g.value > 0; });
@@ -243,12 +243,15 @@
       return;
     }
     var total = liste.reduce(function (s, g) { return s + g.value; }, 0);
-    var rayon = 70, cx = 100, cy = 100, epaisseur = 36;
+    var rayon = 70, cx = 100, cy = 100, epaisseur = 36, vue = "0 0 200 200";
+    if (etiquettes) { rayon = 60; cx = 180; cy = 110; epaisseur = 38; vue = "0 0 360 220"; }
     var circonference = 2 * Math.PI * rayon;
     var cumul = 0;
+    var milieux = [];
     var arcs = liste.map(function (g, i) {
       var part = g.value / total;
       var longueur = part * circonference;
+      milieux.push((cumul + longueur / 2) / circonference * 360); // angle depuis le haut, sens horaire
       var arc = '<circle r="' + rayon + '" cx="' + cx + '" cy="' + cy + '" fill="none"' +
         ' stroke="' + COULEURS[i % COULEURS.length] + '" stroke-width="' + epaisseur + '"' +
         ' stroke-dasharray="' + longueur + ' ' + (circonference - longueur) + '"' +
@@ -256,15 +259,40 @@
       cumul += longueur;
       return arc;
     }).join("");
+    var cotes = "";
+    if (etiquettes) {
+      cotes = liste.map(function (g, i) {
+        var pourcent = Math.round((g.value / total) * 100);
+        var valeur = uniteEuro ? formaterEuro(g.value) : String(g.value);
+        var rad = (milieux[i] - 90) * Math.PI / 180;
+        var co = Math.cos(rad), si = Math.sin(rad);
+        var x1 = cx + (rayon + epaisseur / 2) * co, y1 = cy + (rayon + epaisseur / 2) * si;
+        var x2 = cx + (rayon + epaisseur / 2 + 9) * co, y2 = cy + (rayon + epaisseur / 2 + 9) * si;
+        var anchor = co >= 0 ? "start" : "end";
+        var tx = x2 + (co >= 0 ? 5 : -5);
+        var y0 = cy + si * (rayon + epaisseur / 2 + 16);
+        if (y0 < 14) y0 = 14;
+        if (y0 > 200) y0 = 200;
+        var detail = (g.nb != null) ? g.nb + ' OP · ' + formaterEuro(g.parOp) + '/OP' : pourcent + ' %';
+        return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#94a3b8" stroke-width="1"></line>' +
+          '<text x="' + tx.toFixed(1) + '" y="' + (y0 - 6).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" font-weight="700" fill="#0f172a">' + escapeHtml(g.label) + '</text>' +
+          '<text x="' + tx.toFixed(1) + '" y="' + (y0 + 5).toFixed(1) + '" text-anchor="' + anchor + '" font-size="9.5" font-weight="600" fill="#334155">' + escapeHtml(valeur + ' · ' + pourcent + ' %') + '</text>' +
+          '<text x="' + tx.toFixed(1) + '" y="' + (y0 + 15).toFixed(1) + '" text-anchor="' + anchor + '" font-size="8.5" fill="#64748b">' + escapeHtml(detail) + '</text>';
+      }).join("");
+    }
     var legende = '<ul class="legende">' + liste.map(function (g, i) {
       var pourcent = Math.round((g.value / total) * 100);
       var valeur = uniteEuro ? formaterEuro(g.value) : String(g.value);
-      var sup = (g.nb != null) ? ' · ' + g.nb + (g.nb > 1 ? ' OP' : ' OP') + ' · ' + formaterEuro(g.parOp) + '/OP' : '';
+      var sup = (g.nb != null) ? ' · ' + g.nb + ' OP · ' + formaterEuro(g.parOp) + '/OP' : '';
       return '<li><span class="pastille" style="background:' + COULEURS[i % COULEURS.length] + '"></span>' +
         '<span class="nom">' + escapeHtml(g.label) + '</span>' +
         '<span class="val">' + escapeHtml(valeur + sup) + ' · ' + pourcent + ' %</span></li>';
     }).join("") + '</ul>';
-    el.innerHTML = '<svg viewBox="0 0 200 200" role="img">' + arcs + '</svg>' + legende;
+    if (etiquettes) {
+      el.innerHTML = '<svg viewBox="' + vue + '" role="img" style="width:100%;max-width:380px;">' + arcs + cotes + '</svg>';
+    } else {
+      el.innerHTML = '<svg viewBox="0 0 200 200" role="img">' + arcs + '</svg>' + legende;
+    }
   }
 
   function majDonuts(ops) {
@@ -281,11 +309,11 @@
       var region = regionOp(op);
       parRegion[region] = (parRegion[region] || 0) + c.benefice;
     });
-    // Clients : avec nombre d'OP et bénéfice moyen par OP
+    // Clients : avec nombre d'OP et bénéfice moyen par OP, indications sur les tranches
     donut("donut-clients", Object.keys(parClient).map(function (k) {
       var nb = nbClient[k] || 0;
       return { label: k, value: parClient[k], nb: nb, parOp: nb ? parClient[k] / nb : 0 };
-    }), true);
+    }), true, true);
     donut("donut-regions", Object.keys(parRegion).map(function (k) {
       return { label: k, value: parRegion[k] };
     }), true);
