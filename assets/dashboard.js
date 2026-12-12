@@ -261,21 +261,39 @@
     }).join("");
     var cotes = "";
     if (etiquettes) {
-      cotes = liste.map(function (g, i) {
-        var pourcent = Math.round((g.value / total) * 100);
-        var valeur = uniteEuro ? formaterEuro(g.value) : String(g.value);
+      // Étiquettes espacées : à gauche et à droite, on écarte verticalement les
+      // libellés trop proches (26 px minimum) pour qu'ils ne se chevauchent plus
+      var ECAUX = 26, Y_MIN = 18, Y_MAX = 222;
+      var pos = liste.map(function (g, i) {
         var rad = (milieux[i] - 90) * Math.PI / 180;
         var co = Math.cos(rad), si = Math.sin(rad);
-        var x1 = cx + (rayon + epaisseur / 2) * co, y1 = cy + (rayon + epaisseur / 2) * si;
-        var x2 = cx + (rayon + epaisseur / 2 + 9) * co, y2 = cy + (rayon + epaisseur / 2 + 9) * si;
-        var anchor = co >= 0 ? "start" : "end";
-        var tx = x2 + (co >= 0 ? 5 : -5);
-        var y0 = cy + si * (rayon + epaisseur / 2 + 16);
-        if (y0 < 18) y0 = 18;
-        if (y0 > 222) y0 = 222;
-        return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#94a3b8" stroke-width="1"></line>' +
-          '<text x="' + tx.toFixed(1) + '" y="' + (y0 - 5).toFixed(1) + '" text-anchor="' + anchor + '" font-size="11.5" font-weight="700" fill="#0f172a">' + escapeHtml(g.label) + '</text>' +
-          '<text x="' + tx.toFixed(1) + '" y="' + (y0 + 7).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" font-weight="600" fill="#334155">' + escapeHtml(valeur + ' · ' + pourcent + ' %') + '</text>';
+        return { g: g, co: co, si: si,
+          x1: cx + (rayon + epaisseur / 2) * co, y1: cy + (rayon + epaisseur / 2) * si,
+          xCoude: cx + (co >= 0 ? 1 : -1) * (rayon + epaisseur / 2 + 9),
+          y: cy + si * (rayon + epaisseur / 2 + 16) };
+      });
+      [true, false].forEach(function (aDroite) {
+        var groupe = pos.filter(function (p) { return (p.co >= 0) === aDroite; });
+        groupe.sort(function (a, b) { return a.y - b.y; });
+        var k;
+        for (k = 1; k < groupe.length; k++) {
+          if (groupe[k].y < groupe[k - 1].y + ECAUX) groupe[k].y = groupe[k - 1].y + ECAUX;
+        }
+        for (k = groupe.length - 1; k >= 0; k--) {
+          var maxY = Y_MAX - (groupe.length - 1 - k) * ECAUX;
+          if (groupe[k].y > maxY) groupe[k].y = maxY;
+          if (k < groupe.length - 1 && groupe[k].y > groupe[k + 1].y - ECAUX) groupe[k].y = groupe[k + 1].y - ECAUX;
+          if (groupe[k].y < Y_MIN) groupe[k].y = Y_MIN;
+        }
+      });
+      cotes = pos.map(function (p) {
+        var pourcent = Math.round((p.g.value / total) * 100);
+        var valeur = uniteEuro ? formaterEuro(p.g.value) : String(p.g.value);
+        var anchor = p.co >= 0 ? "start" : "end";
+        var xTexte = p.xCoude + (p.co >= 0 ? 4 : -4);
+        return '<polyline points="' + p.x1.toFixed(1) + ',' + p.y1.toFixed(1) + ' ' + p.xCoude.toFixed(1) + ',' + p.y.toFixed(1) + ' ' + xTexte.toFixed(1) + ',' + p.y.toFixed(1) + '" fill="none" stroke="#94a3b8" stroke-width="1"></polyline>' +
+          '<text x="' + (xTexte + (p.co >= 0 ? 1 : -1)).toFixed(1) + '" y="' + (p.y - 5).toFixed(1) + '" text-anchor="' + anchor + '" font-size="11.5" font-weight="700" fill="#0f172a">' + escapeHtml(p.g.label) + '</text>' +
+          '<text x="' + (xTexte + (p.co >= 0 ? 1 : -1)).toFixed(1) + '" y="' + (p.y + 7).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" font-weight="600" fill="#334155">' + escapeHtml(valeur + ' · ' + pourcent + ' %') + '</text>';
       }).join("");
     }
     var legende = '<ul class="legende">' + liste.map(function (g, i) {
