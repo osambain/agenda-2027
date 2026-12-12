@@ -850,19 +850,31 @@ header.site .infos-connexion span {
   .verrou-carte { padding: 1.4rem 1rem; }
 
   /* Navigation unifiée compacte — mode burger */
-  .nav-unifie { padding: 0.35rem 0.4rem; gap: 0.2rem 0.25rem; margin-bottom: 0.55rem; flex-wrap: nowrap; }
+  .nav-unifie { padding: 0.35rem 0.4rem; gap: 0.2rem 0.25rem; margin-bottom: 0.55rem; }
   .nav-burger { display: inline-flex; align-items: center; }
   .nav-liens { display: none; gap: 0.05rem; }
+  .nav-unifie.nav-ouvert {
+    flex-wrap: wrap;
+  }
   .nav-unifie.nav-ouvert .nav-liens {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    flex-basis: 100%;
+    flex: 1 1 100%;
+    width: 100%;
     order: 3;
     border-top: 1px solid var(--bordure);
     padding-top: 0.35rem;
+    margin-top: 0.25rem;
   }
-  .nav-ouvert .nav-liens a { padding: 0.55rem 0.65rem; font-size: 0.9rem; }
+  .nav-unifie.nav-ouvert .nav-liens a {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.55rem 0.65rem;
+    font-size: 0.9rem;
+    white-space: normal;
+  }
   .nav-actions { gap: 0.05rem; }
   .nav-liens a,
   .nav-actions .btn,
