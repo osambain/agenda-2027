@@ -622,7 +622,9 @@
     var encaisse = 0;
     ops.forEach(function (op) {
       var c = calculsOp(op);
-      if (c && anneeDeSite(op.date)) encaisse += c.tva; // OP de 2027 uniquement
+      // TVA encaissée = OP réellement PAYÉES en 2027 (à la date de paiement) ;
+      // une OP simplement datée 2027 mais non payée n'est pas encore encaissée
+      if (c && op.paiement && anneeDeSite(op.paiement)) encaisse += c.tva;
     });
     var deductible = achatsTvaTotal();
     return { encaisse: encaisse, deductible: deductible, diff: encaisse - deductible };
@@ -640,7 +642,7 @@
     var t = tvaAnnee(ops);
     corps.innerHTML =
       '<tr><td>TVA Déductible (achats)</td><td>' + formaterEuro(t.deductible) + '</td></tr>' +
-      '<tr><td>TVA Encaissée (OP)</td><td>' + formaterEuro(t.encaisse) + '</td></tr>' +
+      '<tr><td>TVA Encaissée (OP payées)</td><td>' + formaterEuro(t.encaisse) + '</td></tr>' +
       '<tr class="ligne-auto"><td><strong>Différence (TVA à payer)</strong></td><td><strong data-tva-diff>' + formaterEuro(t.diff) + '</strong></td></tr>';
   }
 
