@@ -39,7 +39,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-12T06:30:13.025Z",
+  "dateMaj": "2026-12-12T12:00:29.821Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -83,7 +83,32 @@ window.AGENDA = {
       "lieu": "salle polyvalente de Villars les Dombes",
       "region": "Auvergne-Rhône-Alpes",
       "forfait": "775",
-      "frais": "300"
+      "frais": "238,74"
+    },
+    {
+      "id": "op-1797057032508",
+      "date": "2027-01-18",
+      "dateFin": "2027-01-22",
+      "facture": "",
+      "client": "Apprcraft",
+      "commentaire": "OP 06",
+      "envoi": "",
+      "paiement": "",
+      "paiementFrais": "",
+      "urssaf": "",
+      "lignes": [
+        {
+          "nom": "Forfait journée",
+          "prix": "400",
+          "coef": 4.5
+        }
+      ],
+      "societe": "Dassault Systemes",
+      "ville": "Monaco",
+      "lieu": "Grimaldi Forum",
+      "region": "PACA",
+      "forfait": "1800",
+      "frais": ""
     }
   ],
   "prestations": [
