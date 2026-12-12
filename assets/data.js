@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-12T13:20:52.473Z",
+  "dateMaj": "2026-12-12T13:22:29.461Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -64,7 +64,14 @@ window.AGENDA = {
         111,
         3064,
         1206,
-        2148
+        2148,
+        5161,
+        1657,
+        718,
+        994,
+        2163,
+        2908,
+        4417
       ],
       "2026": [
         1017,
