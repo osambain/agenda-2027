@@ -378,24 +378,16 @@
       var numCell = horsAnnee
         ? '<input type="text" class="cellule-edit num-libre" inputmode="numeric" data-id="' + escapeHtml(op.id) + '" value="' + escapeHtml(op.num != null ? op.num : "") + '" placeholder="n°" style="width:52px;text-align:center;">'
         : '<strong>' + (numeros[op.id] || "") + '</strong>';
-      return '<tr>' +
+      // Ligne entièrement cliquable : ouvre la fiche dans le formulaire au-dessus
+      return '<tr data-id="' + escapeHtml(op.id) + '" style="cursor:pointer;">' +
         '<td>' + numCell + '</td>' +
         '<td><span class="statut ' + st[1] + '">' + st[0] + '</span></td>' +
         '<td>' + escapeHtml(formaterDate(op.date)) + '</td>' +
-        '<td>' + escapeHtml(formaterDate(op.dateFin) || "—") + '</td>' +
         '<td>' + escapeHtml(op.client || "—") + '</td>' +
         '<td>' + escapeHtml(op.societe || "—") + '</td>' +
-        '<td>' + escapeHtml(op.ville || "—") + '</td>' +
         '<td>' + escapeHtml(op.forfait || "—") + '</td>' +
-        '<td>' + (op.lignes && op.lignes.length ? escapeHtml(op.lignes.map(function (l) {
-          var c = parseFloat(l.coef);
-          return (l.nom || "") + (!isNaN(c) && c !== 1 ? " × " + String(c).replace(".", ",") : "");
-        }).join(", ")) : "—") + '</td>' +
         '<td>' + escapeHtml(op.frais || "—") + '</td>' +
-        '<td>' + (calc ? escapeHtml(formaterEuro(calc.totalHt)) : "—") + '</td>' +
-        '<td>' + (calc ? escapeHtml(formaterEuro(calc.tva)) : "—") + '</td>' +
         '<td>' + (calc ? escapeHtml(formaterEuro(calc.montant)) : "—") + '</td>' +
-        '<td>' + (calc ? escapeHtml(formaterEuro(calc.charges)) : "—") + '</td>' +
         '<td><strong>' + (calc ? escapeHtml(formaterEuro(calc.benefice)) : "—") + '</strong></td>' +
         '<td>' + escapeHtml(op.facture || "à venir") + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.envoi) || "—") + '</td>' +
@@ -428,14 +420,22 @@
 
   tbody.addEventListener("click", function (e) {
     var bouton = e.target.closest("button[data-action]");
-    if (!bouton) return;
-    var id = bouton.getAttribute("data-id");
+    var id = null;
+    if (bouton) {
+      id = bouton.getAttribute("data-id");
+    } else {
+      // Clic n'importe où sur la ligne (sauf champ n° libre) : ouvrir la fiche
+      if (e.target.closest && e.target.closest("input.num-libre")) return;
+      var tr = e.target.closest ? e.target.closest("tr[data-id]") : null;
+      if (!tr) return;
+      id = tr.getAttribute("data-id");
+    }
     var ops = opsCourantes();
     var op = null;
     for (var i = 0; i < ops.length; i++) { if (ops[i].id === id) { op = ops[i]; break; } }
     if (!op) return;
 
-    if (bouton.getAttribute("data-action") === "supprimer") {
+    if (bouton && bouton.getAttribute("data-action") === "supprimer") {
       if (!confirm("Supprimer cette OP ?\n\nLa numérotation des OP suivantes sera recalculée.")) return;
       enregistrerOps(ops.filter(function (o) { return o.id !== id; }));
       try {
