@@ -26,7 +26,9 @@
     var courante = pageCourante();
     var nav = document.createElement("nav");
     nav.className = "nav-unifie";
-    var html = '<div class="nav-liens">';
+    // Burger : visible uniquement sur mobile (CSS) ; ouvre/ferme la liste des pages
+    var html = '<button type="button" class="nav-burger" aria-label="Ouvrir le menu" aria-expanded="false">\u2630</button>';
+    html += '<div class="nav-liens">';
     PAGES.forEach(function (p) {
       html += '<a href="' + p.href + '"' +
         (p.href === courante ? ' class="actif" aria-current="page"' : '') +
@@ -45,6 +47,16 @@
       if (!main || main.querySelector(".nav-unifie")) return;
       var nav = construire();
       main.insertBefore(nav, main.firstChild);
+      // Menu burger (mobile) : replie/déplie la liste des pages
+      var burger = nav.querySelector(".nav-burger");
+      if (burger) {
+        burger.addEventListener("click", function () {
+          var ouvert = nav.classList.toggle("nav-ouvert");
+          burger.textContent = ouvert ? "\u2715" : "\u2630";
+          burger.setAttribute("aria-label", ouvert ? "Fermer le menu" : "Ouvrir le menu");
+          burger.setAttribute("aria-expanded", ouvert ? "true" : "false");
+        });
+      }
       // Remonte les boutons d'action de la page dans la barre (à droite).
       var actions = nav.querySelector(".nav-actions");
       if (actions) {

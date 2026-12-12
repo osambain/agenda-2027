@@ -793,6 +793,19 @@ header.site .infos-connexion span {
   font-weight: 600;
 }
 .nav-actions { display: flex; align-items: center; gap: 0.15rem; margin-left: auto; }
+/* Bouton burger : caché sur desktop, affiché sur mobile (media query plus bas) */
+.nav-burger {
+  display: none;
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0.3rem 0.55rem;
+  border-radius: 8px;
+  color: #374151;
+  cursor: pointer;
+}
+.nav-burger:hover { background: #f3f4f6; }
 /* Boutons d'action remontés dans la barre : même forme que les liens du menu */
 .nav-actions .btn,
 .nav-actions button {
@@ -836,9 +849,21 @@ header.site .infos-connexion span {
   .panneau h2 { font-size: 1.02rem; }
   .verrou-carte { padding: 1.4rem 1rem; }
 
-  /* Navigation unifiée compacte */
-  .nav-unifie { padding: 0.35rem 0.4rem; gap: 0.2rem 0.25rem; margin-bottom: 0.55rem; }
-  .nav-liens { gap: 0.05rem; }
+  /* Navigation unifiée compacte — mode burger */
+  .nav-unifie { padding: 0.35rem 0.4rem; gap: 0.2rem 0.25rem; margin-bottom: 0.55rem; flex-wrap: nowrap; }
+  .nav-burger { display: inline-flex; align-items: center; }
+  .nav-liens { display: none; gap: 0.05rem; }
+  .nav-unifie.nav-ouvert .nav-liens {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-basis: 100%;
+    order: 3;
+    border-top: 1px solid var(--bordure);
+    padding-top: 0.35rem;
+  }
+  .nav-ouvert .nav-liens a { padding: 0.55rem 0.65rem; font-size: 0.9rem; }
+  .nav-actions { gap: 0.05rem; }
   .nav-liens a,
   .nav-actions .btn,
   .nav-actions button { padding: 0.32rem 0.45rem; font-size: 0.78rem; }
