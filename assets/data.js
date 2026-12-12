@@ -1,14 +1,45 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PRESTATIONS
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-12T12:02:13.466Z",
+  "dateMaj": "2026-12-12T12:13:38.483Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -42,18 +73,34 @@ window.AGENDA = {
       "facture": "F-2026121118",
       "client": "Quizzbox",
       "commentaire": "OP 01",
-      "envoi": "",
+      "envoi": "2026-12-12",
       "paiement": "",
       "paiementFrais": "",
       "urssaf": "",
       "num": 50,
+      "lignes": [
+        {
+          "nom": "Forfait Préparation et prestation Présentiel",
+          "prix": "525",
+          "coef": 1
+        },
+        {
+          "nom": "Trajet à J-1 ou J+1",
+          "prix": "100",
+          "coef": 1
+        },
+        {
+          "nom": "Forfait KM 501 à 1000 km aller-retour",
+          "prix": "150",
+          "coef": 1
+        }
+      ],
       "societe": "SIEA",
       "ville": "Bourg-en-Bresse",
       "lieu": "salle polyvalente de Villars les Dombes",
       "region": "Auvergne-Rhône-Alpes",
       "forfait": "775",
-      "frais": "238,74",
-      "lignes": []
+      "frais": "238,74"
     },
     {
       "id": "op-1797057032508",
@@ -78,44 +125,6 @@ window.AGENDA = {
       "lieu": "Grimaldi Forum",
       "region": "PACA",
       "forfait": "1800",
-      "frais": ""
-    }
-  ],
-  "clients": [
-    {
-      "nom": "Netkin",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": ""
-    },
-    {
-      "nom": "Quizzbox",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": ""
-    },
-    {
-      "nom": "Apprcraft",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": ""
-    },
-    {
-      "nom": "Bewi",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
       "frais": ""
     }
   ],
@@ -155,37 +164,50 @@ window.AGENDA = {
       "client": "Quizzbox",
       "nom": "Trajet à J-1 ou J+1",
       "prix": "100"
+    },
+    {
+      "id": "pr-1797076947768",
+      "client": "Quizzbox",
+      "nom": "Forfait KM 501 à 1000 km aller-retour",
+      "prix": "150"
     }
   ],
-  "achats": [],
-  "charges": [
+  "clients": [
     {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
+      "nom": "Netkin",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": ""
     },
     {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
+      "nom": "Quizzbox",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": ""
     },
     {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
+      "nom": "Apprcraft",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": ""
     },
     {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
+      "nom": "Bewi",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": ""
     }
   ],
   "evenements": [
