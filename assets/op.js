@@ -447,6 +447,15 @@
       return;
     }
 
+    ouvrirFiche(id);
+  });
+
+  // Ouvre une OP dans le formulaire (bouton ✏️ ou arrivée depuis le planning)
+  function ouvrirFiche(id) {
+    var ops = opsCourantes();
+    var op = null;
+    for (var i = 0; i < ops.length; i++) { if (ops[i].id === id) { op = ops[i]; break; } }
+    if (!op) return false;
     document.getElementById("op-id").value = op.id;
     document.getElementById("op-date").value = op.date || "";
     document.getElementById("op-datefin").value = op.dateFin || "";
@@ -471,7 +480,8 @@
     var numerosTitre = numerosOps();
     document.getElementById("titre-formulaire").textContent = "Modifier l'OP n° " + (numerosTitre[op.id] != null ? numerosTitre[op.id] : "");
     window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+    return true;
+  }
 
   // ===== Alerte chevauchement OP / Option ou Perso =====
 
@@ -844,4 +854,11 @@
   majUrssaf();
   majCalculs();
   renderTable();
+
+  // Arrivée depuis le planning (clic sur une OP) : ouvrir la fiche demandée
+  try {
+    var paramsFiche = new URLSearchParams(window.location.search);
+    var idFiche = paramsFiche.get("op");
+    if (idFiche) ouvrirFiche(idFiche);
+  } catch (e) { /* ignore */ }
 })();

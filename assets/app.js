@@ -460,7 +460,8 @@
 
       if (evId) {
         if (evId.indexOf("op:") === 0) {
-          window.open("op.html", "_blank");
+          // Clic sur une OP : ouvrir directement sa fiche dans Fiches OP
+          window.open("op.html?op=" + encodeURIComponent(evId.slice(3)), "_blank");
           return;
         }
         if (!confirm("Supprimer l'événement du " + date + " ?")) return;
