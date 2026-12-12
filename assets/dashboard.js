@@ -160,19 +160,37 @@
   // - Facturé : OP dont la facture est envoyée, au mois de l'envoi
   // - Payé    : OP payées, au mois du paiement
   function caParStatut(ops) {
+    // CA = forfait HT uniquement ; les frais de déplacement (remboursés) n'en font pas partie
     var prevu = [0], facture = [0], paye = [0];
     for (var i = 1; i <= 12; i++) { prevu.push(0); facture.push(0); paye.push(0); }
     ops.forEach(function (op) {
-      var c = calculsOp(op);
-      if (!c) return;
+      var ca = parserMontant(op.forfait);
+      if (ca == null) return;
       var mp = parseInt(String(op.date || "").slice(5, 7), 10);
-      if (mp >= 1 && mp <= 12 && anneeDeSite(op.date)) prevu[mp] += c.montant;
+      if (mp >= 1 && mp <= 12 && anneeDeSite(op.date)) prevu[mp] += ca;
       var me = moisDe(op.envoi);
-      if (me && anneeDeSite(op.envoi)) facture[me] += c.montant;
+      if (me && anneeDeSite(op.envoi)) facture[me] += ca;
       var my = moisDe(op.paiement);
-      if (my && anneeDeSite(op.paiement)) paye[my] += c.montant;
+      if (my && anneeDeSite(op.paiement)) paye[my] += ca;
     });
     return { prevu: prevu, facture: facture, paye: paye };
+  }
+
+  // Report : OP des années précédentes payées dans l'année de l'agenda (ex. facture 2026 payée en 2027)
+  function reportAnneePrecedente(ops) {
+    var parMois = [0], total = 0;
+    for (var i = 1; i <= 12; i++) parMois.push(0);
+    var annee = (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
+    ops.forEach(function (op) {
+      if (!op.paiement || !anneeDeSite(op.paiement)) return;
+      var anOp = parseInt(String(op.date || "").slice(0, 4), 10) || 0;
+      if (!anOp || anOp >= annee) return;
+      var ca = parserMontant(op.forfait) || 0;
+      var my = moisDe(op.paiement);
+      if (my) parMois[my] += ca;
+      total += ca;
+    });
+    return { parMois: parMois, total: total };
   }
 
   function somme12(t) { var s = 0; for (var i = 1; i <= 12; i++) s += t[i]; return s; }
@@ -209,11 +227,15 @@
     }
     // Deux carrés jumeaux : mois en cours + moyenne mensuelle sur l'année (mêmes indicateurs, même ordre)
     var bs = caParStatut(ops);
+    var rep = reportAnneePrecedente(ops);
     var annee = (window.AGENDA && window.AGENDA.annee) || 2027;
+    var libReport = "dont report " + (annee - 1) + " : " + formaterEuro(rep.parMois[m]);
+    var libReportTotal = "dont report " + (annee - 1) + " : " + formaterEuro(rep.total);
     var cartesMois = [
       ["CA Prévu", formaterEuro(bs.prevu[m])],
       ["CA Facturé", formaterEuro(bs.facture[m])],
-      ["CA Payé", formaterEuro(bs.paye[m])],
+      // Report affiché sous CA Payé quand des OP d'avant 2027 sont payées en 2027
+      ["CA Payé", formaterEuro(bs.paye[m]), null, rep.parMois[m] ? libReport : null],
       ["Charges pro du mois", formaterEuro(chargesDuMois(m))],
       // Fond vert dès que le salaire mensuel atteint 2 500 €
       ["Salaire Mensuel", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
@@ -221,7 +243,7 @@
     var cartesMoyenne = [
       ["CA Prévu", formaterEuro(somme12(bs.prevu) / 12)],
       ["CA Facturé", formaterEuro(somme12(bs.facture) / 12)],
-      ["CA Payé", formaterEuro(somme12(bs.paye) / 12)],
+      ["CA Payé", formaterEuro(somme12(bs.paye) / 12), null, rep.total ? libReportTotal : null],
       ["Charges pro", formaterEuro(chargesTotalAnnee() / 12)],
       ["Salaire Moyen / mois", formaterEuro(salaireMoyen), (salaireMoyen >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
     ];
