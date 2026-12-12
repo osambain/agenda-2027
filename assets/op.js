@@ -385,12 +385,10 @@
         '<td>' + escapeHtml(formaterDate(op.date)) + '</td>' +
         '<td>' + escapeHtml(op.client || "—") + '</td>' +
         '<td>' + escapeHtml(op.societe || "—") + '</td>' +
-        '<td>' + escapeHtml(op.forfait || "—") + '</td>' +
-        '<td>' + escapeHtml(op.frais || "—") + '</td>' +
+        '<td>' + (op.forfait ? escapeHtml(op.forfait) + " €" : "—") + '</td>' +
+        '<td>' + (op.frais ? escapeHtml(op.frais) + " €" : "—") + '</td>' +
         '<td>' + (calc ? escapeHtml(formaterEuro(calc.montant)) : "—") + '</td>' +
         '<td><strong>' + (calc ? escapeHtml(formaterEuro(calc.benefice)) : "—") + '</strong></td>' +
-        '<td>' + escapeHtml(op.facture || "à venir") + '</td>' +
-        '<td>' + escapeHtml(formaterDate(op.envoi) || "—") + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.paiement) || "—") + '</td>' +
         '<td>' + escapeHtml(formaterDate(op.paiementFrais) || "—") + '</td>' +
         '<td class="actions">' +
