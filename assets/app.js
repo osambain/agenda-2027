@@ -460,8 +460,8 @@
 
       if (evId) {
         if (evId.indexOf("op:") === 0) {
-          // Clic sur une OP : ouvrir directement sa fiche dans Fiches OP
-          window.open("op.html?op=" + encodeURIComponent(evId.slice(3)), "_blank");
+          // Clic sur une OP : ouvrir directement sa fiche dans Fiches OP (même onglet)
+          window.location.href = "op.html?op=" + encodeURIComponent(evId.slice(3));
           return;
         }
         if (!confirm("Supprimer l'événement du " + date + " ?")) return;
@@ -512,9 +512,7 @@
         return;
       }
       if (categorie === "op") {
-        window.open("op.html?date=" + encodeURIComponent(date), "_blank");
-        document.getElementById("fr-titre").value = "";
-        document.getElementById("fr-datefin").value = "";
+        window.location.href = "op.html?date=" + encodeURIComponent(date);
         return;
       }
       var ajouts = ajoutsLocaux();
