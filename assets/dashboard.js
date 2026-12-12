@@ -779,7 +779,7 @@
     maxV = maxV * 1.08;
     if (minV < 0) minV = minV * 1.08;
     var plage = maxV - minV;
-    var L = 84, R = 620, T = 14, B = 226; // zone d'étiquettes à gauche (jusqu'à L-8), tracé décalé de 16 px
+    var L = 90, R = 620, T = 16, B = 300; // zone d'étiquettes à gauche (jusqu'à L-8), tracé décalé de 16 px
     function x(i) { return L + 16 + (R - L - 32) * (i / 11); }
     function y(v) { return B - (B - T) * ((v - minV) / plage); }
     // Échelle « ronde » : gradulations à des valeurs rondes et régulièrement espacées
@@ -802,14 +802,14 @@
       if (vv === 0) continue; // zéro tracé à part
       var yy = y(vv).toFixed(1);
       grille += '<line x1="' + L + '" y1="' + yy + '" x2="' + R + '" y2="' + yy + '" stroke="#e2e8f0"></line>' +
-        '<text x="' + (L - 8) + '" y="' + (Number(yy) + 3) + '" text-anchor="end" font-size="10" fill="#64748b">' + libelle(vv) + '</text>';
+        '<text x="' + (L - 8) + '" y="' + (Number(yy) + 4) + '" text-anchor="end" font-size="12.5" fill="#64748b">' + libelle(vv) + '</text>';
     }
     // Ligne zéro toujours visible avec son étiquette « 0 »
     var yz = y(0);
     grille += '<line x1="' + L + '" y1="' + yz.toFixed(1) + '" x2="' + R + '" y2="' + yz.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4"></line>' +
-      '<text x="' + (L - 8) + '" y="' + (yz + 3).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="bold" fill="#334155">0</text>';
+      '<text x="' + (L - 8) + '" y="' + (yz + 4).toFixed(1) + '" text-anchor="end" font-size="12.5" font-weight="bold" fill="#334155">0</text>';
     var moisTxt = MOIS_COURTS.map(function (nom, i) {
-      return '<text x="' + x(i).toFixed(1) + '" y="' + (B + 14) + '" text-anchor="middle" font-size="9" fill="#64748b">' + nom + '</text>';
+      return '<text x="' + x(i).toFixed(1) + '" y="' + (B + 20) + '" text-anchor="middle" font-size="11" fill="#64748b">' + nom + '</text>';
     }).join("");
     function moyenneSerie(vals) {
       var sum = 0, cnt = 0;
@@ -837,12 +837,12 @@
         // Ligne pointillée de la moyenne de l'année (sauf si masquée)
         var moy = moyenneSerie(s.vals);
         if (moy != null && !s.sansMoyenne) {
-          dessin += '<line x1="' + L + '" y1="' + y(moy).toFixed(1) + '" x2="' + R + '" y2="' + y(moy).toFixed(1) + '" stroke="' + s.couleur + '" stroke-width="1.6" stroke-dasharray="5 4"></line>';
+          dessin += '<line x1="' + L + '" y1="' + y(moy).toFixed(1) + '" x2="' + R + '" y2="' + y(moy).toFixed(1) + '" stroke="' + s.couleur + '" stroke-width="2" stroke-dasharray="6 5"></line>';
         }
         return dessin;
       }
       var pts = s.vals.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" ");
-      return '<polyline points="' + pts + '" fill="none" stroke="' + s.couleur + '" stroke-width="2.2" stroke-linejoin="round"></polyline>';
+      return '<polyline points="' + pts + '" fill="none" stroke="' + s.couleur + '" stroke-width="2.8" stroke-linejoin="round"></polyline>';
     }).join("");
     var legende = '<div class="legende-courbes">' + series.map(function (s) {
       var sup = "";
@@ -852,7 +852,7 @@
       }
       return '<span><span class="trait" style="background:' + s.couleur + '"></span>' + s.nom + sup + '</span>';
     }).join("") + '</div>';
-    el.innerHTML = legende + '<svg viewBox="0 0 640 250" role="img">' + grille + moisTxt + lignes + '</svg>';
+    el.innerHTML = legende + '<svg viewBox="0 0 640 340" role="img">' + grille + moisTxt + lignes + '</svg>';
   }
 
   function majPaiements(ops) {

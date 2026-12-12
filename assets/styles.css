@@ -508,7 +508,7 @@ button,
 @media (max-width: 900px) { .tableaux-trois { grid-template-columns: 1fr; } }
 .titre-donut { text-align: center; font-weight: 600; font-size: .95rem; color: #0f172a; margin-bottom: 6px; }
 .courbe-paiements svg { width: 100%; height: auto; display: block; }
-.legende-courbes { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; font-size: .78rem; color: #334155; }
+.legende-courbes { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; font-size: .95rem; color: #334155; }
 .legende-courbes .trait { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 .graph-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
