@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-12T14:27:06.309Z",
+  "dateMaj": "2026-12-12T14:27:50.808Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -195,6 +195,18 @@ window.AGENDA = {
       "client": "Quizzbox",
       "nom": "Forfait KM jusqu’à 100 km aller-retour",
       "prix": "0,67"
+    },
+    {
+      "id": "pr-1797085642754",
+      "client": "Netkin",
+      "nom": "Forfait Préparation OP",
+      "prix": "200"
+    },
+    {
+      "id": "pr-1797085650660",
+      "client": "Apprcraft",
+      "nom": "Forfait Préparation OP",
+      "prix": "200"
     }
   ],
   "achats": [],
