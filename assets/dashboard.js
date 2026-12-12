@@ -84,6 +84,11 @@
     return n.toFixed(2).replace(".", ",") + " €";
   }
 
+  /* Euro arrondi à l'unité supérieure, sans décimales (salaire mensuel, camemberts) */
+  function formaterEuroEntier(n) {
+    return Math.ceil(n) + " €";
+  }
+
   function formaterDate(d) {
     var p = String(d || "").split("-");
     return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : (d || "");
@@ -238,14 +243,14 @@
       ["CA Payé", formaterEuro(bs.paye[m]), null, rep.parMois[m] ? libReport : null],
       ["Charges pro du mois", formaterEuro(chargesDuMois(m))],
       // Fond vert dès que le salaire mensuel atteint 2 500 €
-      ["Salaire Mensuel", formaterEuro(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
+      ["Salaire Mensuel", formaterEuroEntier(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
     ];
     var cartesMoyenne = [
       ["CA Prévu", formaterEuro(somme12(bs.prevu) / 12)],
       ["CA Facturé", formaterEuro(somme12(bs.facture) / 12)],
       ["CA Payé", formaterEuro(somme12(bs.paye) / 12), null, rep.total ? libReportTotal : null],
       ["Charges pro", formaterEuro(chargesTotalAnnee() / 12)],
-      ["Salaire Moyen / mois", formaterEuro(salaireMoyen), (salaireMoyen >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
+      ["Salaire Moyen / mois", formaterEuroEntier(salaireMoyen), (salaireMoyen >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
     ];
     function grp(cartes, legende) {
       return '<div class="kpi-groupe"><div class="kpi-legende">' + escapeHtml(legende) + '</div>' + cartes.map(kpiHtml).join("") + '</div>';
@@ -310,7 +315,7 @@
       });
       cotes = pos.map(function (p) {
         var pourcent = Math.round((p.g.value / total) * 100);
-        var valeur = uniteEuro ? formaterEuro(p.g.value) : String(p.g.value);
+        var valeur = uniteEuro ? formaterEuroEntier(p.g.value) : String(p.g.value);
         var anchor = p.co >= 0 ? "start" : "end";
         var xTexte = p.xCoude + (p.co >= 0 ? 4 : -4);
         return '<polyline points="' + p.x1.toFixed(1) + ',' + p.y1.toFixed(1) + ' ' + p.xCoude.toFixed(1) + ',' + p.y.toFixed(1) + ' ' + xTexte.toFixed(1) + ',' + p.y.toFixed(1) + '" fill="none" stroke="#94a3b8" stroke-width="1"></polyline>' +
@@ -320,8 +325,8 @@
     }
     var legende = '<ul class="legende">' + liste.map(function (g, i) {
       var pourcent = Math.round((g.value / total) * 100);
-      var valeur = uniteEuro ? formaterEuro(g.value) : String(g.value);
-      var sup = (g.nb != null) ? ' · ' + g.nb + ' OP · ' + formaterEuro(g.parOp) + '/OP' : '';
+      var valeur = uniteEuro ? formaterEuroEntier(g.value) : String(g.value);
+      var sup = (g.nb != null) ? ' · ' + g.nb + ' OP · ' + formaterEuroEntier(g.parOp) + '/OP' : '';
       return '<li><span class="pastille" style="background:' + COULEURS[i % COULEURS.length] + '"></span>' +
         '<span class="nom">' + escapeHtml(g.label) + '</span>' +
         '<span class="val">' + escapeHtml(valeur + sup) + ' · ' + pourcent + ' %</span></li>';
@@ -890,7 +895,7 @@
       var sup = "";
       if (s.barres && !s.sansMoyenne) {
         var moy = moyenneSerie(s.vals);
-        if (moy != null) sup = " (moy. " + formaterEuro(moy) + ")";
+        if (moy != null) sup = " (moy. " + formaterEuroEntier(moy) + ")";
       }
       return '<span><span class="trait" style="background:' + s.couleur + '"></span>' + s.nom + sup + '</span>';
     }).join("") + '</div>';
