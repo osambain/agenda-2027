@@ -816,16 +816,23 @@
       vals.forEach(function (v) { if (v != null) { sum += v; cnt++; } });
       return cnt ? sum / cnt : null;
     }
+    // Barres des années en comparaison : côte à côte (pas superposées)
+    var seriesBarres = series.filter(function (s) { return s.barres; });
+    var idxBarres = 0;
     var lignes = series.map(function (s) {
       if (s.barres) {
-        // Histogramme : une barre par mois, depuis la ligne zéro
-        var y0 = y(0), bw = (R - L - 32) / 11 * 0.55;
+        // Histogramme : une barre par mois, depuis la ligne zéro ; décalée
+        // à gauche/droite quand plusieurs années sont en barres
+        var y0 = y(0), bwTotal = (R - L - 32) / 11 * 0.55;
+        var bw = seriesBarres.length > 1 ? bwTotal / seriesBarres.length : bwTotal;
+        var decal = seriesBarres.length > 1 ? (idxBarres - (seriesBarres.length - 1) / 2) * bw : 0;
+        idxBarres++;
         var dessin = s.vals.map(function (v, i) {
           if (v == null) return "";
           var yv = y(v);
           var top = Math.min(y0, yv), h = Math.abs(yv - y0);
           if (h < 1) h = 1;
-          return '<rect x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + s.couleur + '" opacity="0.75" rx="2"></rect>';
+          return '<rect x="' + (x(i) + decal - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + s.couleur + '" opacity="0.75" rx="2"></rect>';
         }).join("");
         // Ligne pointillée de la moyenne de l'année (sauf si masquée)
         var moy = moyenneSerie(s.vals);
@@ -854,8 +861,8 @@
     var hist = paiementsHistCourants();
     var series = [{ nom: "2027", couleur: "#15803d", vals: salaire2027(ops) }];
     if (hist["2026"].some(function (v) { return v != null; })) series.unshift({ nom: "2026", couleur: "#b45309", vals: hist["2026"].slice(), barres: true });
-    // 2025 : bargraphe, sans ligne de moyenne
-    if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: hist["2025"].slice(), barres: true, sansMoyenne: true });
+    // 2025 : bargraphe avec sa courbe de moyenne
+    if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: hist["2025"].slice(), barres: true });
     courbePaiements(el, series);
   }
 
@@ -864,7 +871,9 @@
     var corps = document.getElementById("tbody-paiements");
     if (!tetes || !corps) return;
     tetes.innerHTML = '<tr><th>Salaire du mois</th>' + MOIS_COURTS.map(function (n) { return '<th>' + n + '</th>'; }).join("") + '<th>Total</th></tr>';
-    corps.innerHTML = PAIEMENTS_ANNEES.map(function (an) {
+    // 2025 : saisie masquée (les valeurs saisies avant sont conservées pour la courbe)
+    var ANNEES_VISIBLES = PAIEMENTS_ANNEES.filter(function (an) { return an !== "2025"; });
+    corps.innerHTML = ANNEES_VISIBLES.map(function (an) {
       return '<tr><td><strong>' + an + '</strong></td>' + MOIS_COURTS.map(function (n, i) {
         return '<td><input type="text" class="cellule-edit" inputmode="decimal" data-an="' + an + '" data-mois="' + i + '" placeholder="—"></td>';
       }).join("") + '<td data-total="' + an + '">—</td></tr>';
@@ -890,7 +899,7 @@
     });
     // Pré-remplissage depuis les données publiées
     var hist = paiementsHistCourants();
-    PAIEMENTS_ANNEES.forEach(function (an) {
+    ANNEES_VISIBLES.forEach(function (an) {
       var somme = 0;
       hist[an].forEach(function (v, i) {
         var inp = corps.querySelector('[data-an="' + an + '"][data-mois="' + i + '"]');
