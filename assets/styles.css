@@ -262,6 +262,7 @@ body:not(.admin-mode) .aide { display: none; }
 h3.clic { cursor: pointer; user-select: none; }
 h3.clic:hover { filter: brightness(1.15); }
 .jour-ligne {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -270,6 +271,31 @@ h3.clic:hover { filter: brightness(1.15); }
   border-top: 1px solid #eef2f7;
   min-height: 1.7em;
   line-height: 1.3;
+}
+/* Bande des vacances scolaires (zone Paris) le long des jours concernés */
+.jour-ligne.vacances::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #f59e0b;
+}
+.legende-vacances {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.8rem 0 0;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+.pastille-vacances {
+  display: inline-block;
+  width: 4px;
+  height: 0.9em;
+  border-radius: 2px;
+  background: #f59e0b;
 }
 .jour-ligne .jr {
   font-weight: 700;
@@ -302,6 +328,8 @@ h3.clic:hover { filter: brightness(1.15); }
   background: var(--ev, var(--bleu));
   color: #fff;
   font-weight: 600;
+  border-left: none;
+  padding-left: 0.45rem;
 }
 .jour-ligne.evenement .jr,
 .jour-ligne.evenement .num {

@@ -8,6 +8,24 @@
 
   var JOURS = ["DI", "LU", "MA", "ME", "JE", "VE", "SA"];
 
+  /* Vacances scolaires zone C (Paris) — calendrier officiel 2026-2027 (arrêté du 22 octobre 2025).
+     Le départ a lieu après la classe le 1er jour indiqué, la reprise le matin du jour de fin + 1. */
+  var VACANCES_SCOLAIRES = [
+    { debut: "2027-01-01", fin: "2027-01-03", nom: "Vacances de Noël" },
+    { debut: "2027-02-06", fin: "2027-02-21", nom: "Vacances d'hiver" },
+    { debut: "2027-04-03", fin: "2027-04-18", nom: "Vacances de printemps" },
+    { debut: "2027-05-07", fin: "2027-05-07", nom: "Pont de l'Ascension" },
+    { debut: "2027-07-03", fin: "2027-12-31", nom: "Grandes vacances" }
+  ];
+
+  function vacancesPour(iso) {
+    for (var i = 0; i < VACANCES_SCOLAIRES.length; i++) {
+      var v = VACANCES_SCOLAIRES[i];
+      if (iso >= v.debut && iso <= v.fin) return v;
+    }
+    return null;
+  }
+
   var COULEURS_MOIS = [
     "#243b6b", "#5b3a6e", "#1f4e79", "#2e6153", "#6b4226", "#4a4a72",
     "#155e63", "#6e3a52", "#3a5a40", "#5a4632", "#43385f", "#5f3636"
@@ -299,6 +317,8 @@
             (j < 10 ? "0" + j : j);
           var abrev = abregeJour(data.annee, m, j);
           var weekend = (abrev === "SA" || abrev === "DI") ? " weekend" : "";
+          var vacances = vacancesPour(iso);
+          var classeVac = vacances ? " vacances" : "";
           var evs = parDate[iso];
 
           if (evs && evs.length) {
@@ -312,15 +332,21 @@
             var action = ev.id && ev.id.indexOf("op:") === 0
               ? "cliquer pour ouvrir la fiche OP"
               : "cliquer pour supprimer";
-            html += '<div class="jour-ligne evenement clic" style="--ev:' + couleurEv + '" data-date="' + iso + '"' +
-              ' data-ev-id="' + escapeHtml(ev.id) + '" title="' + escapeHtml(infobulle) + ' — ' + action + '">' +
+            var infobulleCompl = vacances
+              ? "Vacances scolaires (zone Paris) : " + vacances.nom + " — " + infobulle + " — " + action
+              : infobulle + " — " + action;
+            html += '<div class="jour-ligne evenement clic' + classeVac + '" style="--ev:' + couleurEv + '" data-date="' + iso + '"' +
+              ' data-ev-id="' + escapeHtml(ev.id) + '" title="' + escapeHtml(infobulleCompl) + '">' +
               '<span class="jr">' + abrev + '</span>' +
               '<span class="num">' + j + '</span>' +
               '<span class="txt">' + escapeHtml(texte) + '</span>' +
               '</div>';
           } else {
-            html += '<div class="jour-ligne' + weekend + ' clic" data-date="' + iso + '"' +
-              ' title="Cliquer pour ajouter un événement le ' + j + '/' + m + '">' +
+            var titreJour = vacances
+              ? "Vacances scolaires (zone Paris) : " + vacances.nom + " — cliquer pour ajouter un événement le " + j + "/" + m
+              : "Cliquer pour ajouter un événement le " + j + "/" + m;
+            html += '<div class="jour-ligne' + classeVac + weekend + ' clic" data-date="' + iso + '"' +
+              ' title="' + escapeHtml(titreJour) + '">' +
               '<span class="jr">' + abrev + '</span>' +
               '<span class="num">' + j + '</span>' +
               '<span class="txt"></span>' +
