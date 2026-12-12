@@ -1,45 +1,14 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PRESTATIONS
 // =====================================================================
 
 window.AGENDA = {
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
-  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-12T12:01:44.023Z",
+  "dateMaj": "2026-12-12T12:02:13.466Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -83,7 +52,8 @@ window.AGENDA = {
       "lieu": "salle polyvalente de Villars les Dombes",
       "region": "Auvergne-Rhône-Alpes",
       "forfait": "775",
-      "frais": "238,74"
+      "frais": "238,74",
+      "lignes": []
     },
     {
       "id": "op-1797057032508",
@@ -109,38 +79,6 @@ window.AGENDA = {
       "region": "PACA",
       "forfait": "1800",
       "frais": ""
-    }
-  ],
-  "prestations": [
-    {
-      "id": "pr-1797027449998",
-      "client": "Apprcraft",
-      "nom": "Forfait journée",
-      "prix": "400"
-    },
-    {
-      "id": "pr-1797027460714",
-      "client": "Netkin",
-      "nom": "Forfait journée",
-      "prix": "400"
-    },
-    {
-      "id": "pr-1797027470043",
-      "client": "Netkin",
-      "nom": "Forfait journée longue",
-      "prix": "500"
-    },
-    {
-      "id": "pr-1797028159148",
-      "client": "Quizzbox",
-      "nom": "Forfait Préparation et prestation Online",
-      "prix": "400"
-    },
-    {
-      "id": "pr-1797028185329",
-      "client": "Quizzbox",
-      "nom": "Forfait Préparation et prestation Présentiel",
-      "prix": "525"
     }
   ],
   "clients": [
@@ -179,6 +117,75 @@ window.AGENDA = {
       "region": "",
       "forfait": "",
       "frais": ""
+    }
+  ],
+  "prestations": [
+    {
+      "id": "pr-1797027449998",
+      "client": "Apprcraft",
+      "nom": "Forfait journée",
+      "prix": "400"
+    },
+    {
+      "id": "pr-1797027460714",
+      "client": "Netkin",
+      "nom": "Forfait journée",
+      "prix": "400"
+    },
+    {
+      "id": "pr-1797027470043",
+      "client": "Netkin",
+      "nom": "Forfait journée longue",
+      "prix": "500"
+    },
+    {
+      "id": "pr-1797028159148",
+      "client": "Quizzbox",
+      "nom": "Forfait Préparation et prestation Online",
+      "prix": "400"
+    },
+    {
+      "id": "pr-1797028185329",
+      "client": "Quizzbox",
+      "nom": "Forfait Préparation et prestation Présentiel",
+      "prix": "525"
+    },
+    {
+      "id": "pr-1797076930277",
+      "client": "Quizzbox",
+      "nom": "Trajet à J-1 ou J+1",
+      "prix": "100"
+    }
+  ],
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
     }
   ],
   "evenements": [
