@@ -827,9 +827,9 @@
           if (h < 1) h = 1;
           return '<rect x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + s.couleur + '" opacity="0.75" rx="2"></rect>';
         }).join("");
-        // Ligne pointillée de la moyenne de l'année
+        // Ligne pointillée de la moyenne de l'année (sauf si masquée)
         var moy = moyenneSerie(s.vals);
-        if (moy != null) {
+        if (moy != null && !s.sansMoyenne) {
           dessin += '<line x1="' + L + '" y1="' + y(moy).toFixed(1) + '" x2="' + R + '" y2="' + y(moy).toFixed(1) + '" stroke="' + s.couleur + '" stroke-width="1.6" stroke-dasharray="5 4"></line>';
         }
         return dessin;
@@ -839,7 +839,7 @@
     }).join("");
     var legende = '<div class="legende-courbes">' + series.map(function (s) {
       var sup = "";
-      if (s.barres) {
+      if (s.barres && !s.sansMoyenne) {
         var moy = moyenneSerie(s.vals);
         if (moy != null) sup = " (moy. " + formaterEuro(moy) + ")";
       }
@@ -854,7 +854,8 @@
     var hist = paiementsHistCourants();
     var series = [{ nom: "2027", couleur: "#15803d", vals: salaire2027(ops) }];
     if (hist["2026"].some(function (v) { return v != null; })) series.unshift({ nom: "2026", couleur: "#b45309", vals: hist["2026"].slice(), barres: true });
-    if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: hist["2025"].slice() });
+    // 2025 : bargraphe, sans ligne de moyenne
+    if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: hist["2025"].slice(), barres: true, sansMoyenne: true });
     courbePaiements(el, series);
   }
 
