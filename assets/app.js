@@ -31,6 +31,24 @@
     return null;
   }
 
+  /* Jours fériés métropolitains 2027 */
+  var JOURS_FERIES = {
+    "2027-01-01": "Jour de l'an",
+    "2027-03-29": "Lundi de Pâques",
+    "2027-05-01": "Fête du Travail",
+    "2027-05-06": "Ascension",
+    "2027-05-08": "Victoire 1945",
+    "2027-05-17": "Lundi de Pentecôte",
+    "2027-07-14": "Fête nationale",
+    "2027-08-15": "Assomption",
+    "2027-11-11": "Armistice 1918",
+    "2027-12-25": "Noël"
+  };
+
+  function feriesPour(iso) {
+    return JOURS_FERIES[iso] || null;
+  }
+
   var COULEURS_MOIS = [
     "#243b6b", "#5b3a6e", "#1f4e79", "#2e6153", "#6b4226", "#4a4a72",
     "#155e63", "#6e3a52", "#3a5a40", "#5a4632", "#43385f", "#5f3636"
@@ -324,6 +342,8 @@
           var weekend = (abrev === "SA" || abrev === "DI") ? " weekend" : "";
           var vacances = vacancesPour(iso);
           var classeVac = vacances ? " vacances" : "";
+          var feries = feriesPour(iso);
+          var classeFerie = feries ? " ferie" : "";
           var evs = parDate[iso];
 
           if (evs && evs.length) {
@@ -337,20 +357,20 @@
             var action = ev.id && ev.id.indexOf("op:") === 0
               ? "cliquer pour ouvrir la fiche OP"
               : "cliquer pour supprimer";
-            var infobulleCompl = vacances
-              ? "Vacances scolaires (zone Paris) : " + vacances.nom + " — " + infobulle + " — " + action
-              : infobulle + " — " + action;
-            html += '<div class="jour-ligne evenement clic' + classeVac + '" style="--ev:' + couleurEv + '" data-date="' + iso + '"' +
+            var infobulleCompl = infobulle + " — " + action;
+            if (feries) infobulleCompl = "Jour férié : " + feries + " — " + infobulleCompl;
+            if (vacances) infobulleCompl = "Vacances scolaires (zone Paris) : " + vacances.nom + " — " + infobulleCompl;
+            html += '<div class="jour-ligne evenement clic' + classeVac + classeFerie + '" style="--ev:' + couleurEv + '" data-date="' + iso + '"' +
               ' data-ev-id="' + escapeHtml(ev.id) + '" title="' + escapeHtml(infobulleCompl) + '">' +
               '<span class="jr">' + abrev + '</span>' +
               '<span class="num">' + j + '</span>' +
               '<span class="txt">' + escapeHtml(texte) + '</span>' +
               '</div>';
           } else {
-            var titreJour = vacances
-              ? "Vacances scolaires (zone Paris) : " + vacances.nom + " — cliquer pour ajouter un événement le " + j + "/" + m
-              : "Cliquer pour ajouter un événement le " + j + "/" + m;
-            html += '<div class="jour-ligne' + classeVac + weekend + ' clic" data-date="' + iso + '"' +
+            var titreJour = "Cliquer pour ajouter un événement le " + j + "/" + m;
+            if (feries) titreJour = "Jour férié : " + feries + " — " + titreJour;
+            if (vacances) titreJour = "Vacances scolaires (zone Paris) : " + vacances.nom + " — " + titreJour;
+            html += '<div class="jour-ligne' + classeVac + classeFerie + weekend + ' clic" data-date="' + iso + '"' +
               ' title="' + escapeHtml(titreJour) + '">' +
               '<span class="jr">' + abrev + '</span>' +
               '<span class="num">' + j + '</span>' +
