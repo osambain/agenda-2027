@@ -39,7 +39,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-12T12:00:29.821Z",
+  "dateMaj": "2026-12-12T12:01:44.023Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -70,7 +70,7 @@ window.AGENDA = {
       "id": "op-1796915017220",
       "date": "2026-12-11",
       "dateFin": "2026-12-11",
-      "facture": "",
+      "facture": "F-2026121118",
       "client": "Quizzbox",
       "commentaire": "OP 01",
       "envoi": "",
