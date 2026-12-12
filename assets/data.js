@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdmin": "Sambain2027",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-12T14:27:50.808Z",
+  "dateMaj": "2026-12-12T14:28:12.926Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -206,6 +206,12 @@ window.AGENDA = {
       "id": "pr-1797085650660",
       "client": "Apprcraft",
       "nom": "Forfait Préparation OP",
+      "prix": "200"
+    },
+    {
+      "id": "pr-1797085672910",
+      "client": "Quizzbox",
+      "nom": "Rendez-vous sur place la veille pour un test",
       "prix": "200"
     }
   ],
