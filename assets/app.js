@@ -14,8 +14,8 @@
     { debut: "2027-01-01", fin: "2027-01-03", nom: "Vacances de Noël" },
     { debut: "2027-02-06", fin: "2027-02-21", nom: "Vacances d'hiver" },
     { debut: "2027-04-03", fin: "2027-04-18", nom: "Vacances de printemps" },
-    { debut: "2027-05-07", fin: "2027-05-07", nom: "Pont de l'Ascension" },
-    { debut: "2027-07-03", fin: "2027-12-31", nom: "Grandes vacances" }
+    { debut: "2027-05-06", fin: "2027-05-07", nom: "Ascension + pont" },
+    { debut: "2027-07-03", fin: "2027-09-01", nom: "Grandes vacances" }
   ];
 
   function vacancesPour(iso) {
