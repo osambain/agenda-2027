@@ -536,6 +536,10 @@
     var urssaf = trimestreDeDate(paiement);
     var extra = collecterChampsClient();
     if (!date) return;
+    if (!client || !String(extra.forfait || "").trim() || !String(extra.ville || "").trim()) {
+      alert("Merci de renseigner les champs obligatoires : client, forfait et ville.");
+      return;
+    }
     if (dateFin && dateFin < date) {
       alert("Le dernier jour doit être postérieur ou égal au premier jour.");
       return;

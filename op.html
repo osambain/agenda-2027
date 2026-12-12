@@ -46,8 +46,8 @@
                 <input type="date" id="op-datefin">
               </div>
               <div class="champ op-pleine">
-                <label for="op-client">Client</label>
-                <select id="op-client"></select>
+                <label for="op-client">Client *</label>
+                <select id="op-client" required></select>
               </div>
               <div class="champ op-pleine">
                 <label for="op-prestation">Prestations du catalogue — chaque choix s'ajoute au forfait</label>
@@ -62,19 +62,19 @@
             <div class="op-champ-grille">
               <div class="champ">
                 <label for="op-societe">Société</label>
-                <input type="text" id="op-societe" maxlength="60" placeholder="Rempli par le client choisi">
+                <input type="text" id="op-societe" maxlength="60">
               </div>
               <div class="champ">
-                <label for="op-ville">Ville</label>
-                <input type="text" id="op-ville" maxlength="60" placeholder="Rempli par le client choisi">
+                <label for="op-ville">Ville *</label>
+                <input type="text" id="op-ville" maxlength="60" required>
               </div>
               <div class="champ">
                 <label for="op-lieu">Lieu</label>
-                <input type="text" id="op-lieu" maxlength="60" placeholder="Rempli par le client choisi">
+                <input type="text" id="op-lieu" maxlength="60">
               </div>
               <div class="champ">
                 <label for="op-region">Région</label>
-                <input type="text" id="op-region" maxlength="60" placeholder="Rempli par le client choisi">
+                <input type="text" id="op-region" maxlength="60">
               </div>
             </div>
           </div>
@@ -83,12 +83,12 @@
             <h3><span class="op-icone">💶</span> Montants &amp; calculs</h3>
             <div class="op-champ-grille">
               <div class="champ">
-                <label for="op-forfait">Forfait (€)</label>
-                <input type="text" id="op-forfait" maxlength="20" inputmode="decimal" placeholder="Rempli par le client choisi">
+                <label for="op-forfait">Forfait (€) *</label>
+                <input type="text" id="op-forfait" maxlength="20" inputmode="decimal" required>
               </div>
               <div class="champ">
                 <label for="op-frais">Frais prévu (€)</label>
-                <input type="text" id="op-frais" maxlength="20" inputmode="decimal" placeholder="0 accepté">
+                <input type="text" id="op-frais" maxlength="20" inputmode="decimal">
               </div>
             </div>
             <p class="op-note-calc">Calculés automatiquement dès la saisie du forfait :</p>
@@ -197,6 +197,6 @@
   <script src="assets/nav.js?v=8"></script>
   <script src="assets/auto-publie.js?v=4"></script>
   <script src="assets/villes.js"></script>
-  <script src="assets/op.js?v=11"></script>
+  <script src="assets/op.js?v=12"></script>
 </body>
 </html>
