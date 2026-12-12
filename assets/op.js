@@ -632,9 +632,28 @@
 
   document.getElementById("op-ville").addEventListener("input", function () {
     var valeur = this.value.trim();
+    var regionEl = document.getElementById("op-region");
+    // Saisie d'un CODE POSTAL (5 chiffres) : recherche de la commune par CP
+    // (si une seule commune correspond → ville + région + département remplis).
+    if (/^[0-9]{5}$/.test(valeur)) {
+      if (regionAutomatique) regionEl.value = "";
+      var jetonCp = ++jetonVilleApi;
+      if (window.communeInfoParCodePostal) {
+        window.communeInfoParCodePostal(valeur, function (info) {
+          if (jetonCp !== jetonVilleApi) return;
+          var champVille = document.getElementById("op-ville");
+          if (!champVille || champVille.value.trim() !== valeur) return;
+          if (info && info.nom) {
+            champVille.value = info.nom;
+            if (info.region) { regionEl.value = info.region; regionAutomatique = true; }
+            if (info.departement) majCommentaireAvecDept(info.departement);
+          }
+        });
+      }
+      return;
+    }
     var r = window.regionDeVille ? window.regionDeVille(valeur) : "";
     var deptLocal = window.departementDeVille ? window.departementDeVille(valeur) : "";
-    var regionEl = document.getElementById("op-region");
     if (r) {
       regionEl.value = r;
       regionAutomatique = true;

@@ -220,6 +220,29 @@ window.communeInfo = function (ville, callback) {
     .catch(function () { callback(null); });
 };
 
+// communeInfoParCodePostal(cp, callback) → callback({ nom, departement, region }) ou callback(null).
+// Recherche d'une commune par CODE POSTAL (5 chiffres) via l'API officielle.
+// Si plusieurs communes partagent ce code postal, on ne devine pas (callback(null)).
+window.communeInfoParCodePostal = function (cp, callback) {
+  callback = callback || function () {};
+  var code = String(cp == null ? "" : cp).trim();
+  if (!/^[0-9]{5}$/.test(code) || typeof window.fetch !== "function") { callback(null); return; }
+  var url = "https://geo.api.gouv.fr/communes?codePostal=" + code +
+    "&fields=nom,departement,region&format=json";
+  window.fetch(url)
+    .then(function (rep) { return rep.json(); })
+    .then(function (liste) {
+      if (!liste || liste.length !== 1) { callback(null); return; }
+      var c = liste[0];
+      callback({
+        nom: c.nom || "",
+        departement: c.departement ? (c.departement.code || "") : "",
+        region: c.region ? (c.region.nom || "") : ""
+      });
+    })
+    .catch(function () { callback(null); });
+};
+
 // Normalisation partagée : minuscules, sans accents, non-alphanumérique → "-"
 window.normaliserNomVille = function (v) {
   var s = String(v == null ? "" : v).trim().toLowerCase();
