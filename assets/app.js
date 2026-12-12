@@ -15,7 +15,12 @@
     { debut: "2027-02-06", fin: "2027-02-21", nom: "Vacances d'hiver" },
     { debut: "2027-04-03", fin: "2027-04-18", nom: "Vacances de printemps" },
     { debut: "2027-05-06", fin: "2027-05-07", nom: "Ascension + pont" },
-    { debut: "2027-07-03", fin: "2027-09-01", nom: "Grandes vacances" }
+    { debut: "2027-07-03", fin: "2027-09-01", nom: "Grandes vacances" },
+    /* Saison 2027-2028 (arrêté du 21 juillet 2026) — seule la partie en 2027 s'affiche sur ce planning */
+    { debut: "2027-10-23", fin: "2027-11-07", nom: "Vacances de la Toussaint" },
+    { debut: "2027-12-18", fin: "2028-01-02", nom: "Vacances de Noël" },
+    { debut: "2028-02-12", fin: "2028-02-27", nom: "Vacances d'hiver" },
+    { debut: "2028-04-15", fin: "2028-05-01", nom: "Vacances de printemps" }
   ];
 
   function vacancesPour(iso) {
