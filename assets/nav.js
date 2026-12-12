@@ -15,7 +15,7 @@
   ];
 
   // Boutons d'action éventuellement présents sur la page, à intégrer à la barre
-  var BOUTONS_ACTIONS = ["btn-sauvegarde", "btn-export"];
+  var BOUTONS_ACTIONS = ["btn-sauvegarde", "btn-export", "btn-excel"];
 
   function pageCourante() {
     var p = String(location.pathname.split("/").pop() || "");
