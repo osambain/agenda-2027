@@ -30,7 +30,6 @@
     <div class="admin-layout empile">
       <section class="panneau">
         <h2>Code responsable</h2>
-        <p class="note">Le code responsable ouvre le mode responsable sur le planning et toutes les pages de gestion.</p>
         <form id="form-admin">
           <div class="champ">
             <label for="bo-login">Identifiant responsable (login)</label>
@@ -53,7 +52,6 @@
 
       <section class="panneau">
         <h2>Codes visiteurs</h2>
-        <p class="note">Chaque visiteur reçoit son <strong>nom de famille (login)</strong> et son <strong>code (mot de passe)</strong> : sur l'écran d'accueil du planning il saisit les deux. Si le nom est bien dans cette liste et le code correspond, « Connecté : son nom » s'affiche en bas de page et sa consultation est comptée.</p>
         <form id="form-visiteur">
           <input type="hidden" id="visiteur-index" value="">
           <div class="champ-ligne">
@@ -80,12 +78,10 @@
           <tbody id="tbody-visiteurs"></tbody>
         </table>
         </div>
-        <p class="note">Il n'existe plus de code générique : chaque visiteur doit avoir son nom et son code dans cette liste pour accéder au planning.</p>
       </section>
 
       <section class="panneau">
         <h2>Consultations</h2>
-        <p class="note">Nombre d'ouvertures du planning par visiteur identifié (compteur externe gratuit Abacus — aucune donnée personnelle transmise, uniquement le nombre).</p>
         <div class="boutons-form">
           <button type="button" id="btn-refresh-consult" class="btn-secondaire">⟳ Actualiser</button>
         </div>
@@ -101,7 +97,6 @@
 
       <section class="panneau">
         <h2>Jeton de publication GitHub</h2>
-        <p class="note">Clé enregistrée dans ce navigateur, utilisée par « Publier sur GitHub ». Elle est propre à chaque appareil : pour publier depuis un autre ordinateur ou un téléphone, affichez-la ici, copiez-la, puis collez-la sur l'autre appareil quand le site la demande.</p>
         <div class="boutons-form">
           <button type="button" id="btn-afficher-jeton" class="btn-secondaire">👁 Afficher le jeton</button>
           <button type="button" id="btn-masquer-jeton" class="btn-secondaire" hidden>Masquer</button>
