@@ -53,11 +53,16 @@
   // Champs mémorisés sur la fiche client : uniquement les infos commerciales.
   // Ville / Lieu / Région sont propres à chaque OP (un client n'est pas lié à une ville précise).
   var CHAMPS_FICHE = ["societe", "forfait", "frais"];
+  // Infos de contact du client : mémorisées sur la fiche client (bouton 💾) et
+  // exportées dans l'onglet Clients de l'Excel. Volontairement HORS CHAMPS_CLIENT :
+  // elles ne doivent pas être recopiées sur chaque OP.
+  var CHAMPS_CONTACT = ["contact", "adresseFacturation", "mail", "telephone"];
 
   function normaliserClient(c) {
     if (typeof c === "string") c = { nom: c };
     var out = { nom: c.nom || "" };
     CHAMPS_CLIENT.forEach(function (cle) { out[cle] = c[cle] || ""; });
+    CHAMPS_CONTACT.forEach(function (cle) { out[cle] = c[cle] || ""; });
     return out;
   }
 
@@ -96,7 +101,7 @@
 
   function remplirChampsClient(nom) {
     var c = trouverClient(nom);
-    CHAMPS_FICHE.forEach(function (cle) {
+    CHAMPS_FICHE.concat(CHAMPS_CONTACT).forEach(function (cle) {
       var el = document.getElementById("op-" + cle);
       if (el) el.value = c ? (c[cle] || "") : "";
     });
@@ -242,7 +247,7 @@
 
   function collecterChampsClient() {
     var vals = {};
-    CHAMPS_CLIENT.forEach(function (cle) {
+    CHAMPS_CLIENT.concat(CHAMPS_CONTACT).forEach(function (cle) {
       var el = document.getElementById("op-" + cle);
       vals[cle] = el ? el.value.trim() : "";
     });
@@ -709,7 +714,7 @@
     }
     var c = trouverClient(nom) || { nom: nom };
     var extra = collecterChampsClient();
-    CHAMPS_FICHE.forEach(function (cle) { c[cle] = extra[cle]; });
+    CHAMPS_FICHE.concat(CHAMPS_CONTACT).forEach(function (cle) { c[cle] = extra[cle]; });
     enregistrerClient(c);
     alert("Fiche client « " + nom + " » enregistrée.\n\nCes informations rempliront automatiquement les prochaines OP de ce client.");
   });

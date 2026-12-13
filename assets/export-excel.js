@@ -275,9 +275,10 @@
     // --- Clients ---
     // Un client (société donneuse d'ordre) n'a pas de lieu propre : les
     // villes/lieux/régions d'intervention sont portées par chaque OP.
-    var lignesCl = [["Nom", "Forfait (€)", "Frais (€)"]];
+    // En revanche, les infos de contact sont bien propres au client.
+    var lignesCl = [["Nom", "Contact", "Adresse de facturation", "Mail", "Téléphone", "Forfait (€)", "Frais (€)"]];
     liste(CLE_SOCIETES, "clients").forEach(function (cl) {
-      lignesCl.push([cl.nom || "",
+      lignesCl.push([cl.nom || "", cl.contact || "", cl.adresseFacturation || "", cl.mail || "", cl.telephone || "",
         parserMontant(cl.forfait) != null ? arrondi(parserMontant(cl.forfait)) : (cl.forfait || ""),
         parserMontant(cl.frais) != null ? arrondi(parserMontant(cl.frais)) : (cl.frais || "")]);
     });
