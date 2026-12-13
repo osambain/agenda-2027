@@ -1,14 +1,13 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PRESTATIONS
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
 window.AGENDA = {
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
-  "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-13T11:42:27.471Z",
+  "dateMaj": "2026-12-13T13:49:20.101Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -27,11 +26,11 @@ window.AGENDA = {
   "visiteurs": [
     {
       "nom": "Olivier",
-      "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
+      "code": "oliviertest2027"
     },
     {
       "nom": "Antoine",
-      "codeHash": "2e196d371e5ec1028ca64d588adea67f6f3efc5ac8976da2fb1a00c4eeef17dd"
+      "code": "70181773AL"
     }
   ],
   "ops": [
@@ -95,60 +94,6 @@ window.AGENDA = {
       "region": "PACA",
       "forfait": "1800",
       "frais": ""
-    }
-  ],
-  "clients": [
-    {
-      "nom": "Netkin",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Adrien Soejoso",
-      "adresseFacturation": "24 RUE DE CLICHY, 75009 PARIS (FR)",
-      "mail": "a.soejoso@netkin.fr",
-      "telephone": "0633621075"
-    },
-    {
-      "nom": "Quizzbox",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Marilyn Delorme",
-      "adresseFacturation": "51 RUE DES COURTIAUX, 63000 CLERMONT-FERRAND (FR)",
-      "mail": "marilyn.delorme@quizzbox.com",
-      "telephone": ""
-    },
-    {
-      "nom": "Apprcraft",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Stéphanie STADEROLI",
-      "adresseFacturation": "9 RUE BEAUNIER, 75014 PARIS (FR)",
-      "mail": "stephanie@appcraft.fr",
-      "telephone": ""
-    },
-    {
-      "nom": "Bewi",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "",
-      "adresseFacturation": "",
-      "mail": "",
-      "telephone": ""
     }
   ],
   "prestations": [
@@ -229,6 +174,60 @@ window.AGENDA = {
       "client": "Quizzbox",
       "nom": "Rendez-vous sur place la veille pour un test",
       "prix": "200"
+    }
+  ],
+  "clients": [
+    {
+      "nom": "Netkin",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Adrien Soejoso",
+      "adresseFacturation": "24 RUE DE CLICHY, 75009 PARIS (FR)",
+      "mail": "a.soejoso@netkin.fr",
+      "telephone": "0633621075"
+    },
+    {
+      "nom": "Quizzbox",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Marilyn Delorme",
+      "adresseFacturation": "51 RUE DES COURTIAUX, 63000 CLERMONT-FERRAND (FR)",
+      "mail": "marilyn.delorme@quizzbox.com",
+      "telephone": ""
+    },
+    {
+      "nom": "Apprcraft",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Stéphanie STADEROLI",
+      "adresseFacturation": "9 RUE BEAUNIER, 75014 PARIS (FR)",
+      "mail": "stephanie@appcraft.fr",
+      "telephone": ""
+    },
+    {
+      "nom": "Bewi",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "",
+      "adresseFacturation": "",
+      "mail": "",
+      "telephone": ""
     }
   ],
   "achats": [],
@@ -333,60 +332,5 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ],
-  "suivi": {
-    "rev": {},
-    "inv": {},
-    "sal": {},
-    "tvaHist": {
-      "2024": {
-        "collecte": 7955.79,
-        "juillet": 4500,
-        "decembre": 3500,
-        "rattrapage": 1032.64
-      },
-      "2025": {
-        "decl": 7955.79,
-        "rattrapage": -44.21
-      },
-      "2026": {
-        "decl": 7499,
-        "rattrapage": -1
-      },
-      "2027": {
-        "decl": 8507.81,
-        "rattrapage": 207.81
-      }
-    },
-    "paiements": {
-      "2025": [
-        1189,
-        111,
-        3064,
-        1206,
-        2148,
-        5161,
-        1657,
-        718,
-        994,
-        2163,
-        2908,
-        4417
-      ],
-      "2026": [
-        1017,
-        1087,
-        836,
-        2813,
-        5738,
-        3017,
-        5510,
-        410.6,
-        2226.8,
-        1050.4,
-        2397.4,
-        2896
-      ]
-    }
-  }
+  ]
 };
