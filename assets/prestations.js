@@ -118,7 +118,10 @@
         '<td>' + escapeHtml(c.adresseFacturation || "—") + '</td>' +
         '<td>' + escapeHtml(c.mail || "—") + '</td>' +
         '<td>' + escapeHtml(c.telephone || "—") + '</td>' +
-        '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier-client" data-nom="' + escapeHtml(c.nom || "") + '">✏️</button></td>' +
+        '<td class="actions">' +
+          '<button type="button" class="btn-secondaire" data-action="modifier-client" data-nom="' + escapeHtml(c.nom || "") + '">✏️</button> ' +
+          '<button type="button" class="btn-danger" data-action="supprimer-client" data-nom="' + escapeHtml(c.nom || "") + '" title="Supprimer cette fiche client">🗑</button>' +
+        '</td>' +
       '</tr>';
     }).join("");
   }
@@ -173,13 +176,44 @@
   });
 
   document.getElementById("tbody-clients").addEventListener("click", function (e) {
-    var btn = e.target.closest ? e.target.closest("button[data-action='modifier-client']") : null;
-    if (!btn) return;
-    var nom = btn.getAttribute("data-nom");
-    remplirSelectFicheClient(nom);
-    remplirChampsFicheClient(nom);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    var btnMod = e.target.closest ? e.target.closest("button[data-action='modifier-client']") : null;
+    if (btnMod) {
+      var nomMod = btnMod.getAttribute("data-nom");
+      remplirSelectFicheClient(nomMod);
+      remplirChampsFicheClient(nomMod);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    var btnSup = e.target.closest ? e.target.closest("button[data-action='supprimer-client']") : null;
+    if (btnSup) supprimerClient(btnSup.getAttribute("data-nom"));
   });
+
+  // Suppression d'une fiche client (🗑). Les prestations et OP existantes ne
+  // sont PAS supprimées : on prévient simplement si le client est utilisé.
+  function supprimerClient(nom) {
+    if (!nom) return;
+    var nbPrestations = prestationsCourantes().filter(function (p) { return p.client === nom; }).length;
+    var nbOps = (function () {
+      var loc = lireJson(CLE_OPS, null);
+      var ops = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.ops) || []);
+      return ops.filter(function (o) { return o.client === nom; }).length;
+    })();
+    var message = "Supprimer la fiche client « " + nom + " » ?";
+    if (nbPrestations || nbOps) {
+      message += "\n\n⚠️ Ce client est utilisé par " + nbPrestations + " prestation(s) et " + nbOps + " OP(s).\n" +
+        "Sa fiche sera supprimée, mais les prestations et les OP ne seront pas touchées.";
+    }
+    if (!confirm(message)) return;
+    // On part de la liste fusionnée (locale + publiée) pour que la suppression
+    // vaille aussi pour un client qui n'existait que dans les données publiées.
+    var liste = clientsFiches();
+    var nouvelle = [];
+    for (var i = 0; i < liste.length; i++) { if (liste[i].nom !== nom) nouvelle.push(liste[i]); }
+    ecrireJson(CLE_SOCIETES, nouvelle);
+    renderTableClients();
+    remplirSelectFicheClient("");
+    remplirClients();
+  }
 
   function parserMontant(v) {
     if (v == null) return null;
