@@ -8,10 +8,10 @@
     { href: "index.html", label: "Planning" },
     { href: "op.html", label: "Fiches OP" },
     { href: "tableau-de-bord.html", label: "Tableau de bord" },
-    { href: "achats.html", label: "Achats" },
+    { href: "achats.html", label: "Achats Pro" },
     { href: "charges.html", label: "Charges pro" },
     { href: "back-office.html", label: "MDP" },
-    { href: "prestations.html", label: "Clients et prestations" }
+    { href: "prestations.html", label: "Client" }
   ];
 
   // Boutons d'action éventuellement présents sur la page, à intégrer à la barre
