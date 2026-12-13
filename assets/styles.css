@@ -349,8 +349,13 @@ h3.clic:hover { filter: brightness(1.15); }
   background: var(--ev, var(--bleu));
   color: #fff;
   font-weight: 600;
-  border-left: none;
-  padding-left: 0.45rem;
+  /* Même hauteur compacte qu'un jour ordinaire : l'événement ne grossit pas la ligne */
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0.14rem 0.45rem;
+  gap: 5px;
+  min-height: 1.7em;
 }
 .jour-ligne.evenement .jr,
 .jour-ligne.evenement .num {
@@ -373,7 +378,7 @@ h3.clic:hover { filter: brightness(1.15); }
   gap: 0.8rem;
   max-width: 780px;
 }
-.evenement {
+.liste-evenements .evenement {
   background: var(--carte);
   border: 1px solid var(--bordure);
   border-left: 5px solid var(--couleur-categorie, var(--bleu));
@@ -383,36 +388,36 @@ h3.clic:hover { filter: brightness(1.15); }
   display: flex;
   gap: 1rem;
 }
-.evenement .date-bloc {
+.liste-evenements .evenement .date-bloc {
   text-align: center;
   flex-shrink: 0;
   min-width: 3.4rem;
 }
-.evenement .date-bloc .jour {
+.liste-evenements .evenement .date-bloc .jour {
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.1;
   color: var(--bleu-fonce);
 }
-.evenement .date-bloc .mois {
+.liste-evenements .evenement .date-bloc .mois {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--texte-doux);
 }
-.evenement .contenu { flex: 1; }
-.evenement .contenu h3 {
+.liste-evenements .evenement .contenu { flex: 1; }
+.liste-evenements .evenement .contenu h3 {
   margin: 0.1rem 0 0.2rem;
   font-size: 1.05rem;
 }
-.evenement .meta {
+.liste-evenements .evenement .meta {
   font-size: 0.85rem;
   color: var(--texte-doux);
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 1rem;
 }
-.evenement .description {
+.liste-evenements .evenement .description {
   margin: 0.45rem 0 0;
   font-size: 0.93rem;
   color: var(--texte);
