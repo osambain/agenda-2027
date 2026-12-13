@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — RÉPARATION (empreinte du code responsable restaurée)
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
 window.AGENDA = {
@@ -7,7 +7,7 @@ window.AGENDA = {
   "annee": 2027,
   "codeAcces": "",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-13T13:49:20.101Z",
+  "dateMaj": "2026-12-13T14:07:31.752Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -26,11 +26,11 @@ window.AGENDA = {
   "visiteurs": [
     {
       "nom": "Olivier",
-      "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
+      "code": "oliviertest2027"
     },
     {
       "nom": "Antoine",
-      "codeHash": "2e196d371e5ec1028ca64d588adea67f6f3efc5ac8976da2fb1a00c4eeef17dd"
+      "code": "70181773AL"
     }
   ],
   "ops": [
@@ -332,6 +332,5 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ],
-  "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0"
+  ]
 };
