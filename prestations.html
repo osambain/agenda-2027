@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prestations — Agenda 2027</title>
+  <title>Clients et prestations — Agenda 2027</title>
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="assets/styles.css?v=21">
 </head>
@@ -11,15 +11,15 @@
   <div id="verrou" class="verrou" hidden>
     <form id="form-verrou" class="verrou-carte">
       <h2>Espace responsable</h2>
-      <p>Catalogue des prestations — réservé au responsable.<br>Merci de saisir le code responsable.</p>
+      <p>Clients et prestations — réservé au responsable.<br>Merci de saisir le code responsable.</p>
       <input type="password" id="code-acces" placeholder="Code responsable" autocomplete="off" required>
-      <button type="submit" class="btn-primaire">Ouvrir les prestations</button>
+      <button type="submit" class="btn-primaire">Ouvrir</button>
       <p id="verrou-erreur" class="verrou-erreur"></p>
     </form>
   </div>
 
   <header class="site">
-    <h1>Prestations</h1>
+    <h1>Clients et prestations</h1>
   </header>
 
   <main>
@@ -28,6 +28,58 @@
     </div>
 
     <div class="admin-layout empile">
+      <section class="panneau">
+        <h2 id="titre-fiche-client">Fiche client</h2>
+        <p class="op-note">Coordonnées de votre client (contact, facturation) — elles alimentent l'onglet « Clients » de l'export Excel. Elles ne sont pas recopiées sur les OP.</p>
+        <form id="form-client">
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="c-client">Client *</label>
+              <select id="c-client"></select>
+            </div>
+            <div class="champ" style="align-self:end;">
+              <button type="button" id="btn-nouveau-client" class="btn btn-secondaire">+ Nouveau client</button>
+            </div>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="c-contact">Contact</label>
+              <input type="text" id="c-contact" maxlength="60" placeholder="Nom du contact">
+            </div>
+            <div class="champ">
+              <label for="c-telephone">Téléphone</label>
+              <input type="tel" id="c-telephone" maxlength="20" placeholder="06 12 34 56 78">
+            </div>
+          </div>
+          <div class="champ">
+            <label for="c-adresseFacturation">Adresse de facturation</label>
+            <input type="text" id="c-adresseFacturation" maxlength="120" placeholder="Adresse complète">
+          </div>
+          <div class="champ">
+            <label for="c-mail">Mail</label>
+            <input type="email" id="c-mail" maxlength="80" placeholder="contact@client.fr">
+          </div>
+          <div class="boutons">
+            <button type="submit" class="btn-primaire" id="btn-enregistrer-client">Enregistrer la fiche client</button>
+          </div>
+        </form>
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table class="table-evenements">
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Contact</th>
+                <th>Adresse de facturation</th>
+                <th>Mail</th>
+                <th>Téléphone</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-clients"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="panneau">
         <h2 id="titre-formulaire">Nouvelle prestation</h2>
         <form id="form-prestation">
@@ -78,8 +130,8 @@
 
   <script src="assets/data.js"></script>
   <script src="assets/securite.js?v=1"></script>
-  <script src="assets/nav.js?v=9"></script>
+  <script src="assets/nav.js?v=10"></script>
   <script src="assets/auto-publie.js?v=4"></script>
-  <script src="assets/prestations.js?v=2"></script>
+  <script src="assets/prestations.js?v=3"></script>
 </body>
 </html>

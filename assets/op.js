@@ -53,9 +53,9 @@
   // Champs mémorisés sur la fiche client : uniquement les infos commerciales.
   // Ville / Lieu / Région sont propres à chaque OP (un client n'est pas lié à une ville précise).
   var CHAMPS_FICHE = ["societe", "forfait", "frais"];
-  // Infos de contact du client : mémorisées sur la fiche client (bouton 💾) et
-  // exportées dans l'onglet Clients de l'Excel. Volontairement HORS CHAMPS_CLIENT :
-  // elles ne doivent pas être recopiées sur chaque OP.
+  // Les infos de contact du client (contact, adresse de facturation, mail,
+  // téléphone) sont gérées sur la page « Clients et prestations » — pas ici.
+  // On les conserve simplement lors de la normalisation pour ne jamais les perdre.
   var CHAMPS_CONTACT = ["contact", "adresseFacturation", "mail", "telephone"];
 
   function normaliserClient(c) {
@@ -101,7 +101,7 @@
 
   function remplirChampsClient(nom) {
     var c = trouverClient(nom);
-    CHAMPS_FICHE.concat(CHAMPS_CONTACT).forEach(function (cle) {
+    CHAMPS_FICHE.forEach(function (cle) {
       var el = document.getElementById("op-" + cle);
       if (el) el.value = c ? (c[cle] || "") : "";
     });
@@ -247,7 +247,7 @@
 
   function collecterChampsClient() {
     var vals = {};
-    CHAMPS_CLIENT.concat(CHAMPS_CONTACT).forEach(function (cle) {
+    CHAMPS_CLIENT.forEach(function (cle) {
       var el = document.getElementById("op-" + cle);
       vals[cle] = el ? el.value.trim() : "";
     });
@@ -714,7 +714,7 @@
     }
     var c = trouverClient(nom) || { nom: nom };
     var extra = collecterChampsClient();
-    CHAMPS_FICHE.concat(CHAMPS_CONTACT).forEach(function (cle) { c[cle] = extra[cle]; });
+    CHAMPS_FICHE.forEach(function (cle) { c[cle] = extra[cle]; });
     enregistrerClient(c);
     alert("Fiche client « " + nom + " » enregistrée.\n\nCes informations rempliront automatiquement les prochaines OP de ce client.");
   });

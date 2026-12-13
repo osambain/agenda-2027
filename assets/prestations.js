@@ -66,6 +66,117 @@
     return noms.sort(function (a, b) { return a.localeCompare(b); });
   }
 
+  // ===== Fiches clients (contact, facturation) =====
+
+  // Champs de contact propres au client (jamais recopiés sur les OP).
+  var CHAMPS_CONTACT = ["contact", "adresseFacturation", "mail", "telephone"];
+
+  function trouverFicheClient(nom) {
+    if (!nom) return null;
+    var liste = clientsFiches();
+    for (var i = 0; i < liste.length; i++) { if (liste[i].nom === nom) return liste[i]; }
+    return null;
+  }
+
+  function remplirSelectFicheClient(selection) {
+    var sel = document.getElementById("c-client");
+    if (!sel) return;
+    var courant = selection != null ? selection : sel.value;
+    sel.innerHTML = '<option value="">— Choisir un client —</option>' +
+      clientsPourSelect().map(function (nom) {
+        return '<option value="' + escapeHtml(nom) + '">' + escapeHtml(nom) + '</option>';
+      }).join("");
+    sel.value = courant || "";
+  }
+
+  function remplirChampsFicheClient(nom) {
+    var c = trouverFicheClient(nom);
+    CHAMPS_CONTACT.forEach(function (cle) {
+      var el = document.getElementById("c-" + cle);
+      if (el) el.value = c ? (c[cle] || "") : "";
+    });
+  }
+
+  function renderTableClients() {
+    var tbody = document.getElementById("tbody-clients");
+    if (!tbody) return;
+    var liste = clientsFiches().slice().sort(function (a, b) {
+      return (a.nom || "").localeCompare(b.nom || "");
+    });
+    if (!liste.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="vide">Aucune fiche client. Créez un client ci-dessus.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = liste.map(function (c) {
+      return '<tr>' +
+        '<td><strong>' + escapeHtml(c.nom || "—") + '</strong></td>' +
+        '<td>' + escapeHtml(c.contact || "—") + '</td>' +
+        '<td>' + escapeHtml(c.adresseFacturation || "—") + '</td>' +
+        '<td>' + escapeHtml(c.mail || "—") + '</td>' +
+        '<td>' + escapeHtml(c.telephone || "—") + '</td>' +
+        '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier-client" data-nom="' + escapeHtml(c.nom || "") + '">✏️</button></td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function viderFicheClient() {
+    remplirSelectFicheClient("");
+    remplirChampsFicheClient("");
+  }
+
+  var formClient = document.getElementById("form-client");
+  if (formClient) formClient.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nom = document.getElementById("c-client").value.trim();
+    if (!nom) { alert("Choisissez un client (ou créez-en un avec « + Nouveau client »)."); return; }
+    // On PART de la fiche existante (société, forfait, frais…) pour ne rien écraser,
+    // puis on met à jour uniquement les champs de contact.
+    var c = {};
+    var existante = trouverFicheClient(nom);
+    if (existante) { for (var k in existante) { if (existante.hasOwnProperty(k)) c[k] = existante[k]; } }
+    c.nom = nom;
+    CHAMPS_CONTACT.forEach(function (cle) {
+      var el = document.getElementById("c-" + cle);
+      c[cle] = el ? el.value.trim() : "";
+    });
+    var liste = clientsFiches();
+    var trouve = false;
+    for (var i = 0; i < liste.length; i++) {
+      if (liste[i].nom === nom) { liste[i] = c; trouve = true; break; }
+    }
+    if (!trouve) liste.push(c);
+    ecrireJson(CLE_SOCIETES, liste);
+    alert("Fiche client « " + nom + " » enregistrée.\n\nPubliez pour que les infos soient visibles dans l'export Excel sur tous vos appareils.");
+    renderTableClients();
+    remplirSelectFicheClient(nom);
+    remplirClients(); // le sélecteur du catalogue reste à jour
+  });
+
+  var btnNouveauClient = document.getElementById("btn-nouveau-client");
+  if (btnNouveauClient) btnNouveauClient.addEventListener("click", function () {
+    var nom = prompt("Nom du nouveau client :", "");
+    if (!nom) return;
+    nom = nom.trim();
+    if (!nom) return;
+    remplirSelectFicheClient(nom);
+    remplirChampsFicheClient("");
+    document.getElementById("c-client").value = nom;
+    document.getElementById("c-contact").focus();
+  });
+
+  document.getElementById("c-client").addEventListener("change", function () {
+    remplirChampsFicheClient(this.value);
+  });
+
+  document.getElementById("tbody-clients").addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("button[data-action='modifier-client']") : null;
+    if (!btn) return;
+    var nom = btn.getAttribute("data-nom");
+    remplirSelectFicheClient(nom);
+    remplirChampsFicheClient(nom);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
   function parserMontant(v) {
     if (v == null) return null;
     var s = String(v).replace(/[\s\u20ac]/g, "").replace(",", ".");
@@ -365,6 +476,8 @@
     if (barre) barre.remove();
   }
 
+  remplirSelectFicheClient("");
+  renderTableClients();
   remplirClients("");
   renderTable();
 })();
