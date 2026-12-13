@@ -27,7 +27,8 @@
     if (window.autoPublierNotifier) { try { window.autoPublierNotifier(cle); } catch (e2) { /* ignore */ } }
   }
 
-  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
+  // Empreinte du code responsable publiée dans data.js (le code lui-même n'est jamais publié)
+  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdminHash) || "").trim(); }
 
   function adminOk() {
     var code = codeAdminValeur();
@@ -54,7 +55,7 @@
     try {
       var pCode = localStorage.getItem(CLE_ADMIN_PENDING) || "";
       var pLogin = localStorage.getItem(CLE_LOGIN_PENDING) || "";
-      if (pCode && window.AGENDA) window.AGENDA.codeAdmin = pCode;
+      if (pCode && window.AGENDA) window.AGENDA.codeAdminHash = window.hacherCode ? window.hacherCode(pCode) : pCode;
       if (pLogin && window.AGENDA) window.AGENDA.loginAdmin = pLogin;
     } catch (e) { /* ignore */ }
   }
@@ -222,8 +223,13 @@
       if (changementCode) {
         if (c1 !== c2) { alert("Les deux codes ne sont pas identiques."); return; }
         if (c1.trim().length < 4) { alert("Le code doit contenir au moins 4 caractères."); return; }
-        window.AGENDA.codeAdmin = c1.trim();
-        try { localStorage.setItem(CLE_ADMIN_PENDING, c1.trim()); } catch (err) { /* ignore */ }
+        var nouveauHash = window.hacherCode ? window.hacherCode(c1.trim()) : c1.trim();
+        window.AGENDA.codeAdminHash = nouveauHash;
+        try {
+          localStorage.setItem(CLE_ADMIN_PENDING, c1.trim());
+          // L'appareil courant reste responsable avec le nouveau code
+          localStorage.setItem(CLE_ADMIN, nouveauHash);
+        } catch (err) { /* ignore */ }
       }
       if (login) {
         window.AGENDA.loginAdmin = login;
@@ -285,13 +291,22 @@
     var exportData = {
       titre: data.titre,
       annee: data.annee,
-      codeAcces: data.codeAcces,
-      codeAdmin: data.codeAdmin,
+      codeAcces: data.codeAcces || "",
+      // Seule l'EMPREINTE du code responsable est publiée, jamais le code
+      codeAdminHash: data.codeAdminHash || (data.codeAdmin && window.hacherCode ? window.hacherCode(data.codeAdmin) : ""),
       loginAdmin: data.loginAdmin || "",
       dateMaj: new Date().toISOString(),
       moisMasques: (data.moisMasques || []).slice().sort(function (a, b) { return a - b; }),
       categories: data.categories,
-      visiteurs: visiteursCourants(),
+      // Les codes visiteurs sont publiés sous forme d'empreinte (codeHash)
+      visiteurs: visiteursCourants().map(function (v) {
+        var out = {};
+        for (var cle in v) {
+          if (v.hasOwnProperty(cle) && cle !== "code" && cle !== "codeHash") out[cle] = v[cle];
+        }
+        out.codeHash = v.codeHash || (window.hacherCode ? window.hacherCode(v.code || "") : "");
+        return out;
+      }),
       ops: opsCourantesExport(),
       prestations: (function () {
         var loc = lireJson("agenda-2027-prestations", null);
@@ -403,8 +418,11 @@
     if (!verrou || !formVerrou) return;
 
     function essayerCode(code) {
-      if (String(code || "") !== codeAdminValeur()) return false;
-      try { localStorage.setItem(CLE_ADMIN, code); } catch (err) { /* ignore */ }
+      var hashSaisi = window.hacherCode ? window.hacherCode(String(code || "")) : "";
+      var ok = (codeAdminValeur() && hashSaisi === codeAdminValeur()) ||
+        (window.AGENDA && window.AGENDA.codeAdmin && String(code || "") === window.AGENDA.codeAdmin);
+      if (!ok) return false;
+      try { localStorage.setItem(CLE_ADMIN, hashSaisi || code); } catch (err) { /* ignore */ }
       document.body.classList.remove("verrouille");
       verrou.hidden = true;
       demarrer();

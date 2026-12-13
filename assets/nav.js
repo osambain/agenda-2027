@@ -22,6 +22,15 @@
     return p === "" ? "index.html" : p;
   }
 
+  // Le lien MDP (back office) n'est affiché qu'au responsable : il faut
+  // l'empreinte du code responsable enregistrée sur cet appareil.
+  function adminOkNav() {
+    try {
+      var h = (window.AGENDA && window.AGENDA.codeAdminHash) || "";
+      return !!h && localStorage.getItem("agenda-2027-admin") === h;
+    } catch (e) { return false; }
+  }
+
   function construire() {
     var courante = pageCourante();
     var nav = document.createElement("nav");
@@ -30,6 +39,7 @@
     var html = '<button type="button" class="nav-burger" aria-label="Ouvrir le menu" aria-expanded="false">\u2630</button>';
     html += '<div class="nav-liens">';
     PAGES.forEach(function (p) {
+      if (p.href === "back-office.html" && !adminOkNav()) return; // réservé au responsable
       html += '<a href="' + p.href + '"' +
         (p.href === courante ? ' class="actif" aria-current="page"' : '') +
         '>' + p.label + '</a>';

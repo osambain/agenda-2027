@@ -137,6 +137,8 @@
     if (!c) return null;
     var liste = getVisiteurs();
     for (var i = 0; i < liste.length; i++) {
+      // Codes publiés sous forme d'empreinte (codeHash) — jamais en clair
+      if (window.hacherCode && liste[i].codeHash && liste[i].codeHash === window.hacherCode(c)) return liste[i];
       if (String(liste[i].code || "").trim() === c) return liste[i];
     }
     return null;
@@ -178,13 +180,14 @@
   }
 
   function codeAccesValeur() { return String((window.AGENDA && window.AGENDA.codeAcces) || "").trim(); }
-  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
+  // Empreinte du code responsable publiée dans data.js (le code lui-même n'est jamais publié)
+  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdminHash) || "").trim(); }
   function loginAdminValeur() { return String((window.AGENDA && window.AGENDA.loginAdmin) || "").trim(); }
 
   function accesOk() {
     var code = "";
     try { code = localStorage.getItem(CLE_ACCES) || ""; } catch (e) { return false; }
-    if (codeAdminValeur() && code === codeAdminValeur()) return true;
+    if (codeAdminValeur() && window.hacherCode && window.hacherCode(code) === codeAdminValeur()) return true;
     return !!visiteurDeCode(code);
   }
 
@@ -861,7 +864,8 @@
 
     function traiterConnexion(nomSaisi, codeSaisi) {
       var v = visiteurParNom(nomSaisi);
-      if (v && v.code === codeSaisi) {
+      var hashSaisi = window.hacherCode ? window.hacherCode(codeSaisi) : "";
+      if (v && ((v.codeHash && v.codeHash === hashSaisi) || (!v.codeHash && v.code === codeSaisi))) {
         // Connexion nominative : nom enregistré au back office + code personnel
         try {
           localStorage.setItem(CLE_ACCES, codeSaisi);
@@ -873,11 +877,14 @@
         enregistrerConsultation();
         return true;
       }
-      if (codeSaisi === codeAdminValeur() && (!nomSaisi || (loginAdminValeur() && slugVisiteur(nomSaisi) === slugVisiteur(loginAdminValeur())))) {
-        // Responsable : son identifiant + son code responsable (ou le code seul)
+      // Responsable : comparaison de l'empreinte du code saisi (avec repli sur
+      // le code en clair si les données publiées ne sont pas encore à jour).
+      var adminValide = (codeAdminValeur() && hashSaisi === codeAdminValeur()) ||
+        (window.AGENDA && window.AGENDA.codeAdmin && codeSaisi === window.AGENDA.codeAdmin);
+      if (adminValide && (!nomSaisi || (loginAdminValeur() && slugVisiteur(nomSaisi) === slugVisiteur(loginAdminValeur())))) {
         try {
           localStorage.setItem(CLE_ACCES, codeSaisi);
-          localStorage.setItem(CLE_ADMIN, codeSaisi);
+          localStorage.setItem(CLE_ADMIN, hashSaisi || codeSaisi);
           localStorage.removeItem(CLE_NOM);
         } catch (err) { /* stockage indisponible */ }
         document.body.classList.remove("verrouille");
@@ -938,8 +945,10 @@
       }
       var saisie = prompt("Espace responsable\n\nSaisissez le code responsable :");
       if (saisie == null) return;
-      if (saisie === codeAdminValeur()) {
-        try { localStorage.setItem(CLE_ADMIN, saisie); } catch (err) { /* ignore */ }
+      var hashSaisie = window.hacherCode ? window.hacherCode(saisie) : "";
+      if ((codeAdminValeur() && hashSaisie === codeAdminValeur()) ||
+          (window.AGENDA && window.AGENDA.codeAdmin && saisie === window.AGENDA.codeAdmin)) {
+        try { localStorage.setItem(CLE_ADMIN, hashSaisie || saisie); } catch (err) { /* ignore */ }
         appliquerModeAdmin();
       } else {
         alert("Code responsable incorrect.");

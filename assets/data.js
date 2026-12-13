@@ -6,7 +6,7 @@ window.AGENDA = {
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
-  "codeAdmin": "Sambain2027",
+  "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
   "dateMaj": "2026-12-12T14:28:12.926Z",
   "moisMasques": [],
@@ -27,11 +27,11 @@ window.AGENDA = {
   "visiteurs": [
     {
       "nom": "Olivier",
-      "code": "oliviertest2027"
+      "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
     },
     {
       "nom": "Antoine",
-      "code": "70181773AL"
+      "codeHash": "2e196d371e5ec1028ca64d588adea67f6f3efc5ac8976da2fb1a00c4eeef17dd"
     }
   ],
   "ops": [

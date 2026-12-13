@@ -23,7 +23,8 @@
     if (window.autoPublierNotifier) { try { window.autoPublierNotifier(cle); } catch (e2) { /* ignore */ } }
   }
 
-  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdmin) || "").trim(); }
+  // Empreinte du code responsable publiée dans data.js (le code lui-même n'est jamais publié)
+  function codeAdminValeur() { return String((window.AGENDA && window.AGENDA.codeAdminHash) || "").trim(); }
 
   function adminOk() {
     var code = codeAdminValeur();
@@ -733,16 +734,25 @@
       charges: chargesPourExport(),
       titre: data.titre,
       annee: data.annee,
-      codeAcces: data.codeAcces,
-      codeAdmin: data.codeAdmin,
+      codeAcces: data.codeAcces || "",
+      // Seule l'EMPREINTE du code responsable est publiée, jamais le code
+      codeAdminHash: data.codeAdminHash || (data.codeAdmin && window.hacherCode ? window.hacherCode(data.codeAdmin) : ""),
       loginAdmin: data.loginAdmin || "",
       dateMaj: new Date().toISOString(),
       moisMasques: data.moisMasques || [],
       categories: data.categories,
       visiteurs: (function () {
         var loc = lireJson("agenda-2027-visiteurs", null);
-        if (loc && loc.length !== undefined) return loc;
-        return (data.visiteurs || []).slice();
+        var liste = (loc && loc.length !== undefined) ? loc : (data.visiteurs || []).slice();
+        // Les codes visiteurs sont publiés sous forme d'empreinte (codeHash)
+        return liste.map(function (v) {
+          var out = {};
+          for (var cle in v) {
+            if (v.hasOwnProperty(cle) && cle !== "code" && cle !== "codeHash") out[cle] = v[cle];
+          }
+          out.codeHash = v.codeHash || (window.hacherCode ? window.hacherCode(v.code || "") : "");
+          return out;
+        });
       })(),
       ops: opsTriees().map(function (op) {
         var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "", envoi: op.envoi || "", paiement: op.paiement || "", paiementFrais: op.paiementFrais || "", urssaf: op.urssaf || "" };
@@ -840,8 +850,11 @@
       e.preventDefault();
       var champ = document.getElementById("code-acces");
       var erreur = document.getElementById("verrou-erreur");
-      if (champ.value === codeAdminValeur()) {
-        try { localStorage.setItem(CLE_ADMIN, champ.value); } catch (err) { /* ignore */ }
+      var hashSaisi = window.hacherCode ? window.hacherCode(champ.value) : "";
+      var okAdmin = (codeAdminValeur() && hashSaisi === codeAdminValeur()) ||
+        (window.AGENDA && window.AGENDA.codeAdmin && champ.value === window.AGENDA.codeAdmin);
+      if (okAdmin) {
+        try { localStorage.setItem(CLE_ADMIN, hashSaisi || champ.value); } catch (err) { /* ignore */ }
         document.body.classList.remove("verrouille");
         verrou.hidden = true;
       } else {
