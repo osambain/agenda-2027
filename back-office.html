@@ -15,6 +15,7 @@
       <input type="password" id="code-acces" placeholder="Code responsable" autocomplete="off" required>
       <button type="submit" class="btn-primaire">Ouvrir le back office</button>
       <p id="verrou-erreur" class="verrou-erreur"></p>
+      <button type="button" id="btn-mdp-oublie" class="btn-secondaire" style="margin-top:8px;">Mot de passe oublié ?</button>
     </form>
   </div>
 
@@ -35,14 +36,18 @@
             <label for="bo-login">Identifiant responsable (login)</label>
             <input type="text" id="bo-login" maxlength="40" placeholder="ex. Sambain" autocomplete="off">
           </div>
+          <div class="champ">
+            <label for="bo-ancien">Code actuel * (obligatoire pour changer le code)</label>
+            <input type="password" id="bo-ancien" autocomplete="off" placeholder="Votre code actuel">
+          </div>
           <div class="champ-ligne">
             <div class="champ">
-              <label for="bo-admin">Nouveau code responsable *</label>
-              <input type="password" id="bo-admin" autocomplete="new-password" required minlength="4">
+              <label for="bo-admin">Nouveau code responsable (si changement)</label>
+              <input type="password" id="bo-admin" autocomplete="new-password" minlength="4">
             </div>
             <div class="champ">
-              <label for="bo-admin2">Confirmer *</label>
-              <input type="password" id="bo-admin2" autocomplete="new-password" required minlength="4">
+              <label for="bo-admin2">Confirmer (si changement)</label>
+              <input type="password" id="bo-admin2" autocomplete="new-password" minlength="4">
             </div>
           </div>
           <button type="submit" class="btn-primaire">Enregistrer identifiant et/ou code</button>
@@ -114,6 +119,6 @@
   <script src="assets/securite.js?v=1"></script>
   <script src="assets/nav.js?v=10"></script>
   <script src="assets/auto-publie.js?v=4"></script>
-  <script src="assets/back-office.js?v=2"></script>
+  <script src="assets/back-office.js?v=3"></script>
 </body>
 </html>

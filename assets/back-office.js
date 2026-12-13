@@ -215,12 +215,19 @@
       var c1 = document.getElementById("bo-admin").value;
       var c2 = document.getElementById("bo-admin2").value;
       var msg = document.getElementById("msg-admin");
-      if (c1 !== c2) { alert("Les deux codes ne sont pas identiques."); return; }
-      if (c1.trim().length < 4) { alert("Le code doit contenir au moins 4 caractères."); return; }
       var login = document.getElementById("bo-login").value.trim();
       var changementCode = c1 !== "" || c2 !== "";
       if (!changementCode && !login) { alert("Rien à enregistrer : saisissez un nouvel identifiant et/ou un nouveau code."); return; }
       if (changementCode) {
+        // Protection : le code ACTUEL est obligatoire pour changer le code
+        var ancien = String(document.getElementById("bo-ancien").value || "");
+        var hashAncien = window.hacherCode ? window.hacherCode(ancien) : "";
+        var flagActuel = "";
+        try { flagActuel = localStorage.getItem(CLE_ADMIN) || ""; } catch (err) { /* ignore */ }
+        var ancienOk = (codeAdminValeur() && hashAncien === codeAdminValeur()) ||
+          (window.AGENDA && window.AGENDA.codeAdmin && ancien === window.AGENDA.codeAdmin) ||
+          (flagActuel && hashAncien && hashAncien === flagActuel);
+        if (!ancienOk) { alert("Le code actuel est incorrect — le changement est refusé."); return; }
         if (c1 !== c2) { alert("Les deux codes ne sont pas identiques."); return; }
         if (c1.trim().length < 4) { alert("Le code doit contenir au moins 4 caractères."); return; }
         var nouveauHash = window.hacherCode ? window.hacherCode(c1.trim()) : c1.trim();
@@ -235,7 +242,10 @@
         window.AGENDA.loginAdmin = login;
         try { localStorage.setItem(CLE_LOGIN_PENDING, login); } catch (err) { /* ignore */ }
       }
-      if (msg) msg.textContent = "Enregistré sur cet appareil. Publiez pour l'appliquer partout (vos identifiants actuels continuent de fonctionner ici).";
+      if (msg) msg.textContent = changementCode
+        ? "Code enregistré sur cet appareil. Publiez pour l'appliquer partout (vous resterez connecté ici, les autres appareils devront se reconnecter avec le nouveau code)."
+        : "Identifiant enregistré sur cet appareil. Publiez pour l'appliquer partout.";
+      document.getElementById("bo-ancien").value = "";
       document.getElementById("bo-admin").value = "";
       document.getElementById("bo-admin2").value = "";
       if (login) document.getElementById("bo-login").value = "";
@@ -428,6 +438,19 @@
       demarrer();
       return true;
     }
+
+    // « Mot de passe oublié ? » : pas de réinitialisation par e-mail possible
+    // (site statique sans serveur) — la procédure de secours passe par le dépôt GitHub.
+    var btnOublie = document.getElementById("btn-mdp-oublie");
+    if (btnOublie) btnOublie.addEventListener("click", function () {
+      alert("Procédure de secours (mot de passe oublié)\n\n" +
+        "Ce site fonctionne sans serveur : aucune réinitialisation par e-mail n'est possible.\n\n" +
+        "La procédure de secours passe par le dépôt GitHub (réservé au propriétaire) :\n" +
+        "1. Connectez-vous sur github.com avec votre compte.\n" +
+        "2. Demandez la réinitialisation : une nouvelle empreinte de code sera écrite dans assets/data.js.\n" +
+        "3. Revenez ici et connectez-vous avec le nouveau code.\n\n" +
+        "Vos données (OP, prestations, clients, achats, charges) ne sont jamais touchées par cette procédure.");
+    });
 
     formVerrou.addEventListener("submit", function (e) {
       e.preventDefault();
