@@ -273,9 +273,11 @@
     feuilles.push({ nom: "Charges", lignes: lignesCh });
 
     // --- Clients ---
-    var lignesCl = [["Nom", "Société", "Ville", "Lieu", "Région", "Forfait (€)", "Frais (€)"]];
+    // Un client (société donneuse d'ordre) n'a pas de lieu propre : les
+    // villes/lieux/régions d'intervention sont portées par chaque OP.
+    var lignesCl = [["Nom", "Forfait (€)", "Frais (€)"]];
     liste(CLE_SOCIETES, "clients").forEach(function (cl) {
-      lignesCl.push([cl.nom || "", cl.societe || "", cl.ville || "", cl.lieu || "", cl.region || "",
+      lignesCl.push([cl.nom || "",
         parserMontant(cl.forfait) != null ? arrondi(parserMontant(cl.forfait)) : (cl.forfait || ""),
         parserMontant(cl.frais) != null ? arrondi(parserMontant(cl.frais)) : (cl.frais || "")]);
     });
