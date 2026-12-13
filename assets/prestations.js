@@ -44,9 +44,13 @@
     if (loc) {
       loc.forEach(function (c) {
         if (!c || !c.nom) return;
-        var existe = false;
-        for (var i = 0; i < base.length; i++) { if (base[i].nom === c.nom) { existe = true; break; } }
-        if (!existe) base.push(c);
+        // La fiche LOCALE (avec contact, adresse…) REMPLACE la version publiée :
+        // sinon une fiche modifiée resterait invisible dans le tableau.
+        var remplace = false;
+        for (var i = 0; i < base.length; i++) {
+          if (base[i].nom === c.nom) { base[i] = c; remplace = true; break; }
+        }
+        if (!remplace) base.push(c);
       });
     }
     return base;
