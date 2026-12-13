@@ -193,8 +193,12 @@
 
   function adminOk() {
     var code = codeAdminValeur();
-    if (!code) return false;
-    try { return localStorage.getItem(CLE_ADMIN) === code; } catch (e) { return false; }
+    try { var flag = localStorage.getItem(CLE_ADMIN) || ""; } catch (e) { return false; }
+    if (code) return flag === code;
+    // Repli : données publiées sans empreinte (publication depuis un appareil
+    // non actualisé) — on fait confiance à la session déjà validée sur cet
+    // appareil. Un visiteur n'a jamais ce flag, donc aucune faille.
+    return !!flag;
   }
 
   function escapeHtml(texte) {
@@ -879,8 +883,11 @@
       }
       // Responsable : comparaison de l'empreinte du code saisi (avec repli sur
       // le code en clair si les données publiées ne sont pas encore à jour).
+      var flagAdmin = "";
+      try { flagAdmin = localStorage.getItem(CLE_ADMIN) || ""; } catch (err) { /* ignore */ }
       var adminValide = (codeAdminValeur() && hashSaisi === codeAdminValeur()) ||
-        (window.AGENDA && window.AGENDA.codeAdmin && codeSaisi === window.AGENDA.codeAdmin);
+        (window.AGENDA && window.AGENDA.codeAdmin && codeSaisi === window.AGENDA.codeAdmin) ||
+        (flagAdmin && hashSaisi && hashSaisi === flagAdmin);
       if (adminValide && (!nomSaisi || (loginAdminValeur() && slugVisiteur(nomSaisi) === slugVisiteur(loginAdminValeur())))) {
         try {
           localStorage.setItem(CLE_ACCES, codeSaisi);

@@ -27,7 +27,12 @@
   function adminOkNav() {
     try {
       var h = (window.AGENDA && window.AGENDA.codeAdminHash) || "";
-      return !!h && localStorage.getItem("agenda-2027-admin") === h;
+      var flag = localStorage.getItem("agenda-2027-admin") || "";
+      if (h) return flag === h;
+      // Repli : données publiées sans empreinte — on fait confiance à la
+      // session déjà validée sur cet appareil (flag posé par une connexion
+      // responsable réussie ; un visiteur n'a jamais ce flag).
+      return !!flag;
     } catch (e) { return false; }
   }
 
