@@ -39,7 +39,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-13T09:49:32.759Z",
+  "dateMaj": "2026-12-13T09:50:48.787Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -217,10 +217,10 @@ window.AGENDA = {
       "region": "",
       "forfait": "",
       "frais": "",
-      "contact": "",
-      "adresseFacturation": "",
-      "mail": "",
-      "telephone": ""
+      "contact": "Adrien Soejoso",
+      "adresseFacturation": "24 RUE DE CLICHY, 75009 PARIS (FR)",
+      "mail": "a.soejoso@netkin.fr",
+      "telephone": "0633621075"
     },
     {
       "nom": "Quizzbox",
