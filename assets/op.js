@@ -99,7 +99,33 @@
     ecrireJson(CLE_SOCIETES, liste);
   }
 
+  // ===== Gel des OP payées =====
+  // Une OP payée est une facture archivée : ses données sont copiées dans l'OP
+  // elle-même (forfait, frais, lignes de prestations avec leur prix…), donc la
+  // suppression d'un client ou d'une prestation du catalogue ne les efface pas.
+  // Pour éviter TOUTe fausse manœuvre, le formulaire se gèle à l'ouverture d'une
+  // OP payée : rien n'est modifiable ni enregistrable sans déverrouillage explicite.
+  var formFige = false;
+
+  function estPayee(op) { return !!(op && op.paiement); }
+
+  function figerFormulaire(fige) {
+    formFige = !!fige;
+    var bandeau = document.getElementById("op-figee");
+    if (bandeau) bandeau.hidden = !formFige;
+    var form = document.getElementById("form-op");
+    if (!form || !form.querySelectorAll) return;
+    var els = form.querySelectorAll("input, select, textarea, button");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.id === "btn-deverrouiller" || el.id === "btn-annuler") continue;
+      if (formFige) { el._figeAvant = el.disabled; el.disabled = true; }
+      else { el.disabled = el._figeAvant || false; el._figeAvant = false; }
+    }
+  }
+
   function remplirChampsClient(nom) {
+    if (formFige) return; // OP payée figée : ne jamais écraser les champs depuis la fiche client
     var c = trouverClient(nom);
     CHAMPS_FICHE.forEach(function (cle) {
       var el = document.getElementById("op-" + cle);
@@ -163,9 +189,9 @@
       var coefAff = String(lignesCoef(l)).replace(".", ",");
       return '<span style="display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#1e3a8a;border-radius:999px;padding:3px 10px;margin:3px 6px 3px 0;font-size:.85rem;">' +
         escapeHtml(l.nom) + ' × ' +
-        '<input type="text" inputmode="decimal" data-coef-ligne="' + i + '" value="' + coefAff + '" title="Multiplicateur : 0,5 = moitié, 2 = double…" style="width:46px;text-align:center;border:1px solid #c7d2fe;border-radius:8px;padding:1px 2px;font-size:.85rem;color:#1e3a8a;background:#fff;"> ' +
+        '<input type="text" inputmode="decimal" data-coef-ligne="' + i + '" value="' + coefAff + '"' + (formFige ? ' disabled' : '') + ' title="Multiplicateur : 0,5 = moitié, 2 = double…" style="width:46px;text-align:center;border:1px solid #c7d2fe;border-radius:8px;padding:1px 2px;font-size:.85rem;color:#1e3a8a;background:#fff;"> ' +
         '<span class="prix-ligne">= ' + escapeHtml(formaterEuro(lignesPrixEffectif(l))) + ' HT</span>' +
-        '<button type="button" data-retirer-ligne="' + i + '" title="Retirer cette prestation" style="border:none;background:none;cursor:pointer;color:#1e3a8a;font-weight:700;padding:0;">✕</button></span>';
+        '<button type="button" data-retirer-ligne="' + i + '"' + (formFige ? ' disabled' : '') + ' title="Retirer cette prestation" style="border:none;background:none;cursor:pointer;color:#1e3a8a;font-weight:700;padding:0;">✕</button></span>';
     }).join("");
   }
 
@@ -361,6 +387,7 @@
   }
 
   function viderFormulaire() {
+    figerFormulaire(false);
     form.reset();
     document.getElementById("op-id").value = "";
     document.getElementById("btn-annuler").hidden = true;
@@ -440,7 +467,14 @@
     if (!op) return;
 
     if (bouton && bouton.getAttribute("data-action") === "supprimer") {
-      if (!confirm("Supprimer cette OP ?\n\nLa numérotation des OP suivantes sera recalculée.")) return;
+      var opSup = null;
+      for (var s = 0; s < ops.length; s++) { if (ops[s].id === id) { opSup = ops[s]; break; } }
+      var msgSup = "Supprimer cette OP ?\n\nLa numérotation des OP suivantes sera recalculée.";
+      if (estPayee(opSup)) {
+        msgSup = "⚠️ Cette OP est PAYÉE (paiement saisi le " + formatDateFr(opSup.paiement) + ").\n\n" +
+          "La supprimer effacera DÉFINITIVEMENT la facture et toutes ses données.\n\nSupprimer quand même ?";
+      }
+      if (!confirm(msgSup)) return;
       enregistrerOps(ops.filter(function (o) { return o.id !== id; }));
       try {
         var suppr = lireJson(CLE_SUPPR, []);
@@ -472,6 +506,7 @@
     });
     remplirPrestations(op.client || "");
     lignesOpCourantes = (op.lignes || []).slice();
+    figerFormulaire(estPayee(op));
     lignesRender();
     completerRegionDepuisVille();
     document.getElementById("op-envoi").value = op.envoi || "";
@@ -529,6 +564,10 @@
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (formFige) {
+      alert("Cette OP est payée et ses données sont figées par sécurité.\nCliquez sur « 🔓 Déverrouiller » si vous voulez vraiment la modifier.");
+      return;
+    }
     var id = document.getElementById("op-id").value;
     var date = document.getElementById("op-date").value;
     var dateFin = document.getElementById("op-datefin").value;
@@ -585,6 +624,13 @@
   });
 
   document.getElementById("btn-annuler").addEventListener("click", viderFormulaire);
+
+  // Déverrouillage explicite d'une OP payée (gel des données)
+  var btnDeverrouiller = document.getElementById("btn-deverrouiller");
+  if (btnDeverrouiller) btnDeverrouiller.addEventListener("click", function () {
+    if (!confirm("Déverrouiller cette OP payée pour la modifier ?\n\nSi vous ne changez rien et enregistrez, les données resteront identiques.")) return;
+    figerFormulaire(false);
+  });
 
   document.getElementById("op-client").addEventListener("change", function () {
     remplirChampsClient(this.value);

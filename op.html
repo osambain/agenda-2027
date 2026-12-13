@@ -29,6 +29,10 @@
 
     <section class="panneau op-panneau-form">
       <h2 id="titre-formulaire">Nouvelle OP</h2>
+      <div id="op-figee" hidden style="background:#ecfdf5;border:1px solid #10b981;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.9rem;">
+        ✅ OP <strong>payée</strong> — données figées par sécurité (facture archivée). Ni les suppressions de clients/prestations, ni une fausse manœuvre ne peuvent les altérer.
+        <button type="button" id="btn-deverrouiller" class="btn btn-secondaire" style="margin-left:6px;">🔓 Déverrouiller pour modifier</button>
+      </div>
       <form id="form-op">
         <input type="hidden" id="op-id">
 
@@ -198,6 +202,6 @@
   <script src="assets/nav.js?v=10"></script>
   <script src="assets/auto-publie.js?v=4"></script>
   <script src="assets/villes.js?v=2"></script>
-  <script src="assets/op.js?v=16"></script>
+  <script src="assets/op.js?v=17"></script>
 </body>
 </html>
