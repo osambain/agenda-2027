@@ -1,45 +1,14 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PRESTATIONS
 // =====================================================================
 
 window.AGENDA = {
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
-  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-13T09:50:48.787Z",
+  "dateMaj": "2026-12-13T11:31:17.469Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -128,6 +97,60 @@ window.AGENDA = {
       "frais": ""
     }
   ],
+  "clients": [
+    {
+      "nom": "Netkin",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Adrien Soejoso",
+      "adresseFacturation": "24 RUE DE CLICHY, 75009 PARIS (FR)",
+      "mail": "a.soejoso@netkin.fr",
+      "telephone": "0633621075"
+    },
+    {
+      "nom": "Quizzbox",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "",
+      "adresseFacturation": "",
+      "mail": "",
+      "telephone": ""
+    },
+    {
+      "nom": "Apprcraft",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Stéphanie STADEROLI",
+      "adresseFacturation": "9 RUE BEAUNIER, 75014 PARIS (FR)",
+      "mail": "stephanie@appcraft.fr",
+      "telephone": ""
+    },
+    {
+      "nom": "Bewi",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "",
+      "adresseFacturation": "",
+      "mail": "",
+      "telephone": ""
+    }
+  ],
   "prestations": [
     {
       "id": "pr-1797027449998",
@@ -208,58 +231,35 @@ window.AGENDA = {
       "prix": "200"
     }
   ],
-  "clients": [
+  "achats": [],
+  "charges": [
     {
-      "nom": "Netkin",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Adrien Soejoso",
-      "adresseFacturation": "24 RUE DE CLICHY, 75009 PARIS (FR)",
-      "mail": "a.soejoso@netkin.fr",
-      "telephone": "0633621075"
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
     },
     {
-      "nom": "Quizzbox",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "",
-      "adresseFacturation": "",
-      "mail": "",
-      "telephone": ""
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
     },
     {
-      "nom": "Apprcraft",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "",
-      "adresseFacturation": "",
-      "mail": "",
-      "telephone": ""
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
     },
     {
-      "nom": "Bewi",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "",
-      "adresseFacturation": "",
-      "mail": "",
-      "telephone": ""
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
     }
   ],
   "evenements": [
