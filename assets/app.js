@@ -11,7 +11,8 @@
   /* Vacances scolaires zone C (Paris) — calendrier officiel 2026-2027 (arrêté du 22 octobre 2025).
      Le départ a lieu après la classe le 1er jour indiqué, la reprise le matin du jour de fin + 1. */
   var VACANCES_SCOLAIRES = [
-    { debut: "2027-01-01", fin: "2027-01-03", nom: "Vacances de Noël" },
+    { debut: "2026-10-17", fin: "2026-11-01", nom: "Vacances de la Toussaint" },
+    { debut: "2026-12-19", fin: "2027-01-03", nom: "Vacances de Noël" },
     { debut: "2027-02-06", fin: "2027-02-21", nom: "Vacances d'hiver" },
     { debut: "2027-04-03", fin: "2027-04-18", nom: "Vacances de printemps" },
     { debut: "2027-05-06", fin: "2027-05-07", nom: "Ascension + pont" },
@@ -31,8 +32,11 @@
     return null;
   }
 
-  /* Jours fériés métropolitains 2027 */
+  /* Jours fériés métropolitains 2026 (fin d'année) et 2027 */
   var JOURS_FERIES = {
+    "2026-11-01": "Toussaint",
+    "2026-11-11": "Armistice 1918",
+    "2026-12-25": "Noël",
     "2027-01-01": "Jour de l'an",
     "2027-03-29": "Lundi de Pâques",
     "2027-05-01": "Fête du Travail",
@@ -331,21 +335,34 @@
     });
 
     var html = "";
-    for (var m = 1; m <= 12; m++) {
-      var estMasque = moisMasque(m);
+    // Novembre et décembre de l'année précédente : visibles pour vérifier les
+    // OP facturées/payées sur l'année suivante (ex. facture 2026 payée en 2027)
+    var anneePrec = (Number(data.annee) || 2027) - 1;
+    var listeMois = [{ an: anneePrec, m: 11, hors: true }, { an: anneePrec, m: 12, hors: true }];
+    for (var mm = 1; mm <= 12; mm++) listeMois.push({ an: data.annee, m: mm });
+    for (var im = 0; im < listeMois.length; im++) {
+      var it = listeMois[im];
+      var m = it.m;
+      var anMois = it.an;
+      var estMasque = !it.hors && moisMasque(m);
       if (estMasque) continue;
       var couleur = COULEURS_MOIS[m - 1];
-      html += '<section class="mois-col" id="mois-' + m + '" style="--couleur-mois:' + couleur + '">';
-      html += '<h3 class="' + (adminOk() ? "clic" : "") + '" data-mois="' + m + '" title="' +
-        (adminOk() ? "Cliquer pour masquer ce mois" : escapeHtml(MOIS[m - 1])) + '">' +
-        MOIS[m - 1] + '</h3>';
+      html += '<section class="mois-col' + (it.hors ? " mois-hors-annee" : "") + '" id="mois-' + m + '" style="--couleur-mois:' + couleur + '">';
+      if (it.hors) {
+        html += '<h3 title="' + escapeHtml(MOIS[m - 1] + " " + anMois) + '">' +
+          MOIS[m - 1] + '<span class="h3-annee">' + anMois + '</span></h3>';
+      } else {
+        html += '<h3 class="' + (adminOk() ? "clic" : "") + '" data-mois="' + m + '" title="' +
+          (adminOk() ? "Cliquer pour masquer ce mois" : escapeHtml(MOIS[m - 1])) + '">' +
+          MOIS[m - 1] + '</h3>';
+      }
       {
-        var nbJours = joursDansMois(data.annee, m);
+        var nbJours = joursDansMois(anMois, m);
         for (var j = 1; j <= nbJours; j++) {
-          var iso = data.annee + "-" +
+          var iso = anMois + "-" +
             (m < 10 ? "0" + m : m) + "-" +
             (j < 10 ? "0" + j : j);
-          var abrev = abregeJour(data.annee, m, j);
+          var abrev = abregeJour(anMois, m, j);
           var weekend = (abrev === "SA" || abrev === "DI") ? " weekend" : "";
           var vacances = vacancesPour(iso);
           var classeVac = vacances ? " vacances" : "";
