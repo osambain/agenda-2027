@@ -1,13 +1,45 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
+  "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-14T09:40:28.221Z",
+  "dateMaj": "2026-12-14T09:44:40.264Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -26,7 +58,7 @@ window.AGENDA = {
   "visiteurs": [
     {
       "nom": "Olivier",
-      "code": "oliviertest2027"
+      "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
     }
   ],
   "ops": [
@@ -192,7 +224,7 @@ window.AGENDA = {
       "ville": "",
       "lieu": "",
       "region": "",
-      "forfait": "",
+      "forfait": "0",
       "frais": "",
       "contact": "Marilyn Delorme",
       "adresseFacturation": "51 RUE DES COURTIAUX, 63000 CLERMONT-FERRAND (FR)",
@@ -224,37 +256,6 @@ window.AGENDA = {
       "adresseFacturation": "",
       "mail": "",
       "telephone": ""
-    }
-  ],
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
     }
   ],
   "evenements": [
@@ -328,5 +329,60 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ]
+  ],
+  "suivi": {
+    "rev": {},
+    "inv": {},
+    "sal": {},
+    "tvaHist": {
+      "2024": {
+        "collecte": 7955.79,
+        "juillet": 4500,
+        "decembre": 3500,
+        "rattrapage": 1032.64
+      },
+      "2025": {
+        "decl": 7955.79,
+        "rattrapage": -44.21
+      },
+      "2026": {
+        "decl": 7499,
+        "rattrapage": -1
+      },
+      "2027": {
+        "decl": 8507.81,
+        "rattrapage": 207.81
+      }
+    },
+    "paiements": {
+      "2025": [
+        1189,
+        111,
+        3064,
+        1206,
+        2148,
+        5161,
+        1657,
+        718,
+        994,
+        2163,
+        2908,
+        4417
+      ],
+      "2026": [
+        1017,
+        1087,
+        836,
+        2813,
+        5738,
+        3017,
+        5510,
+        410.6,
+        2226.8,
+        1050.4,
+        2397.4,
+        2896
+      ]
+    }
+  }
 };
