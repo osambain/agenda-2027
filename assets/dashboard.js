@@ -225,15 +225,15 @@
     // - forfait TTC des factures envoyées (envoi renseigné) sans date de paiement ;
     // - frais de déplacement non remboursés — ils peuvent être payés avant ou
     //   après la facture, ils suivent leur propre date « paiement des frais »
-    //   (ou la date de paiement de l'OP si les deux sont réglés ensemble).
+    //   leur propre date « paiement des frais » — qu'ils soient réglés avant
+    //   ou après la facture.
     var attNb = 0, attNbFrais = 0, attTtc = 0, attFrais = 0;
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
       var frais = parserMontant(op.frais) || 0;
       if (op.envoi && !op.paiement) { attNb++; attTtc += (c.montant - frais); }
-      var fraisPayes = !!op.paiementFrais || !!op.paiement;
-      if (frais > 0 && !fraisPayes) { attNbFrais++; attFrais += frais; }
+      if (frais > 0 && !op.paiementFrais) { attNbFrais++; attFrais += frais; }
     });
     var attMontant = attTtc + attFrais;
     var attSous;
@@ -520,7 +520,8 @@
   // - Prévus    : frais des OP de 2027, au mois de la date d'OP
   // - Facturés  : frais envoyés avec la facture, au mois de l'ENVOI de la facture
   // - Payés     : au mois de la date « Paiement des frais » de l'OP
-  //               (si vide, on utilise la date de paiement de l'OP)
+  //               (les frais sont payés indépendamment de la facture :
+  //               avant ou après — leur propre date fait foi)
 
   function fraisParMois(ops) {
     function vide() { return { prevu: 0, facture: 0, paye: 0 }; }
@@ -533,9 +534,8 @@
       if (mp && anneeDeSite(op.date)) t[mp].prevu += frais;
       var me = moisDe(op.envoi);
       if (me && anneeDeSite(op.envoi)) t[me].facture += frais;
-      var datePaiementFrais = op.paiementFrais || op.paiement;
-      var mf = moisDe(datePaiementFrais);
-      if (mf && anneeDeSite(datePaiementFrais)) t[mf].paye += frais;
+      var mf = moisDe(op.paiementFrais);
+      if (mf && anneeDeSite(op.paiementFrais)) t[mf].paye += frais;
     });
     return t;
   }
