@@ -738,38 +738,9 @@
     regionAutomatique = false;
   });
 
-  document.getElementById("btn-nouveau-client").addEventListener("click", function () {
-    var nom = prompt("Nouveau client :");
-    if (nom == null) return;
-    nom = nom.trim();
-    if (!nom) return;
-    if (trouverClient(nom)) {
-      alert("Ce client existe déjà dans la liste.");
-      remplirClients(nom);
-      remplirChampsClient(nom);
-      return;
-    }
-    var loc = lireJson(CLE_SOCIETES, []);
-    loc.push(normaliserClient({ nom: nom }));
-    ecrireJson(CLE_SOCIETES, loc);
-    remplirClients(nom);
-    remplirChampsClient(nom);
-  });
-
-  document.getElementById("btn-memoriser-client").addEventListener("click", function () {
-    var nom = document.getElementById("op-client").value;
-    if (!nom) {
-      alert("Choisissez d'abord un client dans la liste.");
-      return;
-    }
-    var c = trouverClient(nom) || { nom: nom };
-    var extra = collecterChampsClient();
-    CHAMPS_FICHE.forEach(function (cle) { c[cle] = extra[cle]; });
-    enregistrerClient(c);
-    alert("Fiche client « " + nom + " » enregistrée.\n\nCes informations rempliront automatiquement les prochaines OP de ce client.");
-  });
-
   // ----- Publication directe sur GitHub -----
+  // (boutons « + Nouveau client » et « 💾 Fiche client » retirés du formulaire :
+  //  la gestion des fiches clients se fait dans la page Client)
   function achatsPourExport() {
     var loc = lireJson(CLE_ACHATS, null);
     if (loc && loc.length !== undefined) return loc;
