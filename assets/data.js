@@ -39,7 +39,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-14T09:44:40.264Z",
+  "dateMaj": "2026-12-14T15:00:26.823Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -62,6 +62,61 @@ window.AGENDA = {
     }
   ],
   "ops": [
+    {
+      "id": "op-1797260220960",
+      "date": "2026-11-22",
+      "dateFin": "2026-11-22",
+      "facture": "F-2026112214",
+      "client": "Quizzbox",
+      "commentaire": "OP 38",
+      "envoi": "2026-11-22",
+      "paiement": "",
+      "paiementFrais": "2026-11-30",
+      "urssaf": "",
+      "lignes": [
+        {
+          "nom": "Forfait Préparation et prestation Présentiel",
+          "prix": "525",
+          "coef": 1
+        },
+        {
+          "nom": "Trajet à J-1 ou J+1",
+          "prix": "100",
+          "coef": 1
+        }
+      ],
+      "societe": "Ligue de Tir Dauphiné Savoie",
+      "ville": "Grenoble",
+      "lieu": "Hotel Mercure",
+      "region": "Auvergne-Rhône-Alpes",
+      "forfait": "625",
+      "frais": "244,71"
+    },
+    {
+      "id": "op-1797260406779",
+      "date": "2026-11-24",
+      "dateFin": "2026-11-26",
+      "facture": "F-2026112615",
+      "client": "Apprcraft",
+      "commentaire": "OP 14",
+      "envoi": "2026-11-26",
+      "paiement": "",
+      "paiementFrais": "",
+      "urssaf": "",
+      "lignes": [
+        {
+          "nom": "Forfait interactivité journée",
+          "prix": "400",
+          "coef": 2.5
+        }
+      ],
+      "societe": "FFB",
+      "ville": "Deauville",
+      "lieu": "Palais des congrés",
+      "region": "Normandie",
+      "forfait": "1000",
+      "frais": "212,70 €"
+    },
     {
       "id": "op-1796915017220",
       "date": "2026-12-11",
