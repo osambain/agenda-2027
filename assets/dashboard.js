@@ -221,6 +221,18 @@
       var md = parseInt(String(op.date || "").slice(5, 7), 10);
       if (md === m) tot.tvaMois += c.tva;
     });
+    // Paiements en attente : factures envoyées (date d'envoi renseignée)
+    // mais pas encore encaissées (pas de date de paiement) — montant facturé TTC
+    var attNb = 0, attMontant = 0;
+    ops.forEach(function (op) {
+      if (!op.envoi || op.paiement) return;
+      var c = calculsOp(op);
+      if (!c) return;
+      attNb++;
+      attMontant += c.montant;
+    });
+    var carteAttente = ["Paiements en attente", formaterEuro(attMontant), (attNb ? "kpi-attente" : ""),
+      attNb ? attNb + " facture" + (attNb > 1 ? "s" : "") + " envoyée" + (attNb > 1 ? "s" : "") + ", non encaissée" + (attNb > 1 ? "s" : "") : "aucune facture en attente"];
     var items = [];
     // Salaire mensuel du mois en cours (avant/après l'année de l'agenda : 1er/dernier mois)
     // = Bénéfice du mois − Charge + invest du mois (charges annuelles ÷ 12)
@@ -263,7 +275,8 @@
     document.getElementById("kpis").innerHTML =
       grp(cartesMois, "Mois en cours : " + MOIS_COURTS[m - 1]) +
       grp(cartesMoyenne, "Moyenne " + annee) +
-      items.map(kpiHtml).join("");
+      items.map(kpiHtml).join("") +
+      kpiHtml(carteAttente);
   }
 
   function donut(conteneur, groupes, uniteEuro, etiquettes) {
