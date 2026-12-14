@@ -259,8 +259,10 @@
       // Report affiché sous CA Payé quand des OP d'avant 2027 sont payées en 2027
       ["CA Payé", formaterEuro(bs.paye[m]), null, rep.parMois[m] ? libReport : null],
       ["Charges pro du mois", formaterEuro(chargesDuMois(m))],
-      // Fond vert dès que le salaire mensuel atteint 2 500 €
-      ["Salaire Mensuel", formaterEuroEntier(salaireMois), (salaireMois >= 2500 ? "kpi-vert " : "") + "kpi-salaire"]
+      // Fond vert dès que le salaire mensuel atteint 2 500 € (taille normale :
+      // l'indicateur « Paiements en attente » est placé juste à côté)
+      ["Salaire Mensuel", formaterEuroEntier(salaireMois), (salaireMois >= 2500 ? "kpi-vert" : "")],
+      carteAttente
     ];
     var cartesMoyenne = [
       ["CA Prévu", formaterEuro(somme12(bs.prevu) / 12)],
@@ -275,8 +277,7 @@
     document.getElementById("kpis").innerHTML =
       grp(cartesMois, "Mois en cours : " + MOIS_COURTS[m - 1]) +
       grp(cartesMoyenne, "Moyenne " + annee) +
-      items.map(kpiHtml).join("") +
-      kpiHtml(carteAttente);
+      items.map(kpiHtml).join("");
   }
 
   function donut(conteneur, groupes, uniteEuro, etiquettes) {
