@@ -1,45 +1,13 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
 window.AGENDA = {
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
-  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
-  "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-14T15:04:01.682Z",
+  "dateMaj": "2026-12-14T15:55:59.568Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -58,7 +26,7 @@ window.AGENDA = {
   "visiteurs": [
     {
       "nom": "Olivier",
-      "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
+      "code": "oliviertest2027"
     }
   ],
   "ops": [
@@ -246,6 +214,37 @@ window.AGENDA = {
       "region": "PACA",
       "forfait": "1800",
       "frais": ""
+    },
+    {
+      "id": "op-1797262252571",
+      "date": "2026-11-16",
+      "dateFin": "2026-11-19",
+      "facture": "F-2026111913",
+      "client": "Apprcraft",
+      "commentaire": "OP 59",
+      "envoi": "2026-11-19",
+      "paiement": "2026-12-04",
+      "paiementFrais": "2026-12-04",
+      "urssaf": "Trimestre 4",
+      "lignes": [
+        {
+          "nom": "Forfait interactivité journée",
+          "prix": "400",
+          "coef": 4
+        },
+        {
+          "nom": "Forfait Préparation OP",
+          "prix": "200",
+          "coef": 1
+        }
+      ],
+      "societe": "Decathlon",
+      "ville": "Lille",
+      "lieu": "Btwin Village",
+      "region": "Hauts-de-France",
+      "forfait": "1800",
+      "frais": "262,33 €",
+      "num": 45
     }
   ],
   "prestations": [
@@ -382,6 +381,37 @@ window.AGENDA = {
       "telephone": ""
     }
   ],
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "evenements": [
     {
       "id": "local-1796650375374",
@@ -391,6 +421,16 @@ window.AGENDA = {
       "titre": "Perso",
       "lieu": "",
       "categorie": "perso",
+      "description": ""
+    },
+    {
+      "id": "local-1797262773867",
+      "date": "2027-01-25",
+      "dateFin": "2027-01-26",
+      "heure": "",
+      "titre": "Option 13",
+      "lieu": "",
+      "categorie": "option",
       "description": ""
     },
     {
@@ -453,60 +493,5 @@ window.AGENDA = {
       "categorie": "option",
       "description": ""
     }
-  ],
-  "suivi": {
-    "rev": {},
-    "inv": {},
-    "sal": {},
-    "tvaHist": {
-      "2024": {
-        "collecte": 7955.79,
-        "juillet": 4500,
-        "decembre": 3500,
-        "rattrapage": 1032.64
-      },
-      "2025": {
-        "decl": 7955.79,
-        "rattrapage": -44.21
-      },
-      "2026": {
-        "decl": 7499,
-        "rattrapage": -1
-      },
-      "2027": {
-        "decl": 8507.81,
-        "rattrapage": 207.81
-      }
-    },
-    "paiements": {
-      "2025": [
-        1189,
-        111,
-        3064,
-        1206,
-        2148,
-        5161,
-        1657,
-        718,
-        994,
-        2163,
-        2908,
-        4417
-      ],
-      "2026": [
-        1017,
-        1087,
-        836,
-        2813,
-        5738,
-        3017,
-        5510,
-        410.6,
-        2226.8,
-        1050.4,
-        2397.4,
-        2896
-      ]
-    }
-  }
+  ]
 };
