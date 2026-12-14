@@ -59,6 +59,7 @@
   ];
 
   var CLE_AJOUTS = "agenda-2027-ajouts";
+  var CLE_MOIS_PREC = "agenda-2027-mois-prec";
   var CLE_SUPPR = "agenda-2027-suppr";
   var CLE_ACCES = "agenda-2027-acces";
   var CLE_ADMIN = "agenda-2027-admin";
@@ -335,10 +336,14 @@
     });
 
     var html = "";
-    // Novembre et décembre de l'année précédente : visibles pour vérifier les
-    // OP facturées/payées sur l'année suivante (ex. facture 2026 payée en 2027)
+    // Novembre et décembre de l'année précédente : masqués par défaut, le
+    // responsable peut les afficher (bouton sous le planning) pour vérifier
+    // les OP facturées/payées sur l'année suivante (ex. facture 2026 payée en 2027)
     var anneePrec = (Number(data.annee) || 2027) - 1;
-    var listeMois = [{ an: anneePrec, m: 11, hors: true }, { an: anneePrec, m: 12, hors: true }];
+    var listeMois = [];
+    if (moisPrecVisibles()) {
+      listeMois.push({ an: anneePrec, m: 11, hors: true }, { an: anneePrec, m: 12, hors: true });
+    }
     for (var mm = 1; mm <= 12; mm++) listeMois.push({ an: data.annee, m: mm });
     for (var im = 0; im < listeMois.length; im++) {
       var it = listeMois[im];
@@ -409,19 +414,35 @@
     majListeMoisMasques();
   }
 
+  // Affichage des mois de l'année précédente (nov./déc. 2026) : masqués par
+  // défaut, préférence mémorisée sur l'appareil du responsable
+  function moisPrecVisibles() {
+    try { return localStorage.getItem(CLE_MOIS_PREC) === "1"; } catch (e) { return false; }
+  }
+
+  function basculerMoisPrec() {
+    try {
+      if (localStorage.getItem(CLE_MOIS_PREC) === "1") localStorage.removeItem(CLE_MOIS_PREC);
+      else localStorage.setItem(CLE_MOIS_PREC, "1");
+    } catch (e) { /* stockage indisponible */ }
+  }
+
   function majListeMoisMasques() {
     var panneau = document.getElementById("liste-mois-masques");
     if (!panneau) return;
-    if (!adminOk() || !masquesRuntime || !masquesRuntime.length) {
+    if (!adminOk()) {
       panneau.hidden = true;
       panneau.innerHTML = "";
       return;
     }
-    var boutons = masquesRuntime.slice().sort(function (a, b) { return a - b; }).map(function (m) {
+    var boutons = (masquesRuntime || []).slice().sort(function (a, b) { return a - b; }).map(function (m) {
       return '<button type="button" class="btn-secondaire btn-mini" data-mois="' + m + '">' +
         MOIS[m - 1] + ' ✕</button>';
     }).join("");
-    panneau.innerHTML = '<span class="etiquette">Mois masqués (cliquer pour réafficher) :</span>' + boutons;
+    var etiquette = (masquesRuntime || []).length ? '<span class="etiquette">Mois masqués (cliquer pour réafficher) :</span>' : '';
+    var btnPrec = '<button type="button" class="btn-secondaire btn-mini" id="btn-mois-prec">' +
+      (moisPrecVisibles() ? 'Masquer nov.–déc. 2026' : 'Afficher nov.–déc. 2026') + '</button>';
+    panneau.innerHTML = etiquette + boutons + (boutons ? ' ' : '') + btnPrec;
     panneau.hidden = false;
   }
 
@@ -429,6 +450,12 @@
     var panneau = document.getElementById("liste-mois-masques");
     if (!panneau) return;
     panneau.addEventListener("click", function (e) {
+      var prec = e.target.closest("#btn-mois-prec");
+      if (prec) {
+        basculerMoisPrec();
+        renderAnnee();
+        return;
+      }
       var bouton = e.target.closest("button[data-mois]");
       if (!bouton) return;
       basculerMois(parseInt(bouton.getAttribute("data-mois"), 10));
