@@ -831,7 +831,7 @@
     maxV = maxV * 1.08;
     if (minV < 0) minV = minV * 1.08;
     var plage = maxV - minV;
-    var L = 90, R = 620, T = 16, B = 300; // zone d'étiquettes à gauche (jusqu'à L-8), tracé décalé de 16 px
+    var L = 60, R = 584, T = 16, B = 300; // zone d'étiquettes à gauche (jusqu'à L-8), tracé recentré dans le viewBox 640
     function x(i) { return L + 16 + (R - L - 32) * (i / 11); }
     function y(v) { return B - (B - T) * ((v - minV) / plage); }
     // Échelle « ronde » : gradulations à des valeurs rondes et régulièrement espacées
