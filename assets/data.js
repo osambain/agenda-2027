@@ -1,5 +1,5 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PRESTATIONS
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
 window.AGENDA = {
@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-15T12:18:21.817Z",
+  "dateMaj": "2026-12-15T15:17:24.730Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -27,15 +27,15 @@ window.AGENDA = {
   "visiteurs": [
     {
       "nom": "Olivier",
-      "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
+      "code": "oliviertest2027"
     },
     {
       "nom": "Netkin",
-      "codeHash": "9b1fe10e2e1c0ddbcab7c260c23b4584572b4b775fabf8ce7f9ef55a2f9d2f34"
+      "code": "96360445uy"
     },
     {
       "nom": "Quizzbox",
-      "codeHash": "da48de9ee9b693654d98d63b9473f3cca61b7438eb2894159aa90e6069cec46a"
+      "code": "47631434Ta"
     }
   ],
   "ops": [
@@ -256,60 +256,6 @@ window.AGENDA = {
       "frais": ""
     }
   ],
-  "clients": [
-    {
-      "nom": "Netkin",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Adrien Soejoso",
-      "adresseFacturation": "24 RUE DE CLICHY, 75009 PARIS (FR)",
-      "mail": "a.soejoso@netkin.fr",
-      "telephone": "0633621075"
-    },
-    {
-      "nom": "Quizzbox",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "0",
-      "frais": "",
-      "contact": "Marilyn Delorme",
-      "adresseFacturation": "51 RUE DES COURTIAUX, 63000 CLERMONT-FERRAND (FR)",
-      "mail": "marilyn.delorme@quizzbox.com",
-      "telephone": ""
-    },
-    {
-      "nom": "Apprcraft",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Stéphanie STADEROLI",
-      "adresseFacturation": "9 RUE BEAUNIER, 75014 PARIS (FR)",
-      "mail": "stephanie@appcraft.fr",
-      "telephone": ""
-    },
-    {
-      "nom": "Bewi",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Pierre RENAUD",
-      "adresseFacturation": "10 RUE CADET, 75009 PARIS (FR)",
-      "mail": "production@happy-zone.fr",
-      "telephone": "+33 6 33 81 33 83"
-    }
-  ],
   "prestations": [
     {
       "id": "pr-1797027449998",
@@ -394,6 +340,60 @@ window.AGENDA = {
       "client": "Bewi",
       "nom": "Forfait interactivité journée",
       "prix": "400"
+    }
+  ],
+  "clients": [
+    {
+      "nom": "Netkin",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Adrien Soejoso",
+      "adresseFacturation": "24 RUE DE CLICHY, 75009 PARIS (FR)",
+      "mail": "a.soejoso@netkin.fr",
+      "telephone": "0633621075"
+    },
+    {
+      "nom": "Quizzbox",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "0",
+      "frais": "",
+      "contact": "Marilyn Delorme",
+      "adresseFacturation": "51 RUE DES COURTIAUX, 63000 CLERMONT-FERRAND (FR)",
+      "mail": "marilyn.delorme@quizzbox.com",
+      "telephone": ""
+    },
+    {
+      "nom": "Apprcraft",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Stéphanie STADEROLI",
+      "adresseFacturation": "9 RUE BEAUNIER, 75014 PARIS (FR)",
+      "mail": "stephanie@appcraft.fr",
+      "telephone": ""
+    },
+    {
+      "nom": "Bewi",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Pierre RENAUD",
+      "adresseFacturation": "10 RUE CADET, 75009 PARIS (FR)",
+      "mail": "production@happy-zone.fr",
+      "telephone": "+33 6 33 81 33 83"
     }
   ],
   "achats": [],
