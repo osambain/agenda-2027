@@ -738,7 +738,7 @@
         titre: data.titre,
         annee: data.annee,
         codeAcces: data.codeAcces,
-        codeAdmin: data.codeAdmin,
+        codeAdminHash: data.codeAdminHash || (data.codeAdmin && window.hacherCode ? window.hacherCode(data.codeAdmin) : ""),
         loginAdmin: data.loginAdmin || "",
         dateMaj: new Date().toISOString(),
         moisMasques: masquesRuntime.slice().sort(function (a, b) { return a - b; }),
@@ -849,7 +849,9 @@ return passe.then(function (contenuFinal) {
           else alert("Publication impossible : " + err.message + "\n\n" +
             "Vérifiez : jeton valide et non expiré, permission Contents = Read and write, dépôt osambain/agenda-2027 sélectionné.\n" +
             "Le jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
-          try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
+          if (!(err && err.message && err.message.indexOf("périmée") !== -1)) {
+            try { localStorage.removeItem(CLE_TOKEN); } catch (e2) { /* ignore */ }
+          }
         })
         .then(function () {
           bouton.disabled = false;

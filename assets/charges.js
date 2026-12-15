@@ -313,7 +313,9 @@ return passe.then(function (contenuFinal) {
       .catch(function (err) {
         if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("erreur", err && err.message); }
         else alert("Publication impossible : " + err.message + "\n\nLe jeton mémorisé a été effacé : il sera redemandé au prochain essai.");
-        try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
+        if (!(err && err.message && err.message.indexOf("périmée") !== -1)) {
+          try { localStorage.removeItem(CLE_TOKEN); } catch (e2) { /* ignore */ }
+        }
       })
       .then(function () {
         bouton.disabled = false;
