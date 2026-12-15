@@ -2,13 +2,13 @@
 // DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
-window.AGENDA = window.AGENDA = {
+window.AGENDA = {
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-15T16:42:42.279Z",
+  "dateMaj": "2026-12-15T16:48:26.136Z",
   "moisMasques": [],
   "categories": {
     "option": {
