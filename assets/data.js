@@ -1,14 +1,45 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PRESTATIONS
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-15T09:21:19.964Z",
+  "dateMaj": "2026-12-15T12:08:54.537Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -28,6 +59,10 @@ window.AGENDA = {
     {
       "nom": "Olivier",
       "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
+    },
+    {
+      "nom": "Netkin",
+      "codeHash": "9b1fe10e2e1c0ddbcab7c260c23b4584572b4b775fabf8ce7f9ef55a2f9d2f34"
     }
   ],
   "ops": [
@@ -42,6 +77,7 @@ window.AGENDA = {
       "paiement": "2026-12-04",
       "paiementFrais": "2026-12-04",
       "urssaf": "Trimestre 4",
+      "num": 45,
       "lignes": [
         {
           "nom": "Forfait interactivité journée",
@@ -59,8 +95,7 @@ window.AGENDA = {
       "lieu": "Btwin Village",
       "region": "Hauts-de-France",
       "forfait": "1800",
-      "frais": "262,33 €",
-      "num": 45
+      "frais": "262,33 €"
     },
     {
       "id": "op-1797260220960",
@@ -248,60 +283,6 @@ window.AGENDA = {
       "frais": ""
     }
   ],
-  "clients": [
-    {
-      "nom": "Netkin",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Adrien Soejoso",
-      "adresseFacturation": "24 RUE DE CLICHY, 75009 PARIS (FR)",
-      "mail": "a.soejoso@netkin.fr",
-      "telephone": "0633621075"
-    },
-    {
-      "nom": "Quizzbox",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "0",
-      "frais": "",
-      "contact": "Marilyn Delorme",
-      "adresseFacturation": "51 RUE DES COURTIAUX, 63000 CLERMONT-FERRAND (FR)",
-      "mail": "marilyn.delorme@quizzbox.com",
-      "telephone": ""
-    },
-    {
-      "nom": "Apprcraft",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Stéphanie STADEROLI",
-      "adresseFacturation": "9 RUE BEAUNIER, 75014 PARIS (FR)",
-      "mail": "stephanie@appcraft.fr",
-      "telephone": ""
-    },
-    {
-      "nom": "Bewi",
-      "societe": "",
-      "ville": "",
-      "lieu": "",
-      "region": "",
-      "forfait": "",
-      "frais": "",
-      "contact": "Pierre RENAUD",
-      "adresseFacturation": "",
-      "mail": "production@happy-zone.fr",
-      "telephone": "+33 6 33 81 33 83"
-    }
-  ],
   "prestations": [
     {
       "id": "pr-1797027449998",
@@ -388,35 +369,58 @@ window.AGENDA = {
       "prix": "400"
     }
   ],
-  "achats": [],
-  "charges": [
+  "clients": [
     {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
+      "nom": "Netkin",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Adrien Soejoso",
+      "adresseFacturation": "24 RUE DE CLICHY, 75009 PARIS (FR)",
+      "mail": "a.soejoso@netkin.fr",
+      "telephone": "0633621075"
     },
     {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
+      "nom": "Quizzbox",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "0",
+      "frais": "",
+      "contact": "Marilyn Delorme",
+      "adresseFacturation": "51 RUE DES COURTIAUX, 63000 CLERMONT-FERRAND (FR)",
+      "mail": "marilyn.delorme@quizzbox.com",
+      "telephone": ""
     },
     {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
+      "nom": "Apprcraft",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Stéphanie STADEROLI",
+      "adresseFacturation": "9 RUE BEAUNIER, 75014 PARIS (FR)",
+      "mail": "stephanie@appcraft.fr",
+      "telephone": ""
     },
     {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
+      "nom": "Bewi",
+      "societe": "",
+      "ville": "",
+      "lieu": "",
+      "region": "",
+      "forfait": "",
+      "frais": "",
+      "contact": "Pierre RENAUD",
+      "adresseFacturation": "",
+      "mail": "production@happy-zone.fr",
+      "telephone": "+33 6 33 81 33 83"
     }
   ],
   "evenements": [
