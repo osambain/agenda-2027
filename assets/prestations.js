@@ -36,8 +36,8 @@
 
   function prestationsCourantes() {
     var loc = lireJson(CLE_PRESTATIONS, null);
-    if (loc && loc.length !== undefined) return loc;
-    return ((window.AGENDA && window.AGENDA.prestations) || []).slice();
+    var liste = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.prestations) || []).slice();
+    return window.filtrerSupprCles ? window.filtrerSupprCles(liste) : liste;
   }
 
   function clientsFiches() {
@@ -57,7 +57,7 @@
         if (!remplace) base.push(c);
       });
     }
-    return base;
+    return window.filtrerSupprCles ? window.filtrerSupprCles(base) : base;
   }
 
   // Liste des clients pour le sélecteur : fiches clients + noms déjà utilisés
@@ -146,6 +146,8 @@
     var existante = trouverFicheClient(nom);
     if (existante) { for (var k in existante) { if (existante.hasOwnProperty(k)) c[k] = existante[k]; } }
     c.nom = nom;
+    // si ce client avait été supprimé puis recréé, on lève sa pierre tombale
+    if (window.retirerSupprime) { try { window.retirerSupprime({ nom: nom }); } catch (eR) { /* ignore */ } }
     CHAMPS_CONTACT.forEach(function (cle) {
       var el = document.getElementById("c-" + cle);
       c[cle] = el ? el.value.trim() : "";
@@ -208,6 +210,7 @@
         "Sa fiche sera supprimée, mais les prestations et les OP ne seront pas touchées.";
     }
     if (!confirm(message)) return;
+    if (window.marquerSupprime) window.marquerSupprime({ nom: nom }); // pierre tombale : ne pourra plus ressusciter
     // On part de la liste fusionnée (locale + publiée) pour que la suppression
     // vaille aussi pour un client qui n'existait que dans les données publiées.
     var liste = clientsFiches();
@@ -329,6 +332,7 @@
       for (var i = 0; i < liste.length; i++) { if (liste[i].id === id) { p = liste[i]; break; } }
       if (!p) return;
       if (!confirm("Supprimer la prestation « " + (p.nom || "") + " » de " + (p.client || "") + " ?")) return;
+      if (window.marquerSupprime) window.marquerSupprime(p); // pierre tombale : ne pourra plus ressusciter
       liste.splice(i, 1);
       ecrireJson(CLE_PRESTATIONS, liste);
       renderTable();

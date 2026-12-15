@@ -48,6 +48,8 @@
   function opsCourantes() {
     var loc = lireJson(CLE_OPS, null);
     var base = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.ops) || []).slice();
+    // les OP supprimées (pierres tombales publiées) ne sont jamais affichées
+    if (window.filtrerSupprCles) base = window.filtrerSupprCles(base);
     return base.map(migrerOp);
   }
 
@@ -479,6 +481,7 @@
           "La supprimer effacera DÉFINITIVEMENT la facture et toutes ses données.\n\nSupprimer quand même ?";
       }
       if (!confirm(msgSup)) return;
+      if (window.marquerSupprime) window.marquerSupprime(opSup); // pierre tombale : ne pourra plus ressusciter
       enregistrerOps(ops.filter(function (o) { return o.id !== id; }));
       try {
         var suppr = lireJson(CLE_SUPPR, []);

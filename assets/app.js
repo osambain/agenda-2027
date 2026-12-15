@@ -109,14 +109,15 @@
 
   function getOps() {
     var locaux = lireJson(CLE_OPS, null);
-    if (locaux && locaux.length) return locaux;
-    return ((window.AGENDA && window.AGENDA.ops) || []).slice();
+    var liste = (locaux && locaux.length) ? locaux : ((window.AGENDA && window.AGENDA.ops) || []).slice();
+    // les OP supprimées (pierres tombales publiées) ne sont jamais affichées
+    return window.filtrerSupprCles ? window.filtrerSupprCles(liste) : liste;
   }
 
   function getClients() {
     var locaux = lireJson(CLE_SOCIETES, null);
-    if (locaux && locaux.length) return locaux;
-    return ((window.AGENDA && (window.AGENDA.clients || window.AGENDA.societes)) || []).slice();
+    var liste = (locaux && locaux.length) ? locaux : ((window.AGENDA && (window.AGENDA.clients || window.AGENDA.societes)) || []).slice();
+    return window.filtrerSupprCles ? window.filtrerSupprCles(liste) : liste;
   }
 
   function getAchats() {

@@ -34,8 +34,8 @@
 
   function chargesCourantes() {
     var loc = lireJson(CLE_CHARGES, null);
-    if (loc && loc.length !== undefined) return loc;
-    return ((window.AGENDA && window.AGENDA.charges) || []).slice();
+    var liste = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.charges) || []).slice();
+    return window.filtrerSupprCles ? window.filtrerSupprCles(liste) : liste;
   }
 
   function achatsHT() {
@@ -144,6 +144,7 @@
 
     if (bouton.getAttribute("data-action") === "supprimer") {
       if (!confirm("Supprimer cette charge ?")) return;
+      if (window.marquerSupprime) window.marquerSupprime(charge); // pierre tombale : ne pourra plus ressusciter
       ecrireJson(CLE_CHARGES, charges.filter(function (c) { return c.id !== id; }));
       renderTable();
       return;

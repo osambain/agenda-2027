@@ -33,8 +33,8 @@
 
   function achatsCourants() {
     var loc = lireJson(CLE_ACHATS, null);
-    if (loc && loc.length !== undefined) return loc;
-    return ((window.AGENDA && window.AGENDA.achats) || []).slice();
+    var liste = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []).slice();
+    return window.filtrerSupprCles ? window.filtrerSupprCles(liste) : liste;
   }
 
   function achatsTriees() {
@@ -131,6 +131,7 @@
 
     if (bouton.getAttribute("data-action") === "supprimer") {
       if (!confirm("Supprimer cet achat ?")) return;
+      if (window.marquerSupprime) window.marquerSupprime(achat); // pierre tombale : ne pourra plus ressusciter
       ecrireJson(CLE_ACHATS, achats.filter(function (a) { return a.id !== id; }));
       renderTable();
       return;

@@ -52,6 +52,8 @@
   function opsCourantes() {
     var loc = lireJson(CLE_OPS, null);
     var base = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.ops) || []).slice();
+    // les OP supprimées (pierres tombales publiées) ne sont jamais affichées
+    if (window.filtrerSupprCles) base = window.filtrerSupprCles(base);
     return base.map(migrerOp);
   }
 
@@ -1096,6 +1098,7 @@
   function opsCourantesExport() {
     var loc = lireJson(CLE_OPS, null);
     var base = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.ops) || []).slice();
+    if (window.filtrerSupprCles) base = window.filtrerSupprCles(base);
     return base.sort(function (a, b) {
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
       return (a.id || "") < (b.id || "") ? -1 : 1;

@@ -140,19 +140,43 @@
           if (x.titre && x.date) return "e:" + x.titre + "@" + x.date;
           return "";
         }
+        // Pierres tombales actives (publiées + locales, sans les annulations) :
+        // un élément supprimé ne doit jamais revenir ni être republié.
+        var tombes = {};
+        ((live.suppr) || []).concat((local.suppr) || []).forEach(function (id) { if (id) tombes[id] = true; });
+        var retraits = [];
+        try { retraits = JSON.parse(localStorage.getItem("agenda-2027-suppr-retraits") || "[]") || []; } catch (e0) { retraits = []; }
+        var retrait = {};
+        retraits.forEach(function (r) { if (r) retrait[r] = true; });
+        function tombe(x) {
+          var k = cleDe(x);
+          if (!k) return false;
+          if (retrait[k] || retrait["op:" + k]) return false;
+          return !!(tombes[k] || tombes["op:" + k]);
+        }
         function fusionner(cle) {
           if (!live[cle] || !live[cle].length) return 0;
-          if (!local[cle]) { local[cle] = live[cle].slice(); return live[cle].length; }
+          if (!local[cle]) {
+            local[cle] = live[cle].filter(function (x) { return !tombe(x); });
+            return local[cle].length;
+          }
           var ids = {};
           local[cle].forEach(function (x) { var k = cleDe(x); if (k) ids[k] = true; });
           var ajouts = 0;
           live[cle].forEach(function (x) {
             var k = cleDe(x);
-            if (k && !ids[k]) { local[cle].push(x); ids[k] = true; ajouts++; }
+            if (k && !ids[k] && !tombe(x)) { local[cle].push(x); ids[k] = true; ajouts++; }
           });
           return ajouts;
         }
         ["ops", "prestations", "clients", "achats", "charges", "evenements"].forEach(fusionner);
+        // Purge des éléments supprimés qui traînent encore dans la copie locale
+        // (appareil non actualisé) : ils ne seront pas republiés.
+        ["ops", "prestations", "clients", "achats", "charges", "evenements"].forEach(function (cle) {
+          if (local[cle] && local[cle].length) {
+            local[cle] = local[cle].filter(function (x) { return !tombe(x); });
+          }
+        });
         // Visiteurs : on garde ceux en ligne (empreintes comprises)
         if (live.visiteurs && live.visiteurs.length) {
           if (!local.visiteurs) local.visiteurs = live.visiteurs.slice();
@@ -173,16 +197,14 @@
             });
           }
         }
-        // Pierres tombales : union des listes de suppression (une suppression
-        // publiée par un autre appareil ne doit jamais être annulée)
-        if (live.suppr && live.suppr.length) {
-          var dejaSuppr = {};
-          (local.suppr || []).forEach(function (id) { if (id) dejaSuppr[id] = true; });
-          local.suppr = local.suppr || [];
-          live.suppr.forEach(function (id) {
-            if (id && !dejaSuppr[id]) { local.suppr.push(id); dejaSuppr[id] = true; }
-          });
-        }
+        // Pierres tombales publiées : union, sauf annulations locales (élément
+        // recréé) — une suppression publiée par un autre appareil ne doit
+        // jamais être annulée par erreur.
+        var supprFinale = {};
+        ((local.suppr) || []).concat((live.suppr) || []).forEach(function (id) {
+          if (id && !retrait[id]) supprFinale[id] = true;
+        });
+        local.suppr = Object.keys(supprFinale).sort();
         // Les codes visiteurs ne sont jamais publiés en clair
         if (local.visiteurs && local.visiteurs.length) {
           local.visiteurs.forEach(function (v) {
@@ -221,24 +243,141 @@
     return ids;
   };
   window.listeSupprPubliee = function () {
-    return Object.keys(window.idsSupprPublies()).sort();
+    return Object.keys(window.tombeSuppr ? window.tombeSuppr() : window.idsSupprPublies()).sort();
   };
   window.filtrerSuppr = function (liste) {
     var ids = window.idsSupprPublies();
     return (liste || []).filter(function (ev) { return ev && ev.id && !ids[ev.id]; });
   };
   // Absorbe les suppressions publiées par un autre appareil dans la liste locale.
-  function absorberSuppr(publiees) {
-    if (!publiees || !publiees.length) return;
+  // Si les données publiées (frais) sont fournies, on annule aussi les
+  // suppressions « défaites » en ligne (élément revenu sans sa pierre tombale,
+  // avec des données plus récentes que la suppression).
+  function absorberSuppr(publiees, frais) {
     var loc = lireJson("agenda-2027-suppr", []);
     var connu = {};
     loc.forEach(function (id) { if (id) connu[id] = true; });
+    // 1. Annulation : l'élément existe en ligne, sans sa pierre tombale, et les
+    //    données en ligne sont plus récentes que notre connaissance de la suppression.
+    if (frais && frais.dateMaj) {
+      var dateLive = new Date(frais.dateMaj).getTime() || 0;
+      var quand = lireJson("agenda-2027-suppr-quand", {});
+      var retraits = lireJson("agenda-2027-suppr-retraits", []);
+      var retrait = {};
+      retraits.forEach(function (r) { if (r) retrait[r] = true; });
+      var clesLive = {};
+      ["ops", "prestations", "clients", "achats", "charges", "evenements"].forEach(function (c) {
+        ((frais && frais[c]) || []).forEach(function (x) {
+          var k = window.cleSuppression ? window.cleSuppression(x) : ((x && x.id) || "");
+          if (k) { clesLive[k] = true; clesLive["op:" + k] = true; }
+        });
+      });
+      var supprLive = {};
+      ((frais && frais.suppr) || []).forEach(function (id) { if (id) supprLive[id] = true; });
+      var reste = [];
+      loc.forEach(function (k) {
+        if (k && clesLive[k] && !supprLive[k] && !retrait[k] && (quand[k] || 0) < dateLive) return; // annulée en ligne
+        reste.push(k);
+      });
+      if (reste.length !== loc.length) {
+        loc = reste;
+        ecrireJson("agenda-2027-suppr", loc);
+        connu = {};
+        loc.forEach(function (id) { if (id) connu[id] = true; });
+      }
+    }
+    // 2. Nouvelles pierres tombales publiées par un autre appareil
+    if (!publiees || !publiees.length) return;
     var ajoutsSuppr = 0;
+    var quand2 = lireJson("agenda-2027-suppr-quand", {});
     publiees.forEach(function (id) {
-      if (id && !connu[id]) { loc.push(id); connu[id] = true; ajoutsSuppr++; }
+      if (id && !connu[id]) {
+        loc.push(id); connu[id] = true; ajoutsSuppr++;
+        quand2[id] = Date.now(); // date d'absorption (valeur prudente par défaut)
+      }
     });
-    if (ajoutsSuppr) ecrireJson("agenda-2027-suppr", loc);
+    if (ajoutsSuppr) {
+      ecrireJson("agenda-2027-suppr", loc);
+      ecrireJson("agenda-2027-suppr-quand", quand2);
+    }
   }
+
+  window.absorberSuppr = absorberSuppr; // exposé pour les tests et les pages
+
+  // ===== Suppressions de TOUS les éléments (pierres tombales partagées) =====
+  // OP, clients, prestations, achats, charges : quand un appareil supprime un
+  // élément, sa clé est publiée dans data.js (liste « suppr »). Tous les
+  // appareils masquent alors cet élément, et il ne peut plus être ressuscité
+  // par une publication d'un appareil non actualisé.
+  // Clé unique d'un élément, toutes collections confondues.
+  window.cleSuppression = function (x) {
+    if (!x || typeof x !== "object") return String(x || "");
+    if (x.id) return String(x.id);
+    if (x.nom) return "n:" + x.nom;
+    if (x.num && x.date) return "o:" + x.num + "@" + x.date;
+    if (x.titre && x.date) return "e:" + x.titre + "@" + x.date;
+    return "";
+  };
+  // Marque un élément comme supprimé (liste locale, puis publiée).
+  window.marquerSupprime = function (x) {
+    var cle = (typeof x === "string") ? x : window.cleSuppression(x);
+    if (!cle) return;
+    var loc = lireJson("agenda-2027-suppr", []);
+    if (loc.indexOf(cle) < 0) {
+      loc.push(cle);
+      ecrireJson("agenda-2027-suppr", loc);
+      var quand = lireJson("agenda-2027-suppr-quand", {});
+      quand[cle] = Date.now();
+      ecrireJson("agenda-2027-suppr-quand", quand);
+    }
+    // si cette clé avait été annulée (élément recréé), la suppression redevient active
+    var retraits = lireJson("agenda-2027-suppr-retraits", []);
+    var pos = retraits.indexOf(cle);
+    if (pos >= 0) { retraits.splice(pos, 1); ecrireJson("agenda-2027-suppr-retraits", retraits); }
+    if (window.autoPublierNotifier) { try { window.autoPublierNotifier("agenda-2027-suppr"); } catch (e) { /* ignore */ } }
+  };
+  // Annule la suppression (élément recréé) : la pierre tombale locale est
+  // retirée et ne sera plus republiée.
+  window.retirerSupprime = function (x) {
+    var cle = (typeof x === "string") ? x : window.cleSuppression(x);
+    if (!cle) return;
+    var loc = lireJson("agenda-2027-suppr", []);
+    var pos = loc.indexOf(cle);
+    if (pos >= 0) {
+      loc.splice(pos, 1);
+      ecrireJson("agenda-2027-suppr", loc);
+    }
+    var retraits = lireJson("agenda-2027-suppr-retraits", []);
+    if (retraits.indexOf(cle) < 0) {
+      retraits.push(cle);
+      ecrireJson("agenda-2027-suppr-retraits", retraits);
+    }
+    if (window.autoPublierNotifier) { try { window.autoPublierNotifier("agenda-2027-suppr"); } catch (e2) { /* ignore */ } }
+  };
+  // Ensemble ACTIF des pierres tombales : publiées + locales, sans les annulations.
+  window.tombeSuppr = function () {
+    var ids = {};
+    ((window.AGENDA && window.AGENDA.suppr) || []).forEach(function (id) { if (id) ids[id] = true; });
+    try {
+      (JSON.parse(localStorage.getItem("agenda-2027-suppr") || "[]") || []).forEach(function (id) { if (id) ids[id] = true; });
+    } catch (e) { /* ignore */ }
+    try {
+      (JSON.parse(localStorage.getItem("agenda-2027-suppr-retraits") || "[]") || []).forEach(function (r) { if (r) delete ids[r]; });
+    } catch (e2) { /* ignore */ }
+    return ids;
+  };
+  // Cet élément est-il supprimé ? (gère aussi l'ancien format « op:<id> »)
+  window.cleTombee = function (x) {
+    if (!x) return false;
+    var k = (typeof x === "string") ? x : (window.cleSuppression ? window.cleSuppression(x) : "");
+    if (!k) return false;
+    var ids = window.tombeSuppr();
+    return !!(ids[k] || ids["op:" + k]);
+  };
+  // Filtre une liste : retire les éléments supprimés.
+  window.filtrerSupprCles = function (liste) {
+    return (liste || []).filter(function (x) { return x && !window.cleTombee(x); });
+  };
 
   // ===== Visiteurs : fusion, normalisation et absorption =====
   // La liste affichée/publiée = les visiteurs locaux (éventuellement modifiés
@@ -318,11 +457,12 @@
   }
 
   function adopterDonnees(frais) {
-    ecrire("agenda-2027-ops", JSON.stringify(frais.ops || []));
-    ecrire("agenda-2027-societes", JSON.stringify(frais.clients || []));
-    ecrire("agenda-2027-achats", JSON.stringify(frais.achats || []));
-    ecrire("agenda-2027-charges", JSON.stringify(frais.charges || []));
-    if (frais.prestations) ecrire("agenda-2027-prestations", JSON.stringify(frais.prestations));
+    function epure(liste) { return window.filtrerSupprCles ? window.filtrerSupprCles(liste) : (liste || []); }
+    ecrire("agenda-2027-ops", JSON.stringify(epure(frais.ops || [])));
+    ecrire("agenda-2027-societes", JSON.stringify(epure(frais.clients || [])));
+    ecrire("agenda-2027-achats", JSON.stringify(epure(frais.achats || [])));
+    ecrire("agenda-2027-charges", JSON.stringify(epure(frais.charges || [])));
+    if (frais.prestations) ecrire("agenda-2027-prestations", JSON.stringify(epure(frais.prestations)));
     if (frais.suivi) ecrire("agenda-2027-divers", JSON.stringify(frais.suivi));
     fusionnerEvenementsDistants(frais.evenements || []);
   }
@@ -338,7 +478,7 @@
     var ajoutes = 0;
     (dists || []).forEach(function (ev) {
       var k = cleDe(ev);
-      if (k && !ids[k]) { locaux.push(ev); ids[k] = true; ajoutes++; }
+      if (k && !ids[k] && !(window.cleTombee && window.cleTombee(ev))) { locaux.push(ev); ids[k] = true; ajoutes++; }
     });
     if (ajoutes) ecrireJson("agenda-2027-ajouts", locaux);
   }
@@ -348,8 +488,8 @@
   // jamais écraser le travail de l'autre appareil.
   function fusionnerListe(cleLocale, dists) {
     var locaux = lireJson(cleLocale, null);
-    if (locaux === null) { // aucune copie locale : on prend GitHub tel quel
-      ecrireJson(cleLocale, dists || []);
+    if (locaux === null) { // aucune copie locale : on prend GitHub (épuré) tel quel
+      ecrireJson(cleLocale, window.filtrerSupprCles ? window.filtrerSupprCles(dists) : (dists || []));
       return;
     }
     var ids = {};
@@ -357,7 +497,7 @@
     var ajouts = 0;
     (dists || []).forEach(function (x) {
       var k = cleDe(x);
-      if (k && !ids[k]) { locaux.push(x); ids[k] = true; ajouts++; }
+      if (k && !ids[k] && !(window.cleTombee && window.cleTombee(x))) { locaux.push(x); ids[k] = true; ajouts++; }
     });
     if (ajouts) ecrireJson(cleLocale, locaux);
   }
@@ -365,7 +505,7 @@
   function fusionnerDepuisGitHub() {
     return chargerAgendaFrais().then(function (frais) {
       if (!frais || !frais.dateMaj) return;
-      absorberSuppr(frais.suppr); // les suppressions des autres appareils, toujours
+      absorberSuppr(frais.suppr, frais); // les suppressions des autres appareils, toujours
       absorberVisiteurs(frais.visiteurs); // les nouveaux visiteurs, toujours
       // On fusionne si cette version de data.js n'a jamais été vue ici :
       // un autre appareil a publié entre-temps. Les éléments inconnus sont
@@ -385,7 +525,7 @@
     var t0 = Date.now();
     chargerAgendaFrais().then(function (frais) {
       if (!frais || !frais.dateMaj) return;
-      absorberSuppr(frais.suppr); // les suppressions des autres appareils, toujours
+      absorberSuppr(frais.suppr, frais); // les suppressions des autres appareils, toujours
       // si la réponse met trop longtemps à arriver, l'utilisateur a pu commencer
       // à saisir : on ne touche plus à rien
       if (Date.now() - t0 > 15000) return;
@@ -397,7 +537,7 @@
       if (lire("agenda-2027-force-adopt") === "1") {
         try { localStorage.removeItem("agenda-2027-force-adopt"); } catch (e2) { /* ignore */ }
         ecrire(CLE_VU, frais.dateMaj);
-        absorberSuppr(frais.suppr);
+        absorberSuppr(frais.suppr, frais);
         absorberVisiteurs(frais.visiteurs);
         adopterDonnees(frais);
         location.reload();
@@ -407,7 +547,7 @@
       var remote = new Date(frais.dateMaj).getTime() || 0;
       if (ecrit > remote) { banniereMaj(); return; }
       ecrire(CLE_VU, frais.dateMaj);
-      absorberSuppr(frais.suppr);
+      absorberSuppr(frais.suppr, frais);
       absorberVisiteurs(frais.visiteurs);
       adopterDonnees(frais);
       location.reload(); // recharge pour afficher les données à jour
