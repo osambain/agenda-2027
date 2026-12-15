@@ -96,6 +96,16 @@
     if ("serviceWorker" in navigator) {
       try { navigator.serviceWorker.register("/sw.js"); } catch (e) { /* navigateur sans support */ }
     }
+    // Marqueur de version : permet de vérifier d'un coup d'œil qu'un appareil
+    // affiche bien la dernière version du site.
+    try {
+      var VERSION_SITE = "2026.12.15-C";
+      var pied = document.querySelector("footer") || document.body;
+      var span = document.createElement("span");
+      span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";
+      span.textContent = "· version " + VERSION_SITE;
+      pied.appendChild(span);
+    } catch (e) { /* ignore */ }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
   else auDemarrage();
