@@ -92,6 +92,10 @@
 
   function auDemarrage() {
     if (pageCourante() !== "index.html") window.navInjecter();
+    // Garde-fou anti-cache : le site se tient toujours à jour tout seul
+    if ("serviceWorker" in navigator) {
+      try { navigator.serviceWorker.register("/sw.js"); } catch (e) { /* navigateur sans support */ }
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
   else auDemarrage();
