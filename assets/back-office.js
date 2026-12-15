@@ -68,8 +68,14 @@
 
   function visiteursCourants() {
     var loc = lireJson(CLE_VISITEURS, null);
-    if (loc && loc.length !== undefined) return loc;
-    return ((window.AGENDA && window.AGENDA.visiteurs) || []).slice();
+    var pub = ((window.AGENDA && window.AGENDA.visiteurs) || []);
+    if (!loc || loc.length === undefined) return pub.slice();
+    // Les visiteurs publiés depuis un autre appareil apparaissent aussi ici,
+    // sans écraser les modifications locales en attente de publication.
+    var noms = {};
+    loc.forEach(function (v) { if (v && v.nom) noms[v.nom] = true; });
+    pub.forEach(function (v) { if (v && v.nom && !noms[v.nom]) loc.push(v); });
+    return loc;
   }
 
   function sauverVisiteurs(liste) {

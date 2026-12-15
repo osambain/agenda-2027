@@ -183,6 +183,15 @@
             if (id && !dejaSuppr[id]) { local.suppr.push(id); dejaSuppr[id] = true; }
           });
         }
+        // Les codes visiteurs ne sont jamais publiés en clair
+        if (local.visiteurs && local.visiteurs.length) {
+          local.visiteurs.forEach(function (v) {
+            if (v && !v.codeHash && v.code && window.hacherCode) {
+              try { v.codeHash = window.hacherCode(String(v.code)); } catch (e2) { /* ignore */ }
+            }
+            if (v) delete v.code;
+          });
+        }
         var nouveau = contenuLocal.slice(0, contenuLocal.indexOf("{")) +
           JSON.stringify(local, null, 2) +
           contenuLocal.slice(contenuLocal.lastIndexOf("}") + 1);
@@ -229,6 +238,66 @@
       if (id && !connu[id]) { loc.push(id); connu[id] = true; ajoutsSuppr++; }
     });
     if (ajoutsSuppr) ecrireJson("agenda-2027-suppr", loc);
+  }
+
+  // ===== Visiteurs : fusion, normalisation et absorption =====
+  // La liste affichée/publiée = les visiteurs locaux (éventuellement modifiés
+  // ici, non encore publiés) COMPLÉTÉS par ceux publiés depuis un autre appareil.
+  window.visiteursFusionnes = function (locaux, publiees) {
+    var res = (locaux && locaux.length !== undefined ? locaux.slice() : []);
+    var noms = {};
+    res.forEach(function (v) { if (v && v.nom) noms[v.nom] = true; });
+    (publiees || []).forEach(function (v) {
+      if (v && v.nom && !noms[v.nom]) { res.push(v); noms[v.nom] = true; }
+    });
+    return res;
+  };
+  // Les codes visiteurs ne quittent JAMAIS l'appareil en clair : on publie
+  // uniquement leur empreinte (codeHash).
+  window.visiteursNormalises = function (liste) {
+    return (liste || []).map(function (v) {
+      if (!v || !v.nom) return null;
+      var out = {};
+      Object.keys(v).forEach(function (k) { out[k] = v[k]; });
+      if (!out.codeHash && out.code && window.hacherCode) {
+        try { out.codeHash = window.hacherCode(String(out.code)); } catch (e) { /* ignore */ }
+      }
+      delete out.code;
+      return out;
+    }).filter(function (v) { return v && v.nom; });
+  };
+  // Absorbe les visiteurs publiés par un autre appareil (ajoutatif : ne
+  // modifie jamais un visiteur déjà présent localement).
+  function absorberVisiteurs(publiees) {
+    if (!publiees || !publiees.length) return;
+    var loc = lireJson("agenda-2027-visiteurs", null);
+    if (loc === null || loc.length === undefined) {
+      ecrireJson("agenda-2027-visiteurs", publiees.slice());
+      return;
+    }
+    var noms = {};
+    loc.forEach(function (v) { if (v && v.nom) noms[v.nom] = true; });
+    var ajouts = 0;
+    publiees.forEach(function (v) {
+      if (v && v.nom && !noms[v.nom]) { loc.push(v); noms[v.nom] = true; ajouts++; }
+    });
+    if (ajouts) ecrireJson("agenda-2027-visiteurs", loc);
+  }
+
+  // ===== Bandeau « mise à jour disponible » =====
+  // Quand une page a des modifications locales non publiées, elle ne peut pas
+  // adopter automatiquement les données plus récentes d'un autre appareil :
+  // on prévient l'utilisateur, qui recharge d'un appui.
+  function banniereMaj() {
+    if (document.getElementById("bandeau-maj")) return;
+    var b = document.createElement("div");
+    b.id = "bandeau-maj";
+    b.textContent = "🔄 Une mise à jour a été publiée depuis un autre appareil — appuyez ici pour l'afficher";
+    b.addEventListener("click", function () {
+      try { localStorage.setItem("agenda-2027-force-adopt", "1"); } catch (e) { /* ignore */ }
+      location.reload();
+    });
+    document.body.appendChild(b);
   }
 
   // ===== Resynchronisation à l'ouverture de la page =====
@@ -297,6 +366,7 @@
     return chargerAgendaFrais().then(function (frais) {
       if (!frais || !frais.dateMaj) return;
       absorberSuppr(frais.suppr); // les suppressions des autres appareils, toujours
+      absorberVisiteurs(frais.visiteurs); // les nouveaux visiteurs, toujours
       // On fusionne si cette version de data.js n'a jamais été vue ici :
       // un autre appareil a publié entre-temps. Les éléments inconnus sont
       // ajoutés à la copie locale (les nôtres, déjà présents, sont gardés).
@@ -322,10 +392,23 @@
       var vu = lire(CLE_VU);
       if (vu === frais.dateMaj) return; // rien de nouveau depuis la dernière visite
       // des modifications locales non publiées ? on n'écrase pas
+      // Reprise forcée demandée depuis le bandeau : on adopte les données
+      // distantes même si des écritures locales sont en attente.
+      if (lire("agenda-2027-force-adopt") === "1") {
+        try { localStorage.removeItem("agenda-2027-force-adopt"); } catch (e2) { /* ignore */ }
+        ecrire(CLE_VU, frais.dateMaj);
+        absorberSuppr(frais.suppr);
+        absorberVisiteurs(frais.visiteurs);
+        adopterDonnees(frais);
+        location.reload();
+        return;
+      }
       var ecrit = parseInt(lire(CLE_ECRIT) || "0", 10);
       var remote = new Date(frais.dateMaj).getTime() || 0;
-      if (ecrit > remote) return;
+      if (ecrit > remote) { banniereMaj(); return; }
       ecrire(CLE_VU, frais.dateMaj);
+      absorberSuppr(frais.suppr);
+      absorberVisiteurs(frais.visiteurs);
       adopterDonnees(frais);
       location.reload(); // recharge pour afficher les données à jour
     });
@@ -384,7 +467,11 @@
     "#auto-publie-pastille.ap-ok{background:#15803d;}" +
     "#auto-publie-pastille.ap-erreur{background:#b91c1c;}" +
     "#auto-publie-pastille.ap-jeton{background:#b45309;}" +
-    "@media print{#auto-publie-pastille{display:none;}}";
+    "#bandeau-maj{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9998;" +
+    "background:#eff6ff;color:#1e3a8a;border:1px solid #93c5fd;border-radius:10px;padding:10px 18px;" +
+    "font-size:.9rem;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.15);max-width:92vw;" +
+    "text-align:center;cursor:pointer;}" +
+    "@media print{#auto-publie-pastille{display:none;}#bandeau-maj{display:none;}}";
   document.head.appendChild(style);
 
   function auDemarrage() {

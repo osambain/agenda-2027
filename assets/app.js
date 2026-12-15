@@ -133,8 +133,12 @@
 
   function getVisiteurs() {
     var locaux = lireJson(CLE_VISITEURS, null);
-    if (locaux && locaux.length !== undefined) return locaux;
-    return ((window.AGENDA && window.AGENDA.visiteurs) || []).slice();
+    var publiees = ((window.AGENDA && window.AGENDA.visiteurs) || []);
+    var liste = (window.visiteursFusionnes
+      ? window.visiteursFusionnes(locaux, publiees)
+      : ((locaux && locaux.length !== undefined) ? locaux : publiees.slice()));
+    // Codes toujours sous forme d'empreinte — jamais en clair
+    return (window.visiteursNormalises ? window.visiteursNormalises(liste) : liste);
   }
 
   function visiteurDeCode(code) {
