@@ -282,6 +282,53 @@
     return resultat;
   }
 
+  // ===== Export du planning vers le calendrier du téléphone (fichier .ics) =====
+  // Format iCalendar standard : le fichier téléchargé s'ouvre dans l'app
+  // Calendrier d'iPhone ou d'Android et y ajoute tous les événements et OP.
+  function icsEchappe(t) {
+    return String(t || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\r?\n/g, "\\n");
+  }
+  function icsDate(iso) { return String(iso || "").replace(/-/g, ""); }
+  function icsAjouteJour(iso) {
+    var d = new Date(iso + "T12:00:00");
+    d.setDate(d.getDate() + 1); // DTEND est exclusif dans le format iCalendar
+    function n(x) { return (x < 10 ? "0" : "") + x; }
+    return d.getFullYear() + n(d.getMonth() + 1) + n(d.getDate());
+  }
+  function exporterIcs() {
+    var lignes = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Agenda 2027//FR", "CALSCALE:GREGORIAN"];
+    var horodatage = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    var nombre = 0;
+    evenementsFusionnes().forEach(function (ev) {
+      if (!ev || !ev.date) return;
+      nombre++;
+      lignes.push("BEGIN:VEVENT");
+      lignes.push("UID:" + icsEchappe(ev.id || "ev-" + ev.date + "-" + nombre) + "@agenda-2027");
+      lignes.push("DTSTAMP:" + horodatage);
+      lignes.push("DTSTART;VALUE=DATE:" + icsDate(ev.date));
+      lignes.push("DTEND;VALUE=DATE:" + (ev.dateFin ? icsAjouteJour(ev.dateFin) : icsAjouteJour(ev.date)));
+      lignes.push("SUMMARY:" + icsEchappe(ev.titre));
+      if (ev.lieu) lignes.push("LOCATION:" + icsEchappe(ev.lieu));
+      if (ev.description) lignes.push("DESCRIPTION:" + icsEchappe(ev.description));
+      lignes.push("END:VEVENT");
+    });
+    lignes.push("END:VCALENDAR");
+    if (!nombre) { alert("Aucun événement à exporter pour le moment."); return; }
+    var blob = new Blob([lignes.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "agenda-2027.ics";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); URL.revokeObjectURL(a.href); } catch (e) { /* ignore */ }
+    }, 1000);
+  }
+
   var masquesRuntime = null;
 
   function initMasques() {
@@ -880,6 +927,8 @@ return passe.then(function (contenuFinal) {
         verifierMiseAJour(bouton, false);
       });
     }
+    var boutonIcs = document.getElementById("btn-ics");
+    if (boutonIcs) boutonIcs.addEventListener("click", exporterIcs);
     var lienVerrou = document.getElementById("lien-maj-verrou");
     if (lienVerrou) {
       lienVerrou.addEventListener("click", function (e) {
