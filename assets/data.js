@@ -2,7 +2,7 @@
 // DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
 // =====================================================================
 
-window.AGENDA = {
+window.AGENDA = window.AGENDA = {
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
@@ -507,16 +507,6 @@ window.AGENDA = {
       "lieu": "",
       "categorie": "option",
       "description": ""
-    },
-    {
-      "id": "local-1797348380867",
-      "date": "2027-01-05",
-      "dateFin": "2027-01-05",
-      "heure": "",
-      "titre": "TEST",
-      "lieu": "",
-      "categorie": "option",
-      "description": ""
     }
   ],
   "suivi": {
@@ -573,5 +563,8 @@ window.AGENDA = {
         2896
       ]
     }
-  }
+  },
+  "suppr": [
+    "local-1797348380867"
+  ]
 };
