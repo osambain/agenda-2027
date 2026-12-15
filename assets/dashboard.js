@@ -1219,13 +1219,16 @@
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
       .then(function (rep) {
         if (!rep.ok && rep.json.message !== "Not Found") throw new Error(rep.json.message || "Accès refusé (jeton ?)");
-        var corps = {
-          message: "Mise à jour du tableau de bord depuis la page web",
-          content: btoa(unescape(encodeURIComponent(contenu)))
-        };
-        if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
-        return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
-          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+        var passe = window.gardeAntiEcrasement ? window.gardeAntiEcrasement(contenu, rep) : Promise.resolve(contenu);
+return passe.then(function (contenuFinal) {
+  var corps = {
+            message: "Mise à jour du tableau de bord depuis la page web",
+            content: btoa(unescape(encodeURIComponent(contenuFinal)))
+          };
+          if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
+          return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+});
       })
       .then(function (rep) {
         if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");

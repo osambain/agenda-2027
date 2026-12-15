@@ -106,6 +106,88 @@
     window.publierPageSilencieux.__fusion = true;
   }
 
+  // ===== Garde anti-écrasement (avant chaque publication) =====
+  // Avant d'écrire data.js sur GitHub, on compare avec la version EN LIGNE :
+  //  1. on ne publie JAMAIS une copie qui aurait perdu l'empreinte du code
+  //     responsable (signe d'une page périmée non actualisée) ;
+  //  2. on récupère les éléments présents en ligne mais absents de la copie
+  //     locale (autre appareil) pour ne jamais effacer le travail des autres.
+  window.gardeAntiEcrasement = function (contenuLocal, repLive) {
+    return new Promise(function (resoudre) {
+      try {
+        if (!repLive || !repLive.ok || !repLive.json || !repLive.json.content) {
+          resoudre(contenuLocal); // fichier absent en ligne : première publication
+          return;
+        }
+        var texteLive = decodeURIComponent(escape(atob(String(repLive.json.content).replace(/\s/g, ""))));
+        function parser(t) {
+          try {
+            return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+          } catch (e) { return null; }
+        }
+        var live = parser(texteLive), local = parser(contenuLocal);
+        if (!live || !local) { resoudre(contenuLocal); return; }
+        // 1. Sécurité : l'empreinte du code responsable ne doit jamais disparaître
+        if (live.codeAdminHash && (!local.codeAdminHash || local.codeAdmin)) {
+          resoudre(null); // signalé par la promesse rejetée ci-dessous
+          return;
+        }
+        function cleDe(x) {
+          if (!x || typeof x !== "object") return "";
+          if (x.id) return String(x.id);
+          if (x.nom) return "n:" + x.nom;
+          if (x.num && x.date) return "o:" + x.num + "@" + x.date;
+          if (x.titre && x.date) return "e:" + x.titre + "@" + x.date;
+          return "";
+        }
+        function fusionner(cle) {
+          if (!live[cle] || !live[cle].length) return 0;
+          if (!local[cle]) { local[cle] = live[cle].slice(); return live[cle].length; }
+          var ids = {};
+          local[cle].forEach(function (x) { var k = cleDe(x); if (k) ids[k] = true; });
+          var ajouts = 0;
+          live[cle].forEach(function (x) {
+            var k = cleDe(x);
+            if (k && !ids[k]) { local[cle].push(x); ids[k] = true; ajouts++; }
+          });
+          return ajouts;
+        }
+        ["ops", "prestations", "clients", "achats", "charges", "evenements"].forEach(fusionner);
+        // Visiteurs : on garde ceux en ligne (empreintes comprises)
+        if (live.visiteurs && live.visiteurs.length) {
+          if (!local.visiteurs) local.visiteurs = live.visiteurs.slice();
+          else {
+            var noms = {};
+            local.visiteurs.forEach(function (v) { if (v && v.nom) noms[v.nom] = true; });
+            live.visiteurs.forEach(function (v) {
+              if (v && v.nom && !noms[v.nom]) local.visiteurs.push(v);
+            });
+          }
+        }
+        // Historique TVA / salaires / paiements : ne jamais perdre des clés
+        if (live.suivi) {
+          if (!local.suivi) local.suivi = live.suivi;
+          else {
+            Object.keys(live.suivi).forEach(function (k) {
+              if (local.suivi[k] === undefined) local.suivi[k] = live.suivi[k];
+            });
+          }
+        }
+        var nouveau = contenuLocal.slice(0, contenuLocal.indexOf("{")) +
+          JSON.stringify(local, null, 2) +
+          contenuLocal.slice(contenuLocal.lastIndexOf("}") + 1);
+        resoudre(nouveau);
+      } catch (e) {
+        resoudre(contenuLocal); // en cas d'imprévu, on ne bloque pas la publication
+      }
+    }).then(function (contenuFinal) {
+      if (contenuFinal === null) {
+        throw new Error("Page périmée : rechargez la page (Ctrl+Maj+R) avant de publier");
+      }
+      return contenuFinal;
+    });
+  };
+
   // ===== Resynchronisation à l'ouverture de la page =====
   // Chaque appareil garde une copie locale des données. Si un autre appareil
   // a publié depuis (dateMaj de data.js plus récente), on récupère GitHub

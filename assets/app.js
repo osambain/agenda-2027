@@ -614,6 +614,7 @@
         return;
       }
       if (categorie === "op") {
+        effacerBrouillon();
         window.location.href = "op.html?date=" + encodeURIComponent(date);
         return;
       }
@@ -628,6 +629,7 @@
         description: ""
       });
       ecrireJson(CLE_AJOUTS, ajouts);
+      effacerBrouillon();
       document.getElementById("fr-titre").value = "";
       document.getElementById("fr-datefin").value = "";
       renderAnnee();
@@ -651,6 +653,37 @@
         champTitre.placeholder = "Titre de l'événement";
       }
     });
+
+    // Brouillon : la saisie en cours est mémorisée sur l'appareil et retrouvée
+    // après un rechargement de la page (éjection d'inactivité, actualisation…).
+    var CLE_BROUILLON = "agenda-2027-brouillon";
+    var IDS_BROUILLON = ["fr-date", "fr-datefin", "fr-titre", "fr-categorie"];
+    function sauverBrouillon() {
+      var b = {};
+      IDS_BROUILLON.forEach(function (idc) {
+        var el = document.getElementById(idc);
+        if (el) b[idc] = el.value;
+      });
+      try { localStorage.setItem(CLE_BROUILLON, JSON.stringify(b)); } catch (e) { /* ignore */ }
+    }
+    function effacerBrouillon() {
+      try { localStorage.removeItem(CLE_BROUILLON); } catch (e) { /* ignore */ }
+    }
+    form.addEventListener("input", sauverBrouillon);
+    form.addEventListener("change", sauverBrouillon);
+    (function restaurerBrouillon() {
+      var b = lireJson(CLE_BROUILLON, null);
+      if (!b) return;
+      var quelqueChose = false;
+      IDS_BROUILLON.forEach(function (idc) {
+        var el = document.getElementById(idc);
+        if (el && b[idc]) { el.value = b[idc]; quelqueChose = true; }
+      });
+      if (quelqueChose && b["fr-categorie"] === "op") {
+        champTitre.removeAttribute("required");
+        champTitre.placeholder = "Numérotation automatique — la fiche s'ouvre à l'ajout";
+      }
+    })();
 
     function construireContenuData() {
       var data = window.AGENDA;
@@ -748,13 +781,16 @@
           if (!rep.ok && rep.json.message !== "Not Found") {
             throw new Error(rep.json.message || "Accès refusé (jeton ?)");
           }
-          var corps = {
-            message: "Mise à jour du planning depuis la page web",
-            content: btoa(unescape(encodeURIComponent(contenu)))
-          };
-          if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
-          return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
-            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+          var passe = window.gardeAntiEcrasement ? window.gardeAntiEcrasement(contenu, rep) : Promise.resolve(contenu);
+return passe.then(function (contenuFinal) {
+  var corps = {
+              message: "Mise à jour du planning depuis la page web",
+              content: btoa(unescape(encodeURIComponent(contenuFinal)))
+            };
+            if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
+            return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
+              .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+});
         })
         .then(function (rep) {
           if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");

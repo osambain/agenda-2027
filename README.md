@@ -1,37 +1,44 @@
-# Agenda annuel 2027
+# Agenda 2027 — planning et facturation
 
-Site statique : **une seule page** présentant l'année 2027 mois par mois, consultable par tout le monde, plus une page d'administration pour mettre les informations à jour.
+Site statique (HTML/CSS/JavaScript, sans framework) hébergé sur **GitHub Pages** :
+https://osambain.github.io/agenda-2027/
 
-## Fichiers
+Une page unique présente l'année 2027 mois par mois (plus nov./déc. 2026 en option),
+avec saisie des OP (ordres de prestation), suivi de la facturation, des achats et des
+charges. Les données sont partagées entre tous les appareils via `assets/data.js`.
 
-| Fichier | Rôle |
+## Pages
+
+| Page | Rôle |
 |---|---|
-| `index.html` | Page unique : les 12 mois de 2027 avec tous les événements |
-| `admin.html` | Éditeur : ajouter / modifier / supprimer des événements |
-| `assets/data.js` | **Les données de l'agenda** (année, catégories, événements) |
-| `assets/app.js` | Affichage de la page agenda |
-| `assets/admin.js` | Logique de l'éditeur |
-| `assets/styles.css` | Style du site |
+| `index.html` | Planning annuel (création par clic + glisser, événements, jours fériés et vacances scolaires, déconnexion auto après inactivité) |
+| `op.html` | Fiches OP : numérotation automatique, prestations, frais, statut (envoi / paiement / frais), gel des OP payées |
+| `tableau-de-bord.html` | KPI (CA, salaire, paiements en attente…), graphiques, export Excel |
+| `achats.html` | Suivi des achats pro |
+| `charges.html` | Charges (URSSAF, assurance…) |
+| `prestations.html` | Catalogue des prestations et fiches clients |
+| `back-office.html` | MDP : codes d'accès (responsable et visiteurs), historique TVA / salaires |
 
-## Mettre l'agenda à jour
+## Accès
 
-1. Ouvrez `admin.html` (localement dans le navigateur, ou en ligne une fois publié).
-2. Ajoutez un événement (date, heure, lieu, catégorie, description) ou modifiez/supprimez ceux existants.
-3. Cliquez sur **⬇ Télécharger data.js**.
-4. Remplacez le fichier `assets/data.js` du site par le fichier téléchargé.
-5. Republiez le site : tous les visiteurs voient la nouvelle version.
+- **Visiteurs** : code d'accès nominatif (lecture seule).
+- **Responsable** : code « Sambain » (administration complète, publication).
+- Les codes ne sont jamais publiés en clair : seul leur **hash SHA-256** (avec sel,
+  voir `assets/securite.js`) est stocké dans `assets/data.js`.
 
-L'éditeur permet aussi d'**importer** un `data.js` existant pour le reprendre là où vous l'avez laissé.
+## Données et publication
 
-## Publier pour que des personnes extérieures consultent
+- Toutes les données vivent dans `assets/data.js` (`window.AGENDA`).
+- Chaque page enregistre une copie locale (localStorage) puis **publie automatiquement
+  sur GitHub ~20 s après la dernière modification** (`assets/auto-publie.js`, jeton
+  d'accès personnel stocké uniquement sur l'appareil).
+- Avant chaque publication, une **garde anti-écrasement** compare avec la version en
+  ligne : une page périmée (qui aurait perdu l'empreinte du code) est refusée, et les
+  éléments présents en ligne mais absents de la copie locale sont récupérés au lieu
+  d'être écrasés.
 
-Le site est 100 % statique : il suffit d'un hébergement de fichiers statiques, par exemple :
+## Développement
 
-- **GitHub Pages** : pousser ce dossier dans un dépôt, puis activer Settings → Pages (branche `main`, dossier racine). L'agenda sera accessible à l'adresse `https://<votre-compte>.github.io/<nom-du-depot>/`.
-- Netlify / Vercel : glisser-déposer le dossier.
-
-Aucun serveur ni base de données n'est nécessaire.
-
-## Modifier l'année ou les catégories
-
-Éditez `assets/data.js` : changez `annee`, ajoutez/renommez des catégories (chaque catégorie a un libellé et une couleur), ou ajustez le titre affiché.
+Aucun build : modifier les fichiers et pousser, GitHub Pages se recharge tout seul.
+Les fichiers JS/CSS sont versionnés par paramètre d'URL (`?v=N`) pour contourner le
+cache du navigateur à chaque mise à jour.
