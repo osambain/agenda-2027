@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-15T18:47:18.857Z",
+  "dateMaj": "2026-12-15T18:48:56.851Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -477,6 +477,16 @@ window.AGENDA = {
     }
   ],
   "evenements": [
+    {
+      "id": "local-1797360516683",
+      "date": "2027-01-04",
+      "dateFin": "2027-01-04",
+      "heure": "",
+      "titre": "Tata",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
     {
       "id": "local-1796650375374",
       "date": "2027-01-16",
