@@ -494,38 +494,49 @@
     });
   }
 
-  function syncAuDemarrage() {
+  // ===== Synchronisation avec GitHub =====
+  // Chaque appareil garde une copie locale des données. Les suppressions
+  // publiées par un autre appareil sont absorbées À CHAQUE vérification ; les
+  // nouvelles données ne sont adoptées qu'au démarrage / au retour sur
+  // l'onglet (avec rechargement), jamais pendant que l'utilisateur travaille.
+  // adoptionAutorisee = true au démarrage / retour sur l'onglet ; false pour
+  // la vérification périodique (on absorbe les suppressions et on prévient).
+  function synchroniser(adoptionAutorisee) {
     var t0 = Date.now();
-    chargerAgendaFrais().then(function (frais) {
+    return chargerAgendaFrais().then(function (frais) {
       if (!frais || !frais.dateMaj) return;
       absorberSuppr(frais.suppr, frais); // les suppressions des autres appareils, toujours
-      // si la réponse met trop longtemps à arriver, l'utilisateur a pu commencer
-      // à saisir : on ne touche plus à rien
-      if (Date.now() - t0 > 15000) return;
+      absorberVisiteurs(frais.visiteurs); // les nouveaux visiteurs, toujours
       var vu = lire(CLE_VU);
       if (vu === frais.dateMaj) return; // rien de nouveau depuis la dernière visite
-      // des modifications locales non publiées ? on n'écrase pas
+      var vuT = new Date(vu).getTime() || 0;
+      var remoteT = new Date(frais.dateMaj).getTime() || 0;
+      if (vuT && remoteT <= vuT + 1000) return; // déjà vu (notre propre publication comprise)
+      // Vérification périodique : on n'adopte pas automatiquement (l'utilisateur
+      // travaille peut-être), on affiche le bandeau « mise à jour disponible ».
+      if (!adoptionAutorisee) { banniereMaj(); return; }
+      // si la réponse met trop longtemps à arriver, l'utilisateur a pu commencer
+      // à saisir : on ne touche plus à rien
+      if (Date.now() - t0 > 15000) { banniereMaj(); return; }
       // Reprise forcée demandée depuis le bandeau : on adopte les données
       // distantes même si des écritures locales sont en attente.
       if (lire("agenda-2027-force-adopt") === "1") {
         try { localStorage.removeItem("agenda-2027-force-adopt"); } catch (e2) { /* ignore */ }
         ecrire(CLE_VU, frais.dateMaj);
-        absorberSuppr(frais.suppr, frais);
-        absorberVisiteurs(frais.visiteurs);
         adopterDonnees(frais);
         location.reload();
         return;
       }
       var ecrit = parseInt(lire(CLE_ECRIT) || "0", 10);
-      var remote = new Date(frais.dateMaj).getTime() || 0;
-      if (ecrit > remote) { banniereMaj(); return; }
+      if (ecrit > remoteT) { banniereMaj(); return; }
       ecrire(CLE_VU, frais.dateMaj);
-      absorberSuppr(frais.suppr, frais);
-      absorberVisiteurs(frais.visiteurs);
       adopterDonnees(frais);
       location.reload(); // recharge pour afficher les données à jour
     });
   }
+  function syncAuDemarrage() { return synchroniser(true); }
+  // Vérification manuelle/périodique : jamais de rechargement automatique.
+  window.synchroniserMaintenant = function () { return enCours ? null : synchroniser(false); };
 
   // Appelée par les pages à chaque enregistrement de donnée (ecrireJson).
   window.autoPublierNotifier = function (cle) {
@@ -593,6 +604,9 @@
     setTimeout(creerPastille, 1500);
     setTimeout(installerFusionAvantPublication, 2000);
     syncAuDemarrage();
+    // Vérification périodique : si un autre appareil publie (ex. suppression
+    // d'une OP) pendant que cette page reste ouverte, on l'apprend en 1 minute.
+    setInterval(function () { if (!enCours) synchroniser(false); }, 60000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
   else auDemarrage();
