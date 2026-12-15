@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-15T18:02:19.148Z",
+  "dateMaj": "2026-12-15T18:17:44.089Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -41,6 +41,7 @@ window.AGENDA = {
     "local-1797348380867",
     "local-1797354087320",
     "local-1797355756259",
+    "local-1797357072259",
     "o38-20271120",
     "o59-20270315",
     "o59-20270607",
@@ -475,16 +476,6 @@ window.AGENDA = {
     }
   ],
   "evenements": [
-    {
-      "id": "local-1797357072259",
-      "date": "2027-01-04",
-      "dateFin": "2027-01-04",
-      "heure": "",
-      "titre": "Tedt",
-      "lieu": "",
-      "categorie": "option",
-      "description": ""
-    },
     {
       "id": "local-1796650375374",
       "date": "2027-01-16",
