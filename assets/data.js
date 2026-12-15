@@ -1,14 +1,45 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-15T15:24:32.442Z",
+  "dateMaj": "2026-12-15T15:24:43.034Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -27,15 +58,15 @@ window.AGENDA = {
   "visiteurs": [
     {
       "nom": "Olivier",
-      "code": "oliviertest2027"
+      "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
     },
     {
       "nom": "Netkin",
-      "code": "96360445uy"
+      "codeHash": "9b1fe10e2e1c0ddbcab7c260c23b4584572b4b775fabf8ce7f9ef55a2f9d2f34"
     },
     {
       "nom": "Quizzbox",
-      "code": "47631434Ta"
+      "codeHash": "da48de9ee9b693654d98d63b9473f3cca61b7438eb2894159aa90e6069cec46a"
     }
   ],
   "ops": [
@@ -394,37 +425,6 @@ window.AGENDA = {
       "adresseFacturation": "10 RUE CADET, 75009 PARIS (FR)",
       "mail": "production@happy-zone.fr",
       "telephone": "+33 6 33 81 33 83"
-    }
-  ],
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
     }
   ],
   "evenements": [
