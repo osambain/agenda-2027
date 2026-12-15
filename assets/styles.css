@@ -240,6 +240,24 @@ body:not(.admin-mode) .aide { display: none; }
   font-size: 0.8rem;
   border-radius: 6px;
 }
+#bandeau-inactif[hidden] { display: none; }
+#bandeau-inactif {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fdba74;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  max-width: 92vw;
+  text-align: center;
+}
 .mois-col {
   min-width: 0;
   background: var(--carte);

@@ -1080,9 +1080,72 @@
     JOURS: JOURS
   };
 
+  // ===== Déconnexion automatique après inactivité (visiteurs et responsable) =====
+  // Page ouverte sans aucune activité pendant TEMPO_INACTIVITE_MS → avertissement
+  // 1 minute avant, puis éjection : retour au verrou de connexion, plus aucun
+  // accès actif sur l'appareil (code visiteur et mode responsable effacés).
+  var TEMPO_INACTIVITE_MS = 15 * 60 * 1000; // 15 minutes sans activité
+  var PREVIENT_AVANT_MS = 60 * 1000;        // avertissement 1 minute avant l'éjection
+
+  var derniereActivite = Date.now();
+  var bandeauInactif = null;
+
+  function creerBandeauInactif() {
+    if (!document.body) return;
+    bandeauInactif = document.createElement("div");
+    bandeauInactif.id = "bandeau-inactif";
+    bandeauInactif.hidden = true;
+    bandeauInactif.setAttribute("role", "alert");
+    document.body.appendChild(bandeauInactif);
+  }
+
+  function montrerAvertissement(secondes) {
+    if (!bandeauInactif) creerBandeauInactif();
+    if (!bandeauInactif) return;
+    bandeauInactif.innerHTML = "⏳ Inactivité — déconnexion automatique dans <strong>" + secondes +
+      " s</strong>. Bougez la souris ou touchez l'écran pour rester connecté.";
+    bandeauInactif.hidden = false;
+  }
+
+  function cacherAvertissement() {
+    if (bandeauInactif) bandeauInactif.hidden = true;
+  }
+
+  function ejecterParInactivite() {
+    try {
+      localStorage.removeItem(CLE_ACCES);
+      localStorage.removeItem(CLE_ADMIN);
+      localStorage.removeItem(CLE_NOM);
+    } catch (e) { /* stockage indisponible */ }
+    location.reload(); // le rechargement réaffiche le verrou de connexion
+  }
+
+  function verifierInactivite() {
+    if (!accesOk()) return; // page verrouillée : rien à protéger
+    var inactif = Date.now() - derniereActivite;
+    if (inactif >= TEMPO_INACTIVITE_MS) { ejecterParInactivite(); return; }
+    if (inactif >= TEMPO_INACTIVITE_MS - PREVIENT_AVANT_MS) {
+      montrerAvertissement(Math.ceil((TEMPO_INACTIVITE_MS - inactif) / 1000));
+    } else {
+      cacherAvertissement();
+    }
+  }
+
+  function demarrerInactivite() {
+    if (!accesOk()) return; // page verrouillée : rien à protéger
+    // Toute interaction compte comme une activité
+    ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "wheel"].forEach(function (ev) {
+      document.addEventListener(ev, function () { derniereActivite = Date.now(); });
+    });
+    if (!bandeauInactif) creerBandeauInactif();
+    setInterval(verifierInactivite, 5000);
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initialiser);
+    document.addEventListener("DOMContentLoaded", demarrerInactivite);
   } else {
     initialiser();
+    demarrerInactivite();
   }
 })();
