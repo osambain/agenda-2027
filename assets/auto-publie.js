@@ -250,43 +250,16 @@
     return (liste || []).filter(function (ev) { return ev && ev.id && !ids[ev.id]; });
   };
   // Absorbe les suppressions publiées par un autre appareil dans la liste locale.
-  // Si les données publiées (frais) sont fournies, on annule aussi les
-  // suppressions « défaites » en ligne (élément revenu sans sa pierre tombale,
-  // avec des données plus récentes que la suppression).
+  // Les pierres tombales ne sont JAMAIS annulées automatiquement : un élément
+  // qui réapparaît en ligne le fait seulement parce qu'un appareil pas encore
+  // à jour l'a republiée — il sera de nouveau purgé à la publication suivante.
+  // Une suppression n'est levée que volontairement (retirerSupprime, à la
+  // re-création d'un élément de même clé).
   function absorberSuppr(publiees, frais) {
     var loc = lireJson("agenda-2027-suppr", []);
     var connu = {};
     loc.forEach(function (id) { if (id) connu[id] = true; });
-    // 1. Annulation : l'élément existe en ligne, sans sa pierre tombale, et les
-    //    données en ligne sont plus récentes que notre connaissance de la suppression.
-    if (frais && frais.dateMaj) {
-      var dateLive = new Date(frais.dateMaj).getTime() || 0;
-      var quand = lireJson("agenda-2027-suppr-quand", {});
-      var retraits = lireJson("agenda-2027-suppr-retraits", []);
-      var retrait = {};
-      retraits.forEach(function (r) { if (r) retrait[r] = true; });
-      var clesLive = {};
-      ["ops", "prestations", "clients", "achats", "charges", "evenements"].forEach(function (c) {
-        ((frais && frais[c]) || []).forEach(function (x) {
-          var k = window.cleSuppression ? window.cleSuppression(x) : ((x && x.id) || "");
-          if (k) { clesLive[k] = true; clesLive["op:" + k] = true; }
-        });
-      });
-      var supprLive = {};
-      ((frais && frais.suppr) || []).forEach(function (id) { if (id) supprLive[id] = true; });
-      var reste = [];
-      loc.forEach(function (k) {
-        if (k && clesLive[k] && !supprLive[k] && !retrait[k] && (quand[k] || 0) < dateLive) return; // annulée en ligne
-        reste.push(k);
-      });
-      if (reste.length !== loc.length) {
-        loc = reste;
-        ecrireJson("agenda-2027-suppr", loc);
-        connu = {};
-        loc.forEach(function (id) { if (id) connu[id] = true; });
-      }
-    }
-    // 2. Nouvelles pierres tombales publiées par un autre appareil
+    // Nouvelles pierres tombales publiées par un autre appareil
     if (!publiees || !publiees.length) return;
     var ajoutsSuppr = 0;
     var quand2 = lireJson("agenda-2027-suppr-quand", {});

@@ -146,6 +146,9 @@
     var existante = trouverFicheClient(nom);
     if (existante) { for (var k in existante) { if (existante.hasOwnProperty(k)) c[k] = existante[k]; } }
     c.nom = nom;
+    // Nouvelle fiche : un identifiant unique, pour que sa suppression future
+    // ne soit jamais confondue avec celle d'un ancien client du même nom.
+    if (!existante && !c.id) { c.id = "cli-" + Date.now(); }
     // si ce client avait été supprimé puis recréé, on lève sa pierre tombale
     if (window.retirerSupprime) { try { window.retirerSupprime({ nom: nom }); } catch (eR) { /* ignore */ } }
     CHAMPS_CONTACT.forEach(function (cle) {
