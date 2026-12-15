@@ -405,7 +405,8 @@
         if (loc && loc.length !== undefined) return loc;
         return ((window.AGENDA && window.AGENDA.charges) || []).slice();
       })(),
-      evenements: ((data.evenements) || []).filter(function (ev) {
+        suppr: (window.listeSupprPubliee ? window.listeSupprPubliee() : []),
+      evenements: (window.filtrerSuppr ? window.filtrerSuppr((data.evenements) || []) : ((data.evenements) || [])).filter(function (ev) {
         return !(ev.id && ev.id.indexOf("op:") === 0);
       }).map(function (ev) {
         return {

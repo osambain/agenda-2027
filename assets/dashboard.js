@@ -1109,8 +1109,8 @@
   }
 
   function evenementsExport() {
-    var suppr = {};
-    lireJson(CLE_SUPPR, []).forEach(function (id) { suppr[id] = true; });
+    var suppr = (window.idsSupprPublies && window.idsSupprPublies()) || {};
+    lireJson(CLE_SUPPR, []).forEach(function (id) { if (id) suppr[id] = true; });
     var resultat = (((window.AGENDA && window.AGENDA.evenements) || [])).filter(function (ev) {
       return ev && ev.id && !suppr[ev.id] && !(ev.id.indexOf("op:") === 0);
     });
@@ -1178,6 +1178,7 @@
         if (loc && loc.length !== undefined) return loc;
         return ((window.AGENDA && window.AGENDA.charges) || []).slice();
       })(),
+        suppr: (window.listeSupprPubliee ? window.listeSupprPubliee() : []),
       evenements: evenementsExport()
     };
     return "// =====================================================================\n" +

@@ -793,7 +793,8 @@
         return (((window.AGENDA && window.AGENDA.prestations)) || []).slice();
       })(),
       clients: clientsCourants(),
-      evenements: ((data.evenements) || []).map(function (ev) {
+        suppr: (window.listeSupprPubliee ? window.listeSupprPubliee() : []),
+      evenements: (window.filtrerSuppr ? window.filtrerSuppr((data.evenements) || []) : ((data.evenements) || [])).map(function (ev) {
         return {
           id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
           heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",

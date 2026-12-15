@@ -252,8 +252,8 @@
   }
 
   function evenementsFusionnes() {
-    var suppr = {};
-    supprLocales().forEach(function (id) { suppr[id] = true; });
+    // Suppressions locales + pierres tombales publiées par les autres appareils
+    var suppr = (window.idsSupprPublies && window.idsSupprPublies()) || {};
     var base = ((window.AGENDA && window.AGENDA.evenements) || []).filter(function (ev) {
       return !suppr[ev.id];
     });
@@ -743,6 +743,7 @@
         dateMaj: new Date().toISOString(),
         moisMasques: masquesRuntime.slice().sort(function (a, b) { return a - b; }),
         categories: data.categories,
+        suppr: (window.listeSupprPubliee ? window.listeSupprPubliee() : []),
         visiteurs: getVisiteurs(),
         ops: getOps(),
         prestations: (function () {

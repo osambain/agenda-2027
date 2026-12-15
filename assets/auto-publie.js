@@ -173,6 +173,16 @@
             });
           }
         }
+        // Pierres tombales : union des listes de suppression (une suppression
+        // publiée par un autre appareil ne doit jamais être annulée)
+        if (live.suppr && live.suppr.length) {
+          var dejaSuppr = {};
+          (local.suppr || []).forEach(function (id) { if (id) dejaSuppr[id] = true; });
+          local.suppr = local.suppr || [];
+          live.suppr.forEach(function (id) {
+            if (id && !dejaSuppr[id]) { local.suppr.push(id); dejaSuppr[id] = true; }
+          });
+        }
         var nouveau = contenuLocal.slice(0, contenuLocal.indexOf("{")) +
           JSON.stringify(local, null, 2) +
           contenuLocal.slice(contenuLocal.lastIndexOf("}") + 1);
@@ -187,6 +197,39 @@
       return contenuFinal;
     });
   };
+
+  // ===== Suppressions d'événements (pierres tombales partagées) =====
+  // Quand un appareil supprime un événement, son identifiant est publié dans
+  // data.js (liste « suppr »). Tous les appareils masquent alors cet événement
+  // même si leur copie locale date d'avant la suppression — il ne peut plus
+  // être ressuscité par une publication d'un autre appareil.
+  window.idsSupprPublies = function () {
+    var ids = {};
+    ((window.AGENDA && window.AGENDA.suppr) || []).forEach(function (id) { if (id) ids[id] = true; });
+    try {
+      (JSON.parse(localStorage.getItem("agenda-2027-suppr") || "[]") || []).forEach(function (id) { if (id) ids[id] = true; });
+    } catch (e) { /* ignore */ }
+    return ids;
+  };
+  window.listeSupprPubliee = function () {
+    return Object.keys(window.idsSupprPublies()).sort();
+  };
+  window.filtrerSuppr = function (liste) {
+    var ids = window.idsSupprPublies();
+    return (liste || []).filter(function (ev) { return ev && ev.id && !ids[ev.id]; });
+  };
+  // Absorbe les suppressions publiées par un autre appareil dans la liste locale.
+  function absorberSuppr(publiees) {
+    if (!publiees || !publiees.length) return;
+    var loc = lireJson("agenda-2027-suppr", []);
+    var connu = {};
+    loc.forEach(function (id) { if (id) connu[id] = true; });
+    var ajoutsSuppr = 0;
+    publiees.forEach(function (id) {
+      if (id && !connu[id]) { loc.push(id); connu[id] = true; ajoutsSuppr++; }
+    });
+    if (ajoutsSuppr) ecrireJson("agenda-2027-suppr", loc);
+  }
 
   // ===== Resynchronisation à l'ouverture de la page =====
   // Chaque appareil garde une copie locale des données. Si un autre appareil
@@ -253,6 +296,7 @@
   function fusionnerDepuisGitHub() {
     return chargerAgendaFrais().then(function (frais) {
       if (!frais || !frais.dateMaj) return;
+      absorberSuppr(frais.suppr); // les suppressions des autres appareils, toujours
       // On fusionne si cette version de data.js n'a jamais été vue ici :
       // un autre appareil a publié entre-temps. Les éléments inconnus sont
       // ajoutés à la copie locale (les nôtres, déjà présents, sont gardés).
@@ -271,6 +315,7 @@
     var t0 = Date.now();
     chargerAgendaFrais().then(function (frais) {
       if (!frais || !frais.dateMaj) return;
+      absorberSuppr(frais.suppr); // les suppressions des autres appareils, toujours
       // si la réponse met trop longtemps à arriver, l'utilisateur a pu commencer
       // à saisir : on ne touche plus à rien
       if (Date.now() - t0 > 15000) return;

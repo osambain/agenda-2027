@@ -255,7 +255,8 @@
         return (((window.AGENDA && window.AGENDA.prestations)) || []).slice();
       })(),
       clients: (data.clients || data.societes || []),
-      evenements: ((data.evenements) || []).filter(function (ev) {
+        suppr: (window.listeSupprPubliee ? window.listeSupprPubliee() : []),
+      evenements: (window.filtrerSuppr ? window.filtrerSuppr((data.evenements) || []) : ((data.evenements) || [])).filter(function (ev) {
         return !(ev.id && ev.id.indexOf("op:") === 0);
       }).map(function (ev) {
         return {
