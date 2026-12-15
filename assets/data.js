@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-15T17:01:29.060Z",
+  "dateMaj": "2026-12-15T17:04:48.789Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -39,6 +39,7 @@ window.AGENDA = {
     "local-1797024117718",
     "local-1797106120604",
     "local-1797348380867",
+    "local-1797354087320",
     "o38-20271120",
     "o59-20270315",
     "o59-20270607",
@@ -474,26 +475,6 @@ window.AGENDA = {
   ],
   "evenements": [
     {
-      "id": "local-1797348380867",
-      "date": "2027-01-05",
-      "dateFin": "2027-01-05",
-      "heure": "",
-      "titre": "TEST",
-      "lieu": "",
-      "categorie": "option",
-      "description": ""
-    },
-    {
-      "id": "local-1797354087320",
-      "date": "2027-01-06",
-      "dateFin": "2027-01-06",
-      "heure": "",
-      "titre": "TEST",
-      "lieu": "",
-      "categorie": "option",
-      "description": ""
-    },
-    {
       "id": "local-1796650375374",
       "date": "2027-01-16",
       "dateFin": "2027-01-16",
@@ -569,6 +550,26 @@ window.AGENDA = {
       "dateFin": "2027-11-21",
       "heure": "",
       "titre": "Option 38",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
+    {
+      "id": "local-1797348380867",
+      "date": "2027-01-05",
+      "dateFin": "2027-01-05",
+      "heure": "",
+      "titre": "TEST",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
+    {
+      "id": "local-1797354087320",
+      "date": "2027-01-06",
+      "dateFin": "2027-01-06",
+      "heure": "",
+      "titre": "TEST",
       "lieu": "",
       "categorie": "option",
       "description": ""
