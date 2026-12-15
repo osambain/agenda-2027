@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-15T15:26:01.835Z",
+  "dateMaj": "2026-12-15T15:26:22.637Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -31,11 +31,11 @@ window.AGENDA = {
     },
     {
       "nom": "Netkin",
-      "codeHash": "9b1fe10e2e1c0ddbcab7c260c23b4584572b4b775fabf8ce7f9ef55a2f9d2f34"
+      "code": "96360445uy"
     },
     {
       "nom": "Quizzbox",
-      "codeHash": "da48de9ee9b693654d98d63b9473f3cca61b7438eb2894159aa90e6069cec46a"
+      "code": "47631434Ta"
     }
   ],
   "ops": [
@@ -428,6 +428,16 @@ window.AGENDA = {
     }
   ],
   "evenements": [
+    {
+      "id": "local-1797348380867",
+      "date": "2027-01-05",
+      "dateFin": "2027-01-05",
+      "heure": "",
+      "titre": "TEST",
+      "lieu": "",
+      "categorie": "option",
+      "description": ""
+    },
     {
       "id": "local-1796650375374",
       "date": "2027-01-16",
