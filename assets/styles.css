@@ -685,6 +685,13 @@ header.site .infos-connexion span {
   display: inline-block;
   margin: 0 0.7rem;
 }
+header.site .infos-connexion a {
+  color: inherit;
+  font-weight: 600;
+  margin-left: 0.4rem;
+}
+header.site .infos-connexion a:hover { text-decoration: underline; }
+body.verrouille header.site .infos-connexion { display: none; }
 
 /* ===== Fiche OP modernisée ===== */
 .op-panneau-form { margin-bottom: 1.2rem; }

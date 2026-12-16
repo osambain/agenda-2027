@@ -6,7 +6,7 @@
   <title>Agenda 2027</title>
   <meta name="description" content="Planning annuel 2027 : les 12 mois de l'année avec tous les événements.">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=26">
+  <link rel="stylesheet" href="assets/styles.css?v=27">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -26,6 +26,8 @@
     <p class="infos-connexion">
       <span id="nom-visiteur" hidden></span>
       <span id="derniere-maj" hidden></span>
+      <span>Agenda 2027 — accès réservé ·</span>
+      <a href="#" id="lien-deconnexion">Se déconnecter</a>
     </p>
     <button type="button" id="btn-ics" class="btn btn-secondaire btn-maj" title="Télécharger tous les événements et OP pour le calendrier du téléphone">📅 Calendrier</button>
     <button type="button" id="btn-maj" class="btn btn-secondaire btn-maj" title="Recharger les dernières données publiées">⟳ Vérifier MAJ</button>
@@ -36,9 +38,7 @@
     <p class="legende-vacances"><span class="pastille-vacances"></span>Vacances scolaires — zone Paris (C) &nbsp;·&nbsp; <span class="pastille-ferie"></span>Jour férié</p>
   </main>
 
-  <footer class="site">
-    <p>Agenda 2027 — accès réservé · <a href="#" id="lien-deconnexion">Se déconnecter</a></p>
-  </footer>
+  <footer class="site"></footer>
 
   <script src="assets/data.js"></script>
   <script src="assets/securite.js?v=1"></script>
