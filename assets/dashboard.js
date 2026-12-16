@@ -345,12 +345,11 @@
       });
       cotes = pos.map(function (p) {
         var pourcent = Math.round((p.g.value / total) * 100);
-        var valeur = uniteEuro ? formaterEuroEntier(p.g.value) : String(p.g.value);
         var anchor = p.co >= 0 ? "start" : "end";
         var xTexte = p.xCoude + (p.co >= 0 ? 4 : -4);
         return '<polyline points="' + p.x1.toFixed(1) + ',' + p.y1.toFixed(1) + ' ' + p.xCoude.toFixed(1) + ',' + p.y.toFixed(1) + ' ' + xTexte.toFixed(1) + ',' + p.y.toFixed(1) + '" fill="none" stroke="#94a3b8" stroke-width="1"></polyline>' +
           '<text x="' + (xTexte + (p.co >= 0 ? 1 : -1)).toFixed(1) + '" y="' + (p.y - 5).toFixed(1) + '" text-anchor="' + anchor + '" font-size="11.5" font-weight="700" fill="#0f172a">' + escapeHtml(p.g.label) + '</text>' +
-          '<text x="' + (xTexte + (p.co >= 0 ? 1 : -1)).toFixed(1) + '" y="' + (p.y + 7).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" font-weight="600" fill="#334155">' + escapeHtml(valeur + ' · ' + pourcent + ' %') + '</text>';
+          '<text x="' + (xTexte + (p.co >= 0 ? 1 : -1)).toFixed(1) + '" y="' + (p.y + 7).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" font-weight="600" fill="#334155">' + pourcent + ' %</text>';
       }).join("");
     }
     var legende = '<ul class="legende">' + liste.map(function (g, i) {
