@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-15T18:50:39.551Z",
+  "dateMaj": "2026-12-16T08:30:51.263Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -303,6 +303,31 @@ window.AGENDA = {
       "lieu": "Grimaldi Forum",
       "region": "PACA",
       "forfait": "1800",
+      "frais": ""
+    },
+    {
+      "id": "op-1797409750286",
+      "date": "2027-01-04",
+      "dateFin": "2027-01-04",
+      "facture": "",
+      "client": "Netkin",
+      "commentaire": "OP 75",
+      "envoi": "",
+      "paiement": "",
+      "paiementFrais": "",
+      "urssaf": "",
+      "lignes": [
+        {
+          "nom": "Forfait interactivité journée",
+          "prix": "400",
+          "coef": 1
+        }
+      ],
+      "societe": "",
+      "ville": "PARIS",
+      "lieu": "",
+      "region": "Île-de-France",
+      "forfait": "400",
       "frais": ""
     }
   ],
