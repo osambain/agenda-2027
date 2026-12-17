@@ -212,11 +212,9 @@ body:not(.admin-mode) .aide { display: none; }
 /* ---------- Planning annuel type tableur ---------- */
 .planner {
   display: grid;
-  /* 6 colonnes qui se partagent toujours toute la largeur de l'écran :
-     les 6 mois d'une ligne sont visibles d'un coup d'œil, sans
-     défilement horizontal, quelle que soit la taille de la fenêtre.
-     Les textes passent sur plusieurs lignes pour rester lisibles. */
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* Colonnes plus larges sur PC : les textes des cases ne sont plus coupés.
+     Si l'écran est trop étroit, une barre de défilement horizontale apparaît. */
+  grid-template-columns: repeat(6, minmax(205px, 1fr));
   gap: 8px;
   padding: 0.15rem 0 0.75rem;
   overflow-x: auto;
@@ -399,7 +397,7 @@ h3.clic:hover { filter: brightness(1.15); }
    au lieu d'être coupée : les intitulés restent lisibles. */
 @media (max-width: 1000px) {
   .planner {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(165px, 1fr));
     gap: 7px;
   }
 }
