@@ -186,6 +186,7 @@ body:not(.admin-mode) .aide { display: none; }
 }
 .form-rapide input[type="text"] { flex: 1; min-width: 100px; }
 .form-rapide select { flex: 0 1 auto; max-width: 150px; }
+.form-rapide select[hidden] { display: none; }
 .form-rapide button { padding: 0.3rem 0.75rem; }
 .boutons-barre {
   display: flex;

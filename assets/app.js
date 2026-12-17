@@ -80,6 +80,7 @@
         '<input type="date" id="fr-date" required title="Date de début">' +
         '<input type="date" id="fr-datefin" title="Date de fin (optionnelle)">' +
         '<select id="fr-categorie" title="Type d\'événement"></select>' +
+        '<select id="fr-client" hidden title="Client concerné — visible par vous et par le client uniquement"></select>' +
         '<input type="text" id="fr-titre" required maxlength="60" placeholder="Titre de l\'événement">' +
         '<button type="submit" class="btn-primaire">Ajouter</button>' +
       '</form>' +
@@ -462,7 +463,9 @@
           if (evs && evs.length) {
             var ev = evs[0];
             var couleurEv = couleurCategorie(ev.categorie);
-            var titres = evs.map(function (e) { return e.titre; }).join(" · ");
+            var titres = evs.map(function (e) {
+              return e.titre + ((e.client && voitClient(e)) ? " [" + e.client + "]" : "");
+            }).join(" · ");
             var texte = titres + (ev.lieu ? " — " + ev.lieu : "");
             var infobulle = ev.dateFin && ev.dateFin !== ev.date
               ? titres + " (du " + ev.date + " au " + ev.dateFin + ")"
@@ -545,6 +548,27 @@
       basculerMois(parseInt(bouton.getAttribute("data-mois"), 10));
       renderAnnee();
     });
+  }
+
+  // Le nom du client d'une option n'est visible que du responsable et du
+  // visiteur qui porte le même nom que ce client (ex. visiteur « Netkin »
+  // voit les options client « Netkin », mais pas celles de « Quizzbox »).
+  function voitClient(ev) {
+    if (adminOk()) return true;
+    var nom = nomConnecte();
+    if (!nom || !ev || !ev.client) return false;
+    return String(ev.client).toLowerCase() === String(nom).toLowerCase();
+  }
+
+  function remplirClients() {
+    var select = document.getElementById("fr-client");
+    if (!select) return;
+    var clients = getClients().slice().sort(function (a, b) {
+      return String(a.nom || "").localeCompare(String(b.nom || ""));
+    });
+    select.innerHTML = '<option value="">— Client —</option>' + clients.map(function (c) {
+      return '<option value="' + escapeHtml(c.nom || "") + '">' + escapeHtml(c.nom || "") + '</option>';
+    }).join("");
   }
 
   function remplirCategories() {
@@ -680,6 +704,7 @@
     main.insertAdjacentHTML("afterbegin", HTML_BARRE);
     installerListeMoisMasques();
     remplirCategories();
+    remplirClients();
 
     // Barre de navigation unifiée (visibles uniquement pour le responsable)
     if (window.navInjecter) window.navInjecter();
@@ -692,6 +717,8 @@
       var dateFin = document.getElementById("fr-datefin").value;
       var titre = document.getElementById("fr-titre").value.trim();
       var categorie = document.getElementById("fr-categorie").value;
+      var champClient = document.getElementById("fr-client");
+      var client = (champClient && !champClient.hidden) ? champClient.value : "";
       if (!date || !titre) return;
       if (dateFin && dateFin < date) {
         alert("La date de fin doit être postérieure ou égale à la date de début.");
@@ -710,6 +737,7 @@
         titre: titre,
         lieu: "",
         categorie: categorie,
+        client: client,
         description: ""
       });
       ecrireJson(CLE_AJOUTS, ajouts);
@@ -728,6 +756,15 @@
     });
 
     var champTitre = document.getElementById("fr-titre");
+    var champCategorie = document.getElementById("fr-categorie");
+    var champClientBarre = document.getElementById("fr-client");
+    // Le choix du client n'apparaît que pour les Options.
+    function majChampClient() {
+      if (!champClientBarre) return;
+      var option = champCategorie.value === "option";
+      champClientBarre.hidden = !option;
+      if (!option) champClientBarre.value = "";
+    }
     document.getElementById("fr-categorie").addEventListener("change", function () {
       if (this.value === "op") {
         champTitre.removeAttribute("required");
@@ -736,12 +773,14 @@
         champTitre.setAttribute("required", "");
         champTitre.placeholder = "Titre de l'événement";
       }
+      majChampClient();
     });
+    majChampClient();
 
     // Brouillon : la saisie en cours est mémorisée sur l'appareil et retrouvée
     // après un rechargement de la page (éjection d'inactivité, actualisation…).
     var CLE_BROUILLON = "agenda-2027-brouillon";
-    var IDS_BROUILLON = ["fr-date", "fr-datefin", "fr-titre", "fr-categorie"];
+    var IDS_BROUILLON = ["fr-date", "fr-datefin", "fr-titre", "fr-categorie", "fr-client"];
     function sauverBrouillon() {
       var b = {};
       IDS_BROUILLON.forEach(function (idc) {
@@ -767,6 +806,7 @@
         champTitre.removeAttribute("required");
         champTitre.placeholder = "Numérotation automatique — la fiche s'ouvre à l'ajout";
       }
+      majChampClient();
     })();
 
     function construireContenuData() {
@@ -797,7 +837,7 @@
           return {
             id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
             heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
-            categorie: ev.categorie, description: ev.description || ""
+            categorie: ev.categorie, client: ev.client || "", description: ev.description || ""
           };
         })
       };
