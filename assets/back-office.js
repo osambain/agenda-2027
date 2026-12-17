@@ -292,16 +292,17 @@
       return true;
     });
     lireJson(CLE_AJOUTS, []).forEach(function (ev) {
-      if (ev && ev.id && !vus[ev.id] && !(ev.id.indexOf("op:") === 0)) {
+      if (ev && ev.id && !vus[ev.id] && !suppr[ev.id] && !(ev.id.indexOf("op:") === 0)) {
         vus[ev.id] = true;
         resultat.push(ev);
       }
     });
+    if (window.dedupliquerOptions) resultat = window.dedupliquerOptions(resultat);
     return resultat.map(function (ev) {
       return {
         id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
         heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
-        categorie: ev.categorie, description: ev.description || ""
+        categorie: ev.categorie, client: ev.client || "", description: ev.description || ""
       };
     });
   }

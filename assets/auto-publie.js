@@ -352,6 +352,28 @@
     return (liste || []).filter(function (x) { return x && !window.cleTombee(x); });
   };
 
+  // Un même jour ne doit pas afficher deux fois la même option (ex. créée
+  // une fois sans client puis recréée avec le client) : on garde la version
+  // la plus complète (celle qui porte le client). Ne touche pas aux OP.
+  window.dedupliquerOptions = function (liste) {
+    var parCle = {};
+    (liste || []).forEach(function (ev) {
+      if (!ev || ev.categorie !== "option" || !ev.date) return;
+      var cle = ev.date + "|" + (ev.titre || "");
+      var actuel = parCle[cle];
+      if (!actuel || (!actuel.client && ev.client)) parCle[cle] = ev;
+    });
+    var gardes = {};
+    return (liste || []).filter(function (ev) {
+      if (!ev || ev.categorie !== "option" || !ev.date) return true;
+      var cle = ev.date + "|" + (ev.titre || "");
+      if (parCle[cle] !== ev) return false; // doublon : version moins complète
+      if (gardes[cle]) return false; // même objet deux fois
+      gardes[cle] = true;
+      return true;
+    });
+  };
+
   // ===== Visiteurs : fusion, normalisation et absorption =====
   // La liste affichée/publiée = les visiteurs locaux (éventuellement modifiés
   // ici, non encore publiés) COMPLÉTÉS par ceux publiés depuis un autre appareil.

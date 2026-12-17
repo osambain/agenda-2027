@@ -263,7 +263,9 @@
     var base = ((window.AGENDA && window.AGENDA.evenements) || []).filter(function (ev) {
       return !suppr[ev.id];
     });
-    var resultat = base.concat(ajoutsLocaux());
+    var resultat = base.concat(ajoutsLocaux().filter(function (ev) {
+      return ev && ev.id && !suppr[ev.id]; // une option supprimée ne revient pas
+    }));
     var vus = {};
     resultat = resultat.filter(function (ev) {
       if (!ev || !ev.id) return true;
@@ -271,6 +273,9 @@
       vus[ev.id] = true;
       return true;
     });
+    // Deux fois la même option le même jour (ex. recréée avec le client) :
+    // on n'affiche que la version la plus complète.
+    if (window.dedupliquerOptions) resultat = window.dedupliquerOptions(resultat);
     opsTriees().forEach(function (op, i) {
       var id = "op:" + op.id;
       if (suppr[id]) return;
@@ -464,7 +469,8 @@
             var ev = evs[0];
             var couleurEv = couleurCategorie(ev.categorie);
             var titres = evs.map(function (e) {
-              return e.titre + ((e.client && voitClient(e)) ? " [" + e.client + "]" : "");
+              // Client d'abord, pour repérer d'un coup d'œil pour qui est l'option
+              return ((e.client && voitClient(e)) ? "[" + e.client + "] " : "") + e.titre;
             }).join(" · ");
             var texte = titres + (ev.lieu ? " — " + ev.lieu : "");
             var infobulle = ev.dateFin && ev.dateFin !== ev.date
