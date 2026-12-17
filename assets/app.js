@@ -304,12 +304,37 @@
     function n(x) { return (x < 10 ? "0" : "") + x; }
     return d.getFullYear() + n(d.getMonth() + 1) + n(d.getDate());
   }
+  // Mémoire des OP déjà exportées vers le calendrier : elles ne sont pas
+  // réexportées (pas de doublons lors d'un nouvel import dans le téléphone).
+  var CLE_ICS_OPS = "agenda-2027-ics-ops";
+  function icsOpsDejaExportees() {
+    try { return JSON.parse(localStorage.getItem(CLE_ICS_OPS) || "[]") || []; } catch (e) { return []; }
+  }
+  function icsMemoriserOps(ids) {
+    if (!ids || !ids.length) return;
+    var deja = icsOpsDejaExportees();
+    ids.forEach(function (id) { if (id && deja.indexOf(id) < 0) deja.push(id); });
+    try { localStorage.setItem(CLE_ICS_OPS, JSON.stringify(deja)); } catch (e2) { /* ignore */ }
+  }
   function exporterIcs() {
+    function n2(x) { return (x < 10 ? "0" : "") + x; }
+    var aujourdhui = new Date();
+    var isoJour = aujourdhui.getFullYear() + "-" + n2(aujourdhui.getMonth() + 1) + "-" + n2(aujourdhui.getDate());
+    var partirDuJour = confirm("Exporter uniquement à partir d'aujourd'hui (" + isoJour.split("-").reverse().join("/") + ") ?\n\n" +
+      "OK = à partir d'aujourd'hui — les OP déjà exportées une fois sont exclues (pas de doublons dans le calendrier)\n" +
+      "Annuler = tout l'agenda, y compris le passé et les OP déjà exportées (pour un nouveau téléphone)");
     var lignes = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Agenda 2027//FR", "CALSCALE:GREGORIAN"];
     var horodatage = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     var nombre = 0;
+    var opsExportees = [];
+    var dejaExportees = icsOpsDejaExportees();
     evenementsFusionnes().forEach(function (ev) {
       if (!ev || !ev.date) return;
+      var fin = ev.dateFin || ev.date;
+      if (partirDuJour && fin < isoJour) return; // passé : ignoré
+      var estOp = !!(ev.id && String(ev.id).indexOf("op:") === 0);
+      var idOp = estOp ? String(ev.id).slice(3) : "";
+      if (partirDuJour && estOp && dejaExportees.indexOf(idOp) >= 0) return; // OP déjà exportée une fois
       nombre++;
       lignes.push("BEGIN:VEVENT");
       lignes.push("UID:" + icsEchappe(ev.id || "ev-" + ev.date + "-" + nombre) + "@agenda-2027");
@@ -320,9 +345,15 @@
       if (ev.lieu) lignes.push("LOCATION:" + icsEchappe(ev.lieu));
       if (ev.description) lignes.push("DESCRIPTION:" + icsEchappe(ev.description));
       lignes.push("END:VEVENT");
+      if (estOp) opsExportees.push(idOp);
     });
     lignes.push("END:VCALENDAR");
-    if (!nombre) { alert("Aucun événement à exporter pour le moment."); return; }
+    if (!nombre) {
+      alert(partirDuJour
+        ? "Rien de nouveau à exporter : il n'y a ni événement ni OP à venir non encore exportée.\n\nAstuce : répondez Annuler à la question pour tout réexporter (nouveau téléphone)."
+        : "Aucun événement à exporter pour le moment.");
+      return;
+    }
     var blob = new Blob([lignes.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -332,6 +363,7 @@
     setTimeout(function () {
       try { document.body.removeChild(a); URL.revokeObjectURL(a.href); } catch (e) { /* ignore */ }
     }, 1000);
+    if (partirDuJour) icsMemoriserOps(opsExportees); // mémorise après un export réussi
   }
 
   var masquesRuntime = null;
