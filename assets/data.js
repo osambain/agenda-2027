@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-17T14:49:15.419Z",
+  "dateMaj": "2026-12-17T15:16:41.750Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -562,6 +562,17 @@ window.AGENDA = {
       "lieu": "",
       "categorie": "option",
       "client": "Apprcraft",
+      "description": ""
+    },
+    {
+      "id": "local-1797520581732",
+      "date": "2027-11-20",
+      "dateFin": "2027-11-21",
+      "heure": "",
+      "titre": "Option 38",
+      "lieu": "",
+      "categorie": "option",
+      "client": "Quizzbox",
       "description": ""
     }
   ],
