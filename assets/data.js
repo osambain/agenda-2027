@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-17T17:34:47.436Z",
+  "dateMaj": "2026-12-17T17:55:11.166Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -51,6 +51,7 @@ window.AGENDA = {
     "local-1797357072259",
     "local-1797358906081",
     "local-1797360516683",
+    "n:Apprcraft",
     "o38-20271120",
     "o59-20270315",
     "o59-20270607",
@@ -82,8 +83,7 @@ window.AGENDA = {
     "op:op-2027-01",
     "p-20270116",
     "p-20270130",
-    "v:Apprcraft",
-    "n:Apprcraft"
+    "v:Apprcraft"
   ],
   "visiteurs": [
     {
@@ -100,7 +100,7 @@ window.AGENDA = {
     },
     {
       "nom": "Appcraft",
-      "codeHash": "8499ca21eabf40ae3dec35ac1f99c56a038423457a60c80adc5800cfd0ba34de"
+      "codeHash": "3f0daf9d9708efbdf92098898a07b07e6af79f44a016e49874ddac6aba50264e"
     }
   ],
   "ops": [
