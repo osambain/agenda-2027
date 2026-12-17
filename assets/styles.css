@@ -93,10 +93,7 @@ h2.page-titre {
   margin: 0.5rem 0 1.25rem;
 }
 
-@media (max-width: 600px) {
-  .planner { grid-template-columns: repeat(2, 1fr); }
-  .jour-ligne { font-size: 0.75rem; }
-}
+/* (Mobile : voir les paliers responsive du planning plus bas) */
 
 /* ---------- Verrou d'accès ---------- */
 .verrou {
@@ -394,9 +391,40 @@ h3.clic:hover { filter: brightness(1.15); }
   font-weight: 700;
 }
 
+/* ---------- Planning responsive ----------
+   6 colonnes sur grand écran, puis 4, 3 et 2 selon la largeur réelle.
+   Sous 520px (smartphone), chaque case passe sur 2 lignes maximum
+   au lieu d'être coupée : les intitulés restent lisibles. */
 @media (max-width: 1000px) {
   .planner {
-    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    grid-template-columns: repeat(4, minmax(165px, 1fr));
+    gap: 7px;
+  }
+}
+
+@media (max-width: 760px) {
+  .planner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .jour-ligne { font-size: 0.78rem; }
+  .mois-col h3 { font-size: 0.8rem; }
+}
+
+@media (max-width: 520px) {
+  .planner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jour-ligne { font-size: 0.74rem; padding: 0.2rem 0.35rem; }
+  .jour-ligne.evenement { padding: 0.2rem 0.35rem; }
+  .jour-ligne .txt {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
