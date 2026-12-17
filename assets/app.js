@@ -158,6 +158,35 @@
     return null;
   }
 
+  // Deux slugs diffèrent-ils d'un seul caractère (lettre oubliée, en trop,
+  // remplacée) ? Sert à tolérer une petite faute de frappe dans le nom saisi
+  // sur l'écran de connexion (ex. « Apprcraft » pour « Appcraft »).
+  function aUneLettrePres(a, b) {
+    a = String(a || ""); b = String(b || "");
+    if (!a || !b || a === b) return false;
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var diff = 0, i = 0, j = 0;
+    while (i < a.length && j < b.length) {
+      if (a.charAt(i) === b.charAt(j)) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else { i++; j++; }
+    }
+    diff += (a.length - i) + (b.length - j);
+    return diff === 1;
+  }
+
+  function suggereNom(nomSaisi) {
+    var cible = slugVisiteur(nomSaisi);
+    if (!cible) return "";
+    var liste = getVisiteurs();
+    for (var i = 0; i < liste.length; i++) {
+      if (aUneLettrePres(cible, slugVisiteur(liste[i].nom))) return liste[i].nom;
+    }
+    return "";
+  }
+
   function visiteurParNom(nom) {
     var cible = slugVisiteur(nom);
     if (!cible || cible === "visiteur") return null;
@@ -1102,6 +1131,12 @@ return passe.then(function (contenuFinal) {
     function traiterConnexion(nomSaisi, codeSaisi) {
       var v = visiteurParNom(nomSaisi);
       var hashSaisi = window.hacherCode ? window.hacherCode(codeSaisi) : "";
+      if (!v && nomSaisi) {
+        // Petite faute de frappe dans le nom ? Si le code personnel correspond
+        // à un visiteur dont le nom est à une lettre près, on accepte.
+        var parCode = visiteurDeCode(codeSaisi);
+        if (parCode && aUneLettrePres(slugVisiteur(nomSaisi), slugVisiteur(parCode.nom))) v = parCode;
+      }
       if (v && ((v.codeHash && v.codeHash === hashSaisi) || (!v.codeHash && v.code === codeSaisi))) {
         // Connexion nominative : nom enregistré au back office + code personnel
         try {
@@ -1142,7 +1177,12 @@ return passe.then(function (contenuFinal) {
       var v = visiteurParNom(nomSaisi);
       if (erreur) {
         if (v) erreur.textContent = "Code incorrect pour ce nom. Demandez le code à l'organisateur.";
-        else if (nomSaisi) erreur.textContent = "Nom inconnu ou code incorrect. Demandez à l'organisateur de créer votre accès.";
+        else if (nomSaisi) {
+          var suggestion = suggereNom(nomSaisi);
+          erreur.textContent = suggestion
+            ? "Nom inconnu. Voulez-vous dire « " + suggestion + " » ? (corrigez le nom et resaisissez votre code)"
+            : "Nom inconnu ou code incorrect. Demandez à l'organisateur de créer votre accès.";
+        }
         else erreur.textContent = "Code incorrect. Demandez le code à l'organisateur.";
       }
       if (champ) champ.value = "";
