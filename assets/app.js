@@ -287,6 +287,9 @@
         titre: op.commentaire ? op.commentaire : "OP " + (i + 1),
         lieu: "",
         categorie: "op",
+        // Même règle que les options : le client n'est affiché que pour le
+        // responsable et pour le visiteur qui porte le nom de ce client.
+        client: op.client || "",
         description: ""
       });
     });
