@@ -177,16 +177,28 @@
             local[cle] = local[cle].filter(function (x) { return !tombe(x); });
           }
         });
-        // Visiteurs : on garde ceux en ligne (empreintes comprises)
+        // Visiteurs : on garde ceux en ligne (empreintes comprises), sauf les
+        // visiteurs supprimés (pierres tombales « v: ») qui ne reviennent pas.
+        function tombeVisiteur(nom) {
+          if (!nom) return false;
+          if (retrait["v:" + nom]) return false;
+          return !!tombes["v:" + nom];
+        }
         if (live.visiteurs && live.visiteurs.length) {
-          if (!local.visiteurs) local.visiteurs = live.visiteurs.slice();
-          else {
+          if (!local.visiteurs) {
+            local.visiteurs = live.visiteurs.filter(function (v) { return v && v.nom && !tombeVisiteur(v.nom); });
+          } else {
             var noms = {};
             local.visiteurs.forEach(function (v) { if (v && v.nom) noms[v.nom] = true; });
             live.visiteurs.forEach(function (v) {
-              if (v && v.nom && !noms[v.nom]) local.visiteurs.push(v);
+              if (v && v.nom && !noms[v.nom] && !tombeVisiteur(v.nom)) local.visiteurs.push(v);
             });
           }
+        }
+        // Purge des visiteurs supprimés qui traîneraient dans la copie locale :
+        // ils ne seront pas republiés.
+        if (local.visiteurs && local.visiteurs.length) {
+          local.visiteurs = local.visiteurs.filter(function (v) { return v && v.nom && !tombeVisiteur(v.nom); });
         }
         // Historique TVA / salaires / paiements : ne jamais perdre des clés
         if (live.suivi) {
@@ -400,20 +412,42 @@
       return out;
     }).filter(function (v) { return v && v.nom; });
   };
+  // ===== Pierres tombales des VISITEURS (clé « v: » + nom, sans collision
+  // avec les clients « n: ») : une suppression de visiteur est publiée et ne
+  // peut plus être ressuscitée par la fusion des autres appareils.
+  window.cleTombeeVisiteur = function (nom) {
+    var n = String(nom || "");
+    if (!n) return false;
+    var ids = window.tombeSuppr ? window.tombeSuppr() : {};
+    return !!ids["v:" + n];
+  };
+
+  // Liste de visiteurs épurée des visiteurs supprimés (affichage + connexion)
+  window.filtrerVisiteursSuppr = function (liste) {
+    return (liste || []).filter(function (v) {
+      return v && v.nom && !(window.cleTombeeVisiteur && window.cleTombeeVisiteur(v.nom));
+    });
+  };
+
   // Absorbe les visiteurs publiés par un autre appareil (ajoutatif : ne
-  // modifie jamais un visiteur déjà présent localement).
+  // modifie jamais un visiteur déjà présent localement ; ne fait jamais
+  // revenir un visiteur supprimé).
   function absorberVisiteurs(publiees) {
     if (!publiees || !publiees.length) return;
     var loc = lireJson("agenda-2027-visiteurs", null);
     if (loc === null || loc.length === undefined) {
-      ecrireJson("agenda-2027-visiteurs", publiees.slice());
+      ecrireJson("agenda-2027-visiteurs", publiees.filter(function (v) {
+        return v && v.nom && !(window.cleTombeeVisiteur && window.cleTombeeVisiteur(v.nom));
+      }));
       return;
     }
     var noms = {};
     loc.forEach(function (v) { if (v && v.nom) noms[v.nom] = true; });
     var ajouts = 0;
     publiees.forEach(function (v) {
-      if (v && v.nom && !noms[v.nom]) { loc.push(v); noms[v.nom] = true; ajouts++; }
+      if (v && v.nom && !noms[v.nom] && !(window.cleTombeeVisiteur && window.cleTombeeVisiteur(v.nom))) {
+        loc.push(v); noms[v.nom] = true; ajouts++;
+      }
     });
     if (ajouts) ecrireJson("agenda-2027-visiteurs", loc);
   }

@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-17T17:28:00.304Z",
+  "dateMaj": "2026-12-17T17:34:47.436Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -81,7 +81,9 @@ window.AGENDA = {
     "op:op-1797409750286",
     "op:op-2027-01",
     "p-20270116",
-    "p-20270130"
+    "p-20270130",
+    "v:Apprcraft",
+    "n:Apprcraft"
   ],
   "visiteurs": [
     {
@@ -97,10 +99,6 @@ window.AGENDA = {
       "codeHash": "da48de9ee9b693654d98d63b9473f3cca61b7438eb2894159aa90e6069cec46a"
     },
     {
-      "nom": "Apprcraft",
-      "codeHash": "982c134973d97ce5456a399443d517c2bfbc0b6dc564f0d4145024afcd70a28e"
-    },
-    {
       "nom": "Appcraft",
       "codeHash": "8499ca21eabf40ae3dec35ac1f99c56a038423457a60c80adc5800cfd0ba34de"
     }
@@ -111,7 +109,7 @@ window.AGENDA = {
       "date": "2026-11-16",
       "dateFin": "2026-11-19",
       "facture": "F-2026111913",
-      "client": "Apprcraft",
+      "client": "Appcraft",
       "commentaire": "OP 59",
       "envoi": "2026-11-19",
       "paiement": "2026-12-04",
@@ -173,7 +171,7 @@ window.AGENDA = {
       "date": "2026-11-24",
       "dateFin": "2026-11-26",
       "facture": "F-2026112615",
-      "client": "Apprcraft",
+      "client": "Appcraft",
       "commentaire": "OP 14",
       "envoi": "2026-11-26",
       "paiement": "",
@@ -302,7 +300,7 @@ window.AGENDA = {
       "date": "2027-01-18",
       "dateFin": "2027-01-22",
       "facture": "",
-      "client": "Apprcraft",
+      "client": "Appcraft",
       "commentaire": "OP 06",
       "envoi": "",
       "paiement": "",
@@ -326,7 +324,7 @@ window.AGENDA = {
   "prestations": [
     {
       "id": "pr-1797027449998",
-      "client": "Apprcraft",
+      "client": "Appcraft",
       "nom": "Forfait interactivité journée",
       "prix": "400"
     },
@@ -392,7 +390,7 @@ window.AGENDA = {
     },
     {
       "id": "pr-1797085650660",
-      "client": "Apprcraft",
+      "client": "Appcraft",
       "nom": "Forfait Préparation OP",
       "prix": "200"
     },
@@ -437,7 +435,7 @@ window.AGENDA = {
       "telephone": ""
     },
     {
-      "nom": "Apprcraft",
+      "nom": "Appcraft",
       "societe": "",
       "ville": "",
       "lieu": "",
@@ -547,7 +545,7 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "Apprcraft",
+      "client": "Appcraft",
       "description": ""
     },
     {
@@ -558,7 +556,7 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "Apprcraft",
+      "client": "Appcraft",
       "description": ""
     },
     {
@@ -569,7 +567,7 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "Apprcraft",
+      "client": "Appcraft",
       "description": ""
     },
     {

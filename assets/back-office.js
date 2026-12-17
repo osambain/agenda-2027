@@ -69,13 +69,17 @@
   function visiteursCourants() {
     var loc = lireJson(CLE_VISITEURS, null);
     var pub = ((window.AGENDA && window.AGENDA.visiteurs) || []);
-    if (!loc || loc.length === undefined) return pub.slice();
-    // Les visiteurs publiés depuis un autre appareil apparaissent aussi ici,
-    // sans écraser les modifications locales en attente de publication.
-    var noms = {};
-    loc.forEach(function (v) { if (v && v.nom) noms[v.nom] = true; });
-    pub.forEach(function (v) { if (v && v.nom && !noms[v.nom]) loc.push(v); });
-    return loc;
+    var liste = (!loc || loc.length === undefined) ? pub.slice() : (function () {
+      // Les visiteurs publiés depuis un autre appareil apparaissent aussi ici,
+      // sans écraser les modifications locales en attente de publication.
+      var copie = loc.slice();
+      var noms = {};
+      copie.forEach(function (v) { if (v && v.nom) noms[v.nom] = true; });
+      pub.forEach(function (v) { if (v && v.nom && !noms[v.nom]) copie.push(v); });
+      return copie;
+    })();
+    // Un visiteur supprimé (pierre tombale « v: ») n'apparaît plus nulle part
+    return (window.filtrerVisiteursSuppr ? window.filtrerVisiteursSuppr(liste) : liste);
   }
 
   function sauverVisiteurs(liste) {
@@ -227,6 +231,8 @@
         liste.push({ nom: nom, code: code });
       }
       sauverVisiteurs(liste);
+      // Le nom redevient utilisable si un visiteur du même nom avait été supprimé
+      if (window.retirerSupprime) { try { window.retirerSupprime("v:" + nom); } catch (eR) { /* ignore */ } }
       viderFormulaireVisiteur();
       alert(enModification
         ? "Visiteur modifié. Pensez à « Publier sur GitHub » pour l'appliquer aux visiteurs."
@@ -245,6 +251,8 @@
         if (!confirm("Supprimer l'accès de « " + v.nom + " » ?\n\nCe visiteur ne pourra plus ouvrir le planning après publication.")) return;
         liste.splice(index, 1);
         sauverVisiteurs(liste);
+        // La suppression est publiée : aucun appareil ne fera revenir ce visiteur
+        if (window.marquerSupprime) { try { window.marquerSupprime("v:" + v.nom); } catch (eS) { /* ignore */ } }
       } else {
         document.getElementById("visiteur-index").value = String(index);
         document.getElementById("bo-nom").value = v.nom;

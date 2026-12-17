@@ -139,6 +139,9 @@
     var liste = (window.visiteursFusionnes
       ? window.visiteursFusionnes(locaux, publiees)
       : ((locaux && locaux.length !== undefined) ? locaux : publiees.slice()));
+    // Un visiteur supprimé (pierre tombale « v: ») n'apparaît plus et ne peut
+    // plus se connecter, même si une copie locale traîne sur l'appareil
+    if (window.filtrerVisiteursSuppr) liste = window.filtrerVisiteursSuppr(liste);
     // Codes toujours sous forme d'empreinte — jamais en clair
     return (window.visiteursNormalises ? window.visiteursNormalises(liste) : liste);
   }
