@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-17T15:16:41.750Z",
+  "dateMaj": "2026-12-17T17:17:24.439Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -95,6 +95,10 @@ window.AGENDA = {
     {
       "nom": "Quizzbox",
       "codeHash": "da48de9ee9b693654d98d63b9473f3cca61b7438eb2894159aa90e6069cec46a"
+    },
+    {
+      "nom": "Appcraft",
+      "codeHash": "8499ca21eabf40ae3dec35ac1f99c56a038423457a60c80adc5800cfd0ba34de"
     }
   ],
   "ops": [
