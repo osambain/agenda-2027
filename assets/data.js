@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-17T17:55:11.166Z",
+  "dateMaj": "2026-12-17T18:31:01.504Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -101,6 +101,10 @@ window.AGENDA = {
     {
       "nom": "Appcraft",
       "codeHash": "3f0daf9d9708efbdf92098898a07b07e6af79f44a016e49874ddac6aba50264e"
+    },
+    {
+      "nom": "Bewi",
+      "codeHash": "96b014868a950dfd76a006631370c7f85d4799c4a66c1629635d3defa09566b1"
     }
   ],
   "ops": [
@@ -513,6 +517,17 @@ window.AGENDA = {
       "lieu": "",
       "categorie": "option",
       "client": "Bewi",
+      "description": ""
+    },
+    {
+      "id": "local-1797532256012",
+      "date": "2027-01-30",
+      "dateFin": "2027-01-30",
+      "heure": "",
+      "titre": "Perso",
+      "lieu": "",
+      "categorie": "perso",
+      "client": "",
       "description": ""
     },
     {
