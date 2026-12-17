@@ -215,7 +215,9 @@ body:not(.admin-mode) .aide { display: none; }
 /* ---------- Planning annuel type tableur ---------- */
 .planner {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  /* Colonnes plus larges sur PC : les textes des cases ne sont plus coupés.
+     Si l'écran est trop étroit, une barre de défilement horizontale apparaît. */
+  grid-template-columns: repeat(6, minmax(205px, 1fr));
   gap: 8px;
   padding: 0.15rem 0 0.75rem;
   overflow-x: auto;
@@ -360,6 +362,11 @@ h3.clic:hover { filter: brightness(1.15); }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Sur PC : le texte peut passer sur plusieurs lignes pour rester lisible en entier */
+@media (min-width: 1001px) {
+  .jour-ligne .txt { white-space: normal; }
+  .jour-ligne { min-height: 1.7em; }
+}
 .jour-ligne.weekend {
   background: #f1f5f9;
 }
@@ -389,7 +396,7 @@ h3.clic:hover { filter: brightness(1.15); }
 
 @media (max-width: 1000px) {
   .planner {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
   }
 }
 
