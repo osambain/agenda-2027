@@ -62,7 +62,8 @@
           <div class="champ-ligne">
             <div class="champ">
               <label for="bo-nom">Nom de famille (login) *</label>
-              <input type="text" id="bo-nom" maxlength="60" required placeholder="ex. Dupont">
+              <input type="text" id="bo-nom" maxlength="60" required placeholder="ex. Dupont ou choisir un client" list="liste-clients">
+              <datalist id="liste-clients"></datalist>
             </div>
             <div class="champ">
               <label for="bo-code">Code (mot de passe) *</label>
@@ -78,7 +79,7 @@
         <div style="overflow-x:auto;">
         <table class="table-evenements">
           <thead>
-            <tr><th>Nom</th><th>Code d'accès</th><th>Actions</th></tr>
+            <tr><th>Nom</th><th>Code d'accès</th><th>Lien client</th><th>Actions</th></tr>
           </thead>
           <tbody id="tbody-visiteurs"></tbody>
         </table>
@@ -119,6 +120,6 @@
   <script src="assets/securite.js?v=1"></script>
   <script src="assets/nav.js?v=14"></script>
   <script src="assets/auto-publie.js?v=11"></script>
-  <script src="assets/back-office.js?v=9"></script>
+  <script src="assets/back-office.js?v=10"></script>
 </body>
 </html>

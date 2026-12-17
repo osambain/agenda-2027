@@ -575,8 +575,20 @@
     var clients = getClients().slice().sort(function (a, b) {
       return String(a.nom || "").localeCompare(String(b.nom || ""));
     });
+    // Le client ne voit son nom sur le planning que si son compte visiteur
+    // porte exactement le même nom : on l'indique dans le menu.
+    var comptes = {};
+    getVisiteurs().forEach(function (v) {
+      if (v && v.nom) comptes[String(v.nom).toLowerCase()] = true;
+    });
     select.innerHTML = '<option value="">— Client —</option>' + clients.map(function (c) {
-      return '<option value="' + escapeHtml(c.nom || "") + '">' + escapeHtml(c.nom || "") + '</option>';
+      var nom = c.nom || "";
+      var lie = comptes[nom.toLowerCase()];
+      var etiquette = nom + (lie ? " — compte lié ✓" : " — aucun compte visiteur ⚠");
+      return '<option value="' + escapeHtml(nom) + '" title="' + escapeHtml(lie
+        ? "Le visiteur « " + nom + " » verra son nom sur les options et OP qui le concernent"
+        : "Aucun compte visiteur ne porte ce nom : créez-le sur la page MDP pour que « " + nom + " » voie son nom sur le planning") + '">' +
+        escapeHtml(etiquette) + '</option>';
     }).join("");
   }
 

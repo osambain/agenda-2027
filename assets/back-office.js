@@ -86,18 +86,53 @@
     rendreConsultations();
   }
 
+  // ===== Lien client <-> compte visiteur =====
+  // Le planning n'affiche le nom du client (options et OP) que si le nom du
+  // visiteur correspond exactement au nom du client. On aide donc a ne pas
+  // faire d'erreur : liste des clients proposée à la saisie, colonne
+  // « Lien client » dans le tableau, avertissement à l'enregistrement.
+  function clientsConnus() {
+    var noms = {};
+    (((window.AGENDA && (window.AGENDA.clients || window.AGENDA.societes)) || [])).forEach(function (c) {
+      if (c && c.nom) noms[String(c.nom)] = true;
+    });
+    lireJson("agenda-2027-societes", []).forEach(function (c) {
+      if (c && c.nom) noms[String(c.nom)] = true;
+    });
+    return Object.keys(noms).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  function estNomClient(nom) {
+    var n = String(nom || "").trim().toLowerCase();
+    if (!n) return false;
+    return clientsConnus().some(function (c) { return c.toLowerCase() === n; });
+  }
+
+  function remplirDatalistClients() {
+    var dl = document.getElementById("liste-clients");
+    if (!dl) return;
+    dl.innerHTML = clientsConnus().map(function (nom) {
+      return '<option value="' + escapeHtml(nom) + '"></option>';
+    }).join("");
+  }
+
   function rendreTableVisiteurs() {
     var tbody = document.getElementById("tbody-visiteurs");
     if (!tbody) return;
+    remplirDatalistClients();
     var liste = visiteursCourants();
     if (!liste.length) {
-      tbody.innerHTML = '<tr><td colspan="3" class="vide">Aucun visiteur personnalisé pour le moment.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="vide">Aucun visiteur personnalisé pour le moment.</td></tr>';
       return;
     }
     tbody.innerHTML = liste.map(function (v, i) {
+      var lien = estNomClient(v.nom)
+        ? '<td title="Ce visiteur voit son nom de client sur le planning">✓ client</td>'
+        : '<td title="Aucun client ne porte ce nom : ce visiteur ne verra jamais de nom de client sur le planning">—</td>';
       return '<tr>' +
         '<td>' + escapeHtml(v.nom) + '</td>' +
         '<td><code>' + escapeHtml(v.code) + '</code></td>' +
+        lien +
         '<td class="ligne-actions">' +
           '<button type="button" class="btn-mini" data-action="modifier" data-index="' + i + '">Modifier</button> ' +
           '<button type="button" class="btn-mini btn-danger" data-action="supprimer" data-index="' + i + '">Supprimer</button>' +
@@ -179,6 +214,12 @@
           return;
         }
       }
+
+      // Lien client : on prévient si le nom ne correspond à aucun client
+      if (!estNomClient(nom) && !confirm(
+        "« " + nom + " » ne correspond à aucun client de la page Prestations.\n\n" +
+        "Ce visiteur ne verra jamais de nom de client sur le planning (options et OP).\n\n" +
+        "OK = créer quand même (par ex. un assistant) · Annuler = corriger le nom")) return;
 
       if (enModification && liste[index]) {
         liste[index] = { nom: nom, code: code };
