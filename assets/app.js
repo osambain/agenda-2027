@@ -374,6 +374,7 @@
     (opsTriees ? opsTriees() : []).forEach(function (op) { if (op && op.id) opsParId["op:" + op.id] = op; });
     evenementsFusionnes().forEach(function (ev) {
       if (!ev || !ev.date) return;
+      if (ev.categorie === "perso") return; // événements personnels : jamais exportés
       var fin = ev.dateFin || ev.date;
       if (partirDuJour && fin < isoJour) return; // passé : ignoré
       var estOp = !!(ev.id && String(ev.id).indexOf("op:") === 0);
