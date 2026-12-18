@@ -1,45 +1,14 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE BACK OFFICE
 // =====================================================================
 
 window.AGENDA = {
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
-  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-18T07:42:58.701Z",
+  "dateMaj": "2026-12-18T10:19:32.752Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -57,6 +26,10 @@ window.AGENDA = {
   },
   "visiteurs": [
     {
+      "nom": "Appcraft",
+      "codeHash": "e32225ceb35c7488fd3a7c3242caf5f41db2070ac3c54eaad6ec8287b77c8012"
+    },
+    {
       "nom": "Olivier",
       "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
     },
@@ -67,10 +40,6 @@ window.AGENDA = {
     {
       "nom": "Quizzbox",
       "codeHash": "da48de9ee9b693654d98d63b9473f3cca61b7438eb2894159aa90e6069cec46a"
-    },
-    {
-      "nom": "Appcraft",
-      "codeHash": "3f0daf9d9708efbdf92098898a07b07e6af79f44a016e49874ddac6aba50264e"
     },
     {
       "nom": "Bewi",
@@ -435,6 +404,37 @@ window.AGENDA = {
       "telephone": "+33 6 33 81 33 83"
     }
   ],
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "suppr": [
     "local-1796546642857",
     "local-1796546675331",
@@ -505,6 +505,7 @@ window.AGENDA = {
       "titre": "Perso",
       "lieu": "",
       "categorie": "perso",
+      "client": "",
       "description": ""
     },
     {
@@ -515,6 +516,7 @@ window.AGENDA = {
       "titre": "Option 13",
       "lieu": "",
       "categorie": "option",
+      "client": "",
       "description": ""
     },
     {
@@ -525,6 +527,7 @@ window.AGENDA = {
       "titre": "Perso",
       "lieu": "",
       "categorie": "perso",
+      "client": "",
       "description": ""
     },
     {
@@ -535,6 +538,7 @@ window.AGENDA = {
       "titre": "Option 75",
       "lieu": "",
       "categorie": "option",
+      "client": "",
       "description": ""
     },
     {
@@ -545,6 +549,7 @@ window.AGENDA = {
       "titre": "Option 01",
       "lieu": "",
       "categorie": "option",
+      "client": "",
       "description": ""
     },
     {
@@ -555,6 +560,7 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
+      "client": "",
       "description": ""
     },
     {
@@ -565,6 +571,7 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
+      "client": "",
       "description": ""
     },
     {
@@ -575,6 +582,7 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
+      "client": "",
       "description": ""
     },
     {
@@ -585,6 +593,7 @@ window.AGENDA = {
       "titre": "Option 38",
       "lieu": "",
       "categorie": "option",
+      "client": "",
       "description": ""
     }
   ],
