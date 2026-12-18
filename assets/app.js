@@ -369,6 +369,9 @@
     var nombre = 0;
     var opsExportees = [];
     var dejaExportees = icsOpsDejaExportees();
+    // Fiches OP complètes : pour ajouter ville, lieu et société aux OP confirmées
+    var opsParId = {};
+    (opsTriees ? opsTriees() : []).forEach(function (op) { if (op && op.id) opsParId["op:" + op.id] = op; });
     evenementsFusionnes().forEach(function (ev) {
       if (!ev || !ev.date) return;
       var fin = ev.dateFin || ev.date;
@@ -376,15 +379,28 @@
       var estOp = !!(ev.id && String(ev.id).indexOf("op:") === 0);
       var idOp = estOp ? String(ev.id).slice(3) : "";
       if (partirDuJour && estOp && dejaExportees.indexOf(idOp) >= 0) return; // OP déjà exportée une fois
+      var opObj = estOp ? (opsParId[ev.id] || null) : null;
+      var autorise = !ev.client || voitClient(ev); // même règle de visibilité que le planning
       nombre++;
       lignes.push("BEGIN:VEVENT");
       lignes.push("UID:" + icsEchappe(ev.id || "ev-" + ev.date + "-" + nombre) + "@agenda-2027");
       lignes.push("DTSTAMP:" + horodatage);
       lignes.push("DTSTART;VALUE=DATE:" + icsDate(ev.date));
       lignes.push("DTEND;VALUE=DATE:" + (ev.dateFin ? icsAjouteJour(ev.dateFin) : icsAjouteJour(ev.date)));
-      lignes.push("SUMMARY:" + icsEchappe(ev.titre));
-      if (ev.lieu) lignes.push("LOCATION:" + icsEchappe(ev.lieu));
-      if (ev.description) lignes.push("DESCRIPTION:" + icsEchappe(ev.description));
+      // Options : le client apparaît dans le titre, comme sur le planning
+      lignes.push("SUMMARY:" + icsEchappe((ev.categorie === "option" && ev.client && autorise) ? "[" + ev.client + "] " + ev.titre : ev.titre));
+      // OP confirmées : lieu + ville dans le lieu du rendez-vous
+      var lieuTxt = "";
+      if (opObj) lieuTxt = (opObj.lieu || "") + (opObj.lieu && opObj.ville ? " - " : "") + (opObj.ville || "");
+      else if (ev.lieu) lieuTxt = ev.lieu;
+      if (lieuTxt) lignes.push("LOCATION:" + icsEchappe(lieuTxt));
+      // OP confirmées : société et client en description
+      var desc = ev.description || "";
+      if (opObj && autorise) {
+        if (opObj.societe) desc = (desc ? desc + "\n" : "") + "Société : " + opObj.societe;
+        if (opObj.client && opObj.client !== opObj.societe) desc = (desc ? desc + "\n" : "") + "Client : " + opObj.client;
+      }
+      if (desc) lignes.push("DESCRIPTION:" + icsEchappe(desc));
       lignes.push("END:VEVENT");
       if (estOp) opsExportees.push(idOp);
     });
