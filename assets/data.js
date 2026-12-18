@@ -516,7 +516,7 @@ window.AGENDA = {
       "titre": "Option 13",
       "lieu": "",
       "categorie": "option",
-      "client": "",
+      "client": "Bewi",
       "description": ""
     },
     {
@@ -538,7 +538,7 @@ window.AGENDA = {
       "titre": "Option 75",
       "lieu": "",
       "categorie": "option",
-      "client": "",
+      "client": "Netkin",
       "description": ""
     },
     {
@@ -549,7 +549,7 @@ window.AGENDA = {
       "titre": "Option 01",
       "lieu": "",
       "categorie": "option",
-      "client": "",
+      "client": "Quizzbox",
       "description": ""
     },
     {
@@ -560,7 +560,7 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "",
+      "client": "Appcraft",
       "description": ""
     },
     {
@@ -571,7 +571,7 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "",
+      "client": "Appcraft",
       "description": ""
     },
     {
@@ -582,7 +582,7 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "",
+      "client": "Appcraft",
       "description": ""
     },
     {
@@ -593,7 +593,7 @@ window.AGENDA = {
       "titre": "Option 38",
       "lieu": "",
       "categorie": "option",
-      "client": "",
+      "client": "Quizzbox",
       "description": ""
     }
   ],

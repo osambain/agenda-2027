@@ -801,7 +801,7 @@
         return {
           id: ev.id, date: ev.date, dateFin: ev.dateFin || "",
           heure: ev.heure || "", titre: ev.titre, lieu: ev.lieu || "",
-          categorie: ev.categorie, description: ev.description || ""
+          categorie: ev.categorie, client: ev.client || "", description: ev.description || ""
         };
       })
     };
