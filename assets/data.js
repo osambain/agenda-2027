@@ -1,14 +1,45 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE PLANNING
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-17T18:31:01.504Z",
+  "dateMaj": "2026-12-18T07:42:58.701Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -24,67 +55,6 @@ window.AGENDA = {
       "couleur": "#2563eb"
     }
   },
-  "suppr": [
-    "local-1796546642857",
-    "local-1796546675331",
-    "local-1796546694606",
-    "local-1796546709133",
-    "local-1796548062383",
-    "local-1796551175804",
-    "local-1796553893942",
-    "local-1796650054033",
-    "local-1796725575410",
-    "local-1796727107062",
-    "local-1796840069286",
-    "local-1796861344474",
-    "local-1796890751218",
-    "local-1796891700268",
-    "local-1797018370217",
-    "local-1797024097088",
-    "local-1797024117718",
-    "local-1797026513234",
-    "local-1797106120604",
-    "local-1797262773867",
-    "local-1797348380867",
-    "local-1797354087320",
-    "local-1797355756259",
-    "local-1797357072259",
-    "local-1797358906081",
-    "local-1797360516683",
-    "n:Apprcraft",
-    "o38-20271120",
-    "o59-20270315",
-    "o59-20270607",
-    "o59-20271115",
-    "o6-20270118",
-    "op-1797409750286",
-    "op:op-1796400237357",
-    "op:op-1796400666374",
-    "op:op-1796401093241",
-    "op:op-1796401217351",
-    "op:op-1796401498562",
-    "op:op-1796493583799",
-    "op:op-1796494398490",
-    "op:op-1796547541588",
-    "op:op-1796642932266",
-    "op:op-1796649903720",
-    "op:op-1796650297045",
-    "op:op-1796650345563",
-    "op:op-1796837953464",
-    "op:op-1796890140048",
-    "op:op-1796891572778",
-    "op:op-1796892851557",
-    "op:op-1796893034403",
-    "op:op-1797025671606",
-    "op:op-1797026673505",
-    "op:op-1797026710554",
-    "op:op-1797106195278",
-    "op:op-1797409750286",
-    "op:op-2027-01",
-    "p-20270116",
-    "p-20270130",
-    "v:Apprcraft"
-  ],
   "visiteurs": [
     {
       "nom": "Olivier",
@@ -465,36 +435,66 @@ window.AGENDA = {
       "telephone": "+33 6 33 81 33 83"
     }
   ],
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
+  "suppr": [
+    "local-1796546642857",
+    "local-1796546675331",
+    "local-1796546694606",
+    "local-1796546709133",
+    "local-1796548062383",
+    "local-1796551175804",
+    "local-1796553893942",
+    "local-1796650054033",
+    "local-1796725575410",
+    "local-1796727107062",
+    "local-1796840069286",
+    "local-1796861344474",
+    "local-1796890751218",
+    "local-1796891700268",
+    "local-1797018370217",
+    "local-1797024097088",
+    "local-1797024117718",
+    "local-1797026513234",
+    "local-1797106120604",
+    "local-1797262773867",
+    "local-1797348380867",
+    "local-1797354087320",
+    "local-1797355756259",
+    "local-1797357072259",
+    "local-1797358906081",
+    "local-1797360516683",
+    "n:Apprcraft",
+    "o38-20271120",
+    "o59-20270315",
+    "o59-20270607",
+    "o59-20271115",
+    "o6-20270118",
+    "op-1797409750286",
+    "op:op-1796400237357",
+    "op:op-1796400666374",
+    "op:op-1796401093241",
+    "op:op-1796401217351",
+    "op:op-1796401498562",
+    "op:op-1796493583799",
+    "op:op-1796494398490",
+    "op:op-1796547541588",
+    "op:op-1796642932266",
+    "op:op-1796649903720",
+    "op:op-1796650297045",
+    "op:op-1796650345563",
+    "op:op-1796837953464",
+    "op:op-1796890140048",
+    "op:op-1796891572778",
+    "op:op-1796892851557",
+    "op:op-1796893034403",
+    "op:op-1797025671606",
+    "op:op-1797026673505",
+    "op:op-1797026710554",
+    "op:op-1797106195278",
+    "op:op-1797409750286",
+    "op:op-2027-01",
+    "p-20270116",
+    "p-20270130",
+    "v:Apprcraft"
   ],
   "evenements": [
     {
@@ -505,7 +505,6 @@ window.AGENDA = {
       "titre": "Perso",
       "lieu": "",
       "categorie": "perso",
-      "client": "",
       "description": ""
     },
     {
@@ -516,7 +515,6 @@ window.AGENDA = {
       "titre": "Option 13",
       "lieu": "",
       "categorie": "option",
-      "client": "Bewi",
       "description": ""
     },
     {
@@ -527,7 +525,6 @@ window.AGENDA = {
       "titre": "Perso",
       "lieu": "",
       "categorie": "perso",
-      "client": "",
       "description": ""
     },
     {
@@ -538,7 +535,6 @@ window.AGENDA = {
       "titre": "Option 75",
       "lieu": "",
       "categorie": "option",
-      "client": "Netkin",
       "description": ""
     },
     {
@@ -549,7 +545,6 @@ window.AGENDA = {
       "titre": "Option 01",
       "lieu": "",
       "categorie": "option",
-      "client": "Quizzbox",
       "description": ""
     },
     {
@@ -560,7 +555,6 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "Appcraft",
       "description": ""
     },
     {
@@ -571,7 +565,6 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "Appcraft",
       "description": ""
     },
     {
@@ -582,7 +575,6 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "Appcraft",
       "description": ""
     },
     {
@@ -593,7 +585,6 @@ window.AGENDA = {
       "titre": "Option 38",
       "lieu": "",
       "categorie": "option",
-      "client": "Quizzbox",
       "description": ""
     }
   ],
