@@ -33,6 +33,35 @@ header.site h1 {
   letter-spacing: 0.5px;
   line-height: 1.2;
 }
+/* Sélecteur d'année du planning (‹ 2027 ›) */
+.selecteur-annee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0.35rem auto 0;
+  user-select: none;
+}
+.selecteur-annee button {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.selecteur-annee button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.3); }
+.selecteur-annee button:disabled { opacity: 0.35; cursor: default; }
+.selecteur-annee span {
+  font-size: 1.15rem;
+  font-weight: 700;
+  min-width: 4.2ch;
+  text-align: center;
+}
 header.site .sous-titre {
   margin: 0;
   opacity: 0.85;

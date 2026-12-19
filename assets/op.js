@@ -303,14 +303,17 @@
     return parseInt(String(op.date || "").slice(0, 4), 10) || 0;
   }
 
-  // Renvoie { id -> numéro } : OP de l'année de l'agenda numérotées 1..n par date ;
-  // OP des autres années : numéro saisi (op.num), sinon null (champ à compléter)
+  // Renvoie { id -> numéro } : chaque année est numérotée 1..n par date, de
+  // façon autonome — le passage à 2028, 2029… renumérote automatiquement la
+  // nouvelle année à partir de 1 sans toucher aux numéros des années passées.
+  // Un numéro saisi à la main (op.num) est toujours respecté pour les années
+  // autres que celle de l'agenda.
   function numerosOps(ops) {
     var res = {}, compteurs = {};
     opsTrieesDepuis(ops).forEach(function (op) {
       var an = anneeOp(op);
-      if (an && an !== anneeAgenda()) {
-        res[op.id] = (op.num != null && op.num !== "") ? Number(op.num) : null;
+      if (an && an !== anneeAgenda() && op.num != null && op.num !== "") {
+        res[op.id] = Number(op.num);
       } else {
         compteurs[an] = (compteurs[an] || 0) + 1;
         res[op.id] = compteurs[an];

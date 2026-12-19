@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agenda 2027</title>
-  <meta name="description" content="Planning annuel 2027 : les 12 mois de l'année avec tous les événements.">
+  <title>Agenda</title>
+  <meta name="description" content="Planning annuel : les 12 mois de l'année avec tous les événements, de 2027 à 2031.">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=32">
+  <link rel="stylesheet" href="assets/styles.css?v=33">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -22,11 +22,16 @@
   </div>
 
   <header class="site">
-    <h1 id="titre-page">Agenda 2027</h1>
+    <h1 id="titre-page">Agenda</h1>
+    <div class="selecteur-annee" id="selecteur-annee" hidden>
+      <button type="button" id="btn-annee-prec" title="Année précédente">‹</button>
+      <span id="annee-affichee">2027</span>
+      <button type="button" id="btn-annee-suiv" title="Année suivante">›</button>
+    </div>
     <p class="infos-connexion">
       <span id="nom-visiteur" hidden></span>
       <span id="derniere-maj" hidden></span>
-      <span>Agenda 2027 — accès réservé ·</span>
+      <span>Agenda — accès réservé ·</span>
       <a href="#" id="lien-deconnexion">Se déconnecter</a>
     </p>
     <button type="button" id="btn-ics" class="btn btn-secondaire btn-maj" title="Exporter l'agenda à venir vers le calendrier du téléphone (les OP déjà exportées sont exclues)">📅 Calendrier</button>
@@ -44,6 +49,6 @@
   <script src="assets/securite.js?v=1"></script>
   <script src="assets/nav.js?v=14"></script>
   <script src="assets/auto-publie.js?v=12"></script>
-  <script src="assets/app.js?v=27"></script>
+  <script src="assets/app.js?v=28"></script>
 </body>
 </html>

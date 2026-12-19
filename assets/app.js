@@ -32,25 +32,61 @@
     return null;
   }
 
-  /* Jours fériés métropolitains 2026 (fin d'année) et 2027 */
-  var JOURS_FERIES = {
-    "2026-11-01": "Toussaint",
-    "2026-11-11": "Armistice 1918",
-    "2026-12-25": "Noël",
-    "2027-01-01": "Jour de l'an",
-    "2027-03-29": "Lundi de Pâques",
-    "2027-05-01": "Fête du Travail",
-    "2027-05-06": "Ascension",
-    "2027-05-08": "Victoire 1945",
-    "2027-05-17": "Lundi de Pentecôte",
-    "2027-07-14": "Fête nationale",
-    "2027-08-15": "Assomption",
-    "2027-11-11": "Armistice 1918",
-    "2027-12-25": "Noël"
+  /* Jours fériés métropolitains — calculés pour n'importe quelle année
+     (dates fixes + Pâques calculé par l'algorithme de Butcher).
+     Valable pour 2027 et toutes les années suivantes, sans saisie manuelle. */
+  var FERIES_FIXES = {
+    "01-01": "Jour de l'an",
+    "05-01": "Fête du Travail",
+    "05-08": "Victoire 1945",
+    "07-14": "Fête nationale",
+    "08-15": "Assomption",
+    "11-01": "Toussaint",
+    "11-11": "Armistice 1918",
+    "12-25": "Noël"
   };
+  var FERIES_PAR_AN = {}; // mémoire { année -> { "MM-JJ": nom } }
+
+  function paques(annee) {
+    // Algorithme de Butcher (valable pour le calendrier grégorien)
+    var a = annee % 19, b = Math.floor(annee / 100), c = annee % 100;
+    var d = Math.floor(b / 4), e = b % 4;
+    var f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    var h = (19 * a + b - d - g + 15) % 30;
+    var i = Math.floor(c / 4), k = c % 4;
+    var l = (32 + 2 * e + 2 * i - h - k) % 7;
+    var m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var mois = Math.floor((h + l - 7 * m + 114) / 31);
+    var jour = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(annee, mois - 1, jour);
+  }
+
+  function isoDe(an, mo, jo) {
+    return an + "-" + (mo < 10 ? "0" + mo : mo) + "-" + (jo < 10 ? "0" + jo : jo);
+  }
+
+  function feriesDeLAnnee(annee) {
+    if (FERIES_PAR_AN[annee]) return FERIES_PAR_AN[annee];
+    var res = {};
+    Object.keys(FERIES_FIXES).forEach(function (mmjj) {
+      res[annee + "-" + mmjj] = FERIES_FIXES[mmjj];
+    });
+    var p = paques(annee);
+    function ajouter(decalage, nom) {
+      var d = new Date(p.getFullYear(), p.getMonth(), p.getDate() + decalage);
+      res[isoDe(d.getFullYear(), d.getMonth() + 1, d.getDate())] = nom;
+    }
+    ajouter(1, "Lundi de Pâques");
+    ajouter(39, "Ascension");
+    ajouter(50, "Lundi de Pentecôte");
+    FERIES_PAR_AN[annee] = res;
+    return res;
+  }
 
   function feriesPour(iso) {
-    return JOURS_FERIES[iso] || null;
+    var an = parseInt(String(iso || "").slice(0, 4), 10);
+    if (!an) return null;
+    return feriesDeLAnnee(an)[iso] || null;
   }
 
   var COULEURS_MOIS = [
@@ -424,6 +460,34 @@
     if (partirDuJour) icsMemoriserOps(opsExportees); // mémorise après un export réussi
   }
 
+  /* ---------- Sélecteur d'année (2027 -> 2031) ----------
+     Le planning affiche l'année de l'agenda par défaut ; les boutons ‹ ›
+     permettent de parcourir les années suivantes. Les événements, OP,
+     fériés et vacances s'affichent automatiquement selon leurs dates. */
+  var ANNEE_MIN = 2027, ANNEE_MAX = 2031;
+  var anneeAffichee = 0;
+  function anneeRendue() {
+    if (!anneeAffichee) anneeAffichee = Number((window.AGENDA && window.AGENDA.annee) || 2027) || 2027;
+    return anneeAffichee;
+  }
+  function changerAnnee(a) {
+    a = Number(a) || 0;
+    if (a < ANNEE_MIN) a = ANNEE_MIN;
+    if (a > ANNEE_MAX) a = ANNEE_MAX;
+    if (a === anneeRendue()) return;
+    anneeAffichee = a;
+    renderAnnee();
+  }
+  function installerSelecteurAnnee() {
+    var sel = document.getElementById("selecteur-annee");
+    if (!sel) return;
+    sel.hidden = false;
+    sel.addEventListener("click", function (e) {
+      if (e.target.closest("#btn-annee-prec")) changerAnnee(anneeRendue() - 1);
+      else if (e.target.closest("#btn-annee-suiv")) changerAnnee(anneeRendue() + 1);
+    });
+  }
+
   var masquesRuntime = null;
 
   function initMasques() {
@@ -463,11 +527,18 @@
     var conteneur = document.getElementById("planner");
     if (!conteneur || !data) return;
 
+    var annee = anneeRendue();
     var titreEl = document.getElementById("titre-page");
-    if (titreEl) titreEl.textContent = data.titre;
-    document.title = data.titre;
+    if (titreEl) titreEl.textContent = "Agenda " + annee;
+    document.title = "Agenda " + annee;
     var anneeEl = document.getElementById("annee-entete");
-    if (anneeEl) anneeEl.textContent = data.annee;
+    if (anneeEl) anneeEl.textContent = annee;
+    var anneeAff = document.getElementById("annee-affichee");
+    if (anneeAff) anneeAff.textContent = annee;
+    var btnP = document.getElementById("btn-annee-prec");
+    if (btnP) btnP.disabled = annee <= ANNEE_MIN;
+    var btnS = document.getElementById("btn-annee-suiv");
+    if (btnS) btnS.disabled = annee >= ANNEE_MAX;
 
     var parDate = {};
     evenementsFusionnes().forEach(function (ev) {
@@ -481,12 +552,12 @@
     // Novembre et décembre de l'année précédente : masqués par défaut, le
     // responsable peut les afficher (bouton sous le planning) pour vérifier
     // les OP facturées/payées sur l'année suivante (ex. facture 2026 payée en 2027)
-    var anneePrec = (Number(data.annee) || 2027) - 1;
+    var anneePrec = annee - 1;
     var listeMois = [];
     if (moisPrecVisibles()) {
       listeMois.push({ an: anneePrec, m: 11, hors: true }, { an: anneePrec, m: 12, hors: true });
     }
-    for (var mm = 1; mm <= 12; mm++) listeMois.push({ an: data.annee, m: mm });
+    for (var mm = 1; mm <= 12; mm++) listeMois.push({ an: annee, m: mm });
     for (var im = 0; im < listeMois.length; im++) {
       var it = listeMois[im];
       var m = it.m;
@@ -585,8 +656,9 @@
         MOIS[m - 1] + ' ✕</button>';
     }).join("");
     var etiquette = (masquesRuntime || []).length ? '<span class="etiquette">Mois masqués (cliquer pour réafficher) :</span>' : '';
+    var anneePrecTxt = anneeRendue() - 1;
     var btnPrec = '<button type="button" class="btn-secondaire btn-mini" id="btn-mois-prec">' +
-      (moisPrecVisibles() ? 'Masquer nov.–déc. 2026' : 'Afficher nov.–déc. 2026') + '</button>';
+      (moisPrecVisibles() ? 'Masquer nov.–déc. ' + anneePrecTxt : 'Afficher nov.–déc. ' + anneePrecTxt) + '</button>';
     panneau.innerHTML = etiquette + boutons + (boutons ? ' ' : '') + btnPrec;
     panneau.hidden = false;
   }
@@ -1292,6 +1364,7 @@ return passe.then(function (contenuFinal) {
 
   function demarrerApplication() {
     initMasques();
+    installerSelecteurAnnee(); // visiteurs comme responsable
     renderAnnee();
     installerClicsPlanner();
     appliquerModeAdmin();
