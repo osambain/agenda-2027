@@ -647,11 +647,21 @@
   //  - charges pro mensuelles (récurrence « Mois »)
   //  - charges pro ponctuelles dont la récurrence est ce mois (ex. « Décembre »)
   //  - charges « Année » (ponctuelles sans mois) réparties sur 12 (prix ÷ 12 par mois)
-  function chargesDuMois(m) {
+  // Année d'une date ISO (0 si absente)
+  function anneeDe(iso) {
+    return parseInt(String(iso || "").slice(0, 4), 10) || 0;
+  }
+
+  // an optionnel : filtre les achats sur cette année (défaut = année affichée).
+  // Seuls les achats DATÉS entrent dans un mois précis.
+  function chargesDuMois(m, an) {
+    var anF = (an != null) ? an : anneeAffichee();
     var total = 0;
     achatsListe().forEach(function (a) {
       var am = parseInt(String(a.date || "").slice(5, 7), 10);
-      if (am === m) total += parserMontant(a.ht) || 0;
+      if (am !== m) return;
+      if (anF != null && anneeDe(a.date) && anneeDe(a.date) !== anF) return;
+      total += parserMontant(a.ht) || 0;
     });
     var loc = lireJson(CLE_CHARGES, null);
     var charges = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.charges) || []);
@@ -683,7 +693,12 @@
 
   // ===== Historique TVA (bloc année en cours + historique 2024 → 2027) =====
 
-  var TVA_HIST_ANNEES = ["2024", "2025", "2026", "2027"];
+  // Colonnes affichées : l'année choisie + les 2 précédentes (suit le sélecteur d'année)
+  function tvaHistAnnees() {
+    var a = Number(anneeAffichee());
+    return [String(a - 2), String(a - 1), String(a)];
+  }
+
   var TVA_HIST_CHAMPS = [
     ["collecte", "Collecté"],
     ["decl", "Déclaration N-1"],
@@ -733,18 +748,21 @@
     return def[champ] != null ? def[champ] : null;
   }
 
-  // Échéance Décembre 2027 = Collecté 2027 − Échéance Juillet 2027
-  function tvaDecembre2027(hist, diff) {
-    var juillet = valeurTva(hist, "2027", "juillet") || 0;
+  // Échéance Décembre an = Collecté an − Échéance Juillet an (juillet inconnu → null)
+  function tvaDecembreAnnee(hist, diff, an) {
+    var juillet = valeurTva(hist, an, "juillet");
+    if (juillet == null) return null;
     return diff - juillet;
   }
 
-  // Rattrapage Mai 2027 = Déclaration N-1 2027 − Échéance Juillet 2026 − Échéance Décembre 2026
-  function tvaRattrapage2027(hist) {
-    var decl = valeurTva(hist, "2027", "decl") || 0;
-    var j26 = valeurTva(hist, "2026", "juillet") || 0;
-    var d26 = valeurTva(hist, "2026", "decembre") || 0;
-    return decl - j26 - d26;
+  // Rattrapage Mai an = Déclaration N-1 an − Échéance Juillet (an−1) − Échéance Décembre (an−1)
+  // (déclaration de l'année encore inconnue → null, affiché « — »)
+  function tvaRattrapageAnnee(hist, an) {
+    var decl = valeurTva(hist, an, "decl");
+    if (decl == null) return null;
+    var jPrec = valeurTva(hist, String(Number(an) - 1), "juillet") || 0;
+    var dPrec = valeurTva(hist, String(Number(an) - 1), "decembre") || 0;
+    return decl - jPrec - dPrec;
   }
 
   function majTvaHistorique(ops) {
@@ -752,23 +770,27 @@
     if (!corps) return;
     var hist = tvaHistCourants();
     var diff = tvaAnnee(ops).diff;
+    var anCour = String(anneeAffichee());
+    var annees = tvaHistAnnees();
     corps.innerHTML = TVA_HIST_CHAMPS.map(function (paire) {
       var champ = paire[0], libelle = paire[1];
-      var cellules = TVA_HIST_ANNEES.map(function (an) {
-        if (champ === "collecte" && an === "2027") {
+      var cellules = annees.map(function (an) {
+        if (an === anCour && champ === "collecte") {
           // Collecté de l'année en cours = TVA à payer calculée automatiquement
           return '<td class="ligne-auto"><strong data-tva-collecte>' + formaterEuro(diff) + '</strong></td>';
         }
-        if (champ === "decembre" && an === "2027") {
-          return '<td class="ligne-auto"><strong data-tva-decembre>' + formaterEuro(tvaDecembre2027(hist, diff)) + '</strong></td>';
+        if (an === anCour && champ === "decembre") {
+          var dec = tvaDecembreAnnee(hist, diff, an);
+          return '<td class="ligne-auto"><strong data-tva-decembre>' + (dec == null ? "—" : formaterEuro(dec)) + '</strong></td>';
         }
-        if (champ === "rattrapage" && an === "2027") {
-          return '<td class="ligne-auto"><strong data-tva-rattrapage>' + formaterEuro(tvaRattrapage2027(hist)) + '</strong></td>';
+        if (an === anCour && champ === "rattrapage") {
+          var rat = tvaRattrapageAnnee(hist, an);
+          return '<td class="ligne-auto"><strong data-tva-rattrapage>' + (rat == null ? "—" : formaterEuro(rat)) + '</strong></td>';
         }
         var def = TVA_HIST_DEFAUT[an] || {};
         var val = (hist[an] && hist[an][champ] != null) ? hist[an][champ] : (def[champ] != null ? def[champ] : null);
-        // Valeurs figées partout, sauf l'Échéance Juillet 2027 (seule case libre)
-        if (!(champ === "juillet" && an === "2027")) {
+        // Valeurs figées pour les années passées, sauf l'Échéance Juillet de l'année en cours (seule case libre)
+        if (!(champ === "juillet" && an === anCour)) {
           return '<td>' + (val == null ? "—" : formaterEuro(val)) + '</td>';
         }
         return '<td><input type="text" class="cellule-edit" data-annee="' + an + '" data-champ="' + champ + '"' +
@@ -793,15 +815,22 @@
       var n = parserMontant(inp.value);
       if (n == null) delete d.tvaHist[an][champ]; else d.tvaHist[an][champ] = n;
       ecrireJson(CLE_DIVERS, d);
-      // Recalcul des cellules automatiques 2027 sans re-render (le focus de saisie est conservé)
+      // Recalcul des cellules automatiques de l'année affichée sans re-render (le focus de saisie est conservé)
       var hist2 = tvaHistCourants();
       var diff2 = tvaAnnee(opsTriees()).diff;
+      var anCour2 = String(anneeAffichee());
       var celCol = corps.querySelector("[data-tva-collecte]");
       if (celCol) celCol.textContent = formaterEuro(diff2);
       var celDec = corps.querySelector("[data-tva-decembre]");
-      if (celDec) celDec.textContent = formaterEuro(tvaDecembre2027(hist2, diff2));
+      if (celDec) {
+        var dec2 = tvaDecembreAnnee(hist2, diff2, anCour2);
+        celDec.textContent = dec2 == null ? "—" : formaterEuro(dec2);
+      }
       var celRat = corps.querySelector("[data-tva-rattrapage]");
-      if (celRat) celRat.textContent = formaterEuro(tvaRattrapage2027(hist2));
+      if (celRat) {
+        var rat2 = tvaRattrapageAnnee(hist2, anCour2);
+        celRat.textContent = rat2 == null ? "—" : formaterEuro(rat2);
+      }
     });
   }
 
@@ -832,19 +861,25 @@
     return out;
   }
 
-  // Salaire 2027 par mois = bénéfice des OP payées du mois − charges pro du mois
-  function salaire2027(ops) {
+  // Salaire d'une année donnée, mois par mois :
+  // bénéfice des OP payées ce mois-ci (de l'année an) − charges pro du mois de cette année
+  function salaireAnnee(ops, an) {
     var benef = [];
     for (var i = 0; i < 12; i++) benef.push(0);
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
       var m = moisDe(op.paiement);
-      if (m && anneeDeSite(op.paiement)) benef[m - 1] += c.benefice;
+      if (m && anneeDe(op.paiement) === an) benef[m - 1] += c.benefice;
     });
     var out = [];
-    for (var i = 0; i < 12; i++) out.push(benef[i] - chargesDuMois(i + 1));
+    for (var i = 0; i < 12; i++) out.push(benef[i] - chargesDuMois(i + 1, an));
     return out;
+  }
+
+  // Compatibilité : salaire de l'année affichée
+  function salaire2027(ops) {
+    return salaireAnnee(ops, anneeAffichee());
   }
 
   function courbePaiements(el, series) {
@@ -942,10 +977,21 @@
     var el = document.getElementById("courbe-paiements");
     if (!el) return;
     var hist = paiementsHistCourants();
-    var series = [{ nom: "2027", couleur: "#15803d", vals: salaire2027(ops) }];
-    if (hist["2026"].some(function (v) { return v != null; })) series.unshift({ nom: "2026", couleur: "#b45309", vals: hist["2026"].slice(), barres: true });
-    // 2025 : bargraphe avec sa courbe de moyenne
-    if (hist["2025"].some(function (v) { return v != null; })) series.unshift({ nom: "2025", couleur: "#64748b", vals: hist["2025"].slice(), barres: true });
+    var A = Number(anneeAffichee());
+    // Courbe de l'année affichée + 2 années précédentes en barres.
+    // Pour une année passée : valeur saisie à la main si elle existe, sinon
+    // calcul automatique (paie des OP − charges de cette année) quand connu.
+    var series = [{ nom: String(A), couleur: "#15803d", vals: salaireAnnee(ops, A) }];
+    var couleursPrec = ["#b45309", "#64748b"];
+    [1, 2].forEach(function (i) {
+      var cle = String(A - i);
+      var manuel = hist[cle] || [];
+      var auto = salaireAnnee(ops, A - i);
+      var vals = [];
+      for (var m = 0; m < 12; m++) vals.push(manuel[m] != null ? manuel[m] : auto[m]);
+      var nonVide = vals.some(function (v) { return v != null && v !== 0; });
+      if (nonVide) series.unshift({ nom: cle, couleur: couleursPrec[i - 1], vals: vals, barres: true });
+    });
     courbePaiements(el, series);
   }
 

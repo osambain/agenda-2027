@@ -442,6 +442,47 @@
         '</td>' +
       '</tr>';
     }).join("");
+    majOpNonPayees();
+  }
+
+  // ===== OP non payées de l'année précédente : rappel des factures à relancer =====
+
+  function majOpNonPayees() {
+    var panneau = document.getElementById("panneau-op-non-payees");
+    var corps = document.getElementById("tbody-op-non-payees");
+    if (!panneau || !corps) return;
+    var anPrec = anneeAgenda() - 1;
+    var ops = opsTriees();
+    var numeros = numerosOps(ops);
+    var liste = ops.filter(function (op) {
+      return anneeOp(op) === anPrec && !op.paiement;
+    });
+    var titre = document.getElementById("titre-op-non-payees");
+    if (titre) titre.textContent = "OP " + anPrec + " non payées (" + liste.length + ")";
+    if (!liste.length) {
+      panneau.hidden = true;
+      corps.innerHTML = "";
+      return;
+    }
+    panneau.hidden = false;
+    var total = 0;
+    corps.innerHTML = liste.map(function (op) {
+      var calc = calculsOp(op);
+      if (calc) total += calc.montant;
+      var st = (op.envoi || op.facture) ? ["Facturée", "statut-facture"] : ["En attente", "statut-attente"];
+      var num = (op.num != null && op.num !== "") ? op.num : (numeros[op.id] != null ? numeros[op.id] : "");
+      return '<tr>' +
+        '<td>' + escapeHtml(String(num)) + '</td>' +
+        '<td><span class="statut ' + st[1] + '">' + st[0] + '</span></td>' +
+        '<td>' + escapeHtml(formaterDate(op.date)) + '</td>' +
+        '<td>' + escapeHtml(op.client || "—") + '</td>' +
+        '<td>' + escapeHtml(op.societe || "—") + '</td>' +
+        '<td>' + (op.forfait ? escapeHtml(op.forfait) + " €" : "—") + '</td>' +
+        '<td>' + (calc ? escapeHtml(formaterEuro(calc.montant)) : "—") + '</td>' +
+      '</tr>';
+    }).join("") +
+      '<tr><td colspan="6" style="text-align:right;"><strong>Total non encaissé</strong></td>' +
+      '<td><strong>' + escapeHtml(formaterEuro(total)) + '</strong></td></tr>';
   }
 
   // Numéro libre des OP hors année de l'agenda (ex. OP 2026 → 50)
