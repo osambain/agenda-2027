@@ -554,7 +554,9 @@
     // les OP facturées/payées sur l'année suivante (ex. facture 2026 payée en 2027)
     var anneePrec = annee - 1;
     var listeMois = [];
-    if (moisPrecVisibles()) {
+    // Nov.–déc. de l'année précédente : uniquement sur la première année du
+    // sélecteur (2027) ; pour 2028 et au-delà, il suffit de revenir avec ‹
+    if (annee === ANNEE_MIN && moisPrecVisibles()) {
       listeMois.push({ an: anneePrec, m: 11, hors: true }, { an: anneePrec, m: 12, hors: true });
     }
     for (var mm = 1; mm <= 12; mm++) listeMois.push({ an: annee, m: mm });
@@ -656,9 +658,12 @@
         MOIS[m - 1] + ' ✕</button>';
     }).join("");
     var etiquette = (masquesRuntime || []).length ? '<span class="etiquette">Mois masqués (cliquer pour réafficher) :</span>' : '';
-    var anneePrecTxt = anneeRendue() - 1;
-    var btnPrec = '<button type="button" class="btn-secondaire btn-mini" id="btn-mois-prec">' +
-      (moisPrecVisibles() ? 'Masquer nov.–déc. ' + anneePrecTxt : 'Afficher nov.–déc. ' + anneePrecTxt) + '</button>';
+    var btnPrec = "";
+    if (anneeRendue() === ANNEE_MIN) {
+      var anneePrecTxt = anneeRendue() - 1;
+      btnPrec = '<button type="button" class="btn-secondaire btn-mini" id="btn-mois-prec">' +
+        (moisPrecVisibles() ? 'Masquer nov.–déc. ' + anneePrecTxt : 'Afficher nov.–déc. ' + anneePrecTxt) + '</button>';
+    }
     panneau.innerHTML = etiquette + boutons + (boutons ? ' ' : '') + btnPrec;
     panneau.hidden = false;
   }
