@@ -98,8 +98,23 @@
     }).join("");
   }
 
+  // Année affichée : celle du sélecteur ‹ 2027 › (partagée entre les pages).
+  function anneeAffichee() {
+    if (window.anneeAgendaLocale) return window.anneeAgendaLocale();
+    return (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
+  }
+  function anneeDe(iso) { return parseInt(String(iso || "").slice(0, 4), 10) || 0; }
+  // La table ne montre que les achats de l'année affichée (les achats sans
+  // date restent visibles, ils ne sont pas rattachables à une année).
+  function achatsDeLAnnee(liste) {
+    var an = anneeAffichee();
+    return (liste || []).filter(function (a) {
+      return !a || !a.date || !anneeDe(a.date) || anneeDe(a.date) === an;
+    });
+  }
+
   function renderTable() {
-    var achats = achatsTriees();
+    var achats = achatsDeLAnnee(achatsTriees());
     document.getElementById("compteur").textContent = achats.length;
     tbody.innerHTML = achats.map(function (a, i) {
       return '<tr>' +
@@ -381,4 +396,11 @@ return passe.then(function (contenuFinal) {
   }
 
   renderTable();
+
+  // Sélecteur d'année ‹ 2027 › partagé : la table et les totaux ne montrent
+  // que les achats de l'année affichée.
+  var enteteAchats = document.querySelector("header.site");
+  if (enteteAchats && window.injecterSelecteurAnnee) window.injecterSelecteurAnnee(enteteAchats);
+  window.anneeAfficheeChangee = function () { renderTable(); };
+
 })();

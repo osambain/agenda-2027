@@ -293,9 +293,12 @@
     });
   }
 
-  // Année de l'agenda (2027) : les OP d'autres années (ex. 2026) ont un numéro
-  // stocké et modifiable, et ne décalent pas la numérotation des OP 2027
+  // Année de travail : celle choisie au sélecteur ‹ 2027 › (partagée entre les
+  // pages), à défaut l'année de l'agenda publiée. Les OP des autres années ont
+  // un numéro stocké et modifiable, et ne décalent pas la numérotation de
+  // l'année affichée.
   function anneeAgenda() {
+    if (window.anneeAgendaLocale) return window.anneeAgendaLocale();
     return (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
   }
 
@@ -418,7 +421,7 @@
         : (op.envoi || op.facture ? ["Facturée", "statut-facture"] : ["En attente", "statut-attente"]);
       var horsAnnee = anneeOp(op) !== anneeAgenda();
       var numCell = horsAnnee
-        ? '<input type="text" class="cellule-edit num-libre" inputmode="numeric" data-id="' + escapeHtml(op.id) + '" value="' + escapeHtml(op.num != null ? op.num : "") + '" placeholder="n°" style="width:52px;text-align:center;">'
+        ? '<input type="text" class="cellule-edit num-libre" inputmode="numeric" data-id="' + escapeHtml(op.id) + '" value="' + escapeHtml(op.num != null && op.num !== "" ? op.num : (numeros[op.id] != null ? numeros[op.id] : "")) + '" placeholder="n°" style="width:52px;text-align:center;">'
         : '<strong>' + (numeros[op.id] || "") + '</strong>';
       // Ligne entièrement cliquable : ouvre la fiche dans le formulaire au-dessus
       return '<tr data-id="' + escapeHtml(op.id) + '" style="cursor:pointer;">' +
@@ -929,6 +932,12 @@ return passe.then(function (contenuFinal) {
   majUrssaf();
   majCalculs();
   renderTable();
+
+  // Sélecteur d'année ‹ 2027 › partagé avec les autres pages : la numérotation,
+  // le compteur « N OP année » et le marquage hors année suivent l'année choisie.
+  var enteteOp = document.querySelector("header.site");
+  if (enteteOp && window.injecterSelecteurAnnee) window.injecterSelecteurAnnee(enteteOp);
+  window.anneeAfficheeChangee = function () { renderTable(); };
 
   // Arrivée depuis le planning (clic sur une OP) : ouvrir la fiche demandée
   try {

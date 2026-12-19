@@ -364,6 +364,67 @@
     return (liste || []).filter(function (x) { return x && !window.cleTombee(x); });
   };
 
+  // ===== Année de travail partagée entre toutes les pages =====
+  // Le sélecteur ‹ 2027 › du planning mémorise l'année choisie : le tableau
+  // de bord, les fiches OP, les achats et les charges suivent la même année.
+  window.ANNEE_AGENDA_MIN = 2027;
+  window.ANNEE_AGENDA_MAX = 2031;
+  window.CLE_ANNEE_AFFICHEE = "agenda-2027-annee-affichee";
+  window.anneeAgendaLocale = function () {
+    try {
+      var v = parseInt(window.localStorage.getItem(window.CLE_ANNEE_AFFICHEE), 10);
+      if (v >= window.ANNEE_AGENDA_MIN && v <= window.ANNEE_AGENDA_MAX) return v;
+    } catch (e) { /* stockage indisponible */ }
+    return (window.AGENDA && Number(window.AGENDA.annee)) || window.ANNEE_AGENDA_MIN;
+  };
+  window.definirAnneeAgendaLocale = function (a) {
+    a = Number(a) || 0;
+    if (a < window.ANNEE_AGENDA_MIN) a = window.ANNEE_AGENDA_MIN;
+    if (a > window.ANNEE_AGENDA_MAX) a = window.ANNEE_AGENDA_MAX;
+    try { window.localStorage.setItem(window.CLE_ANNEE_AFFICHEE, String(a)); } catch (e2) { /* ignore */ }
+    return a;
+  };
+  window.majSelecteurAnnee = function () {
+    var span = document.getElementById("annee-affichee-partage");
+    if (span) span.textContent = window.anneeAgendaLocale();
+    var sel = document.getElementById("selecteur-annee-partage");
+    if (sel) {
+      var bts = sel.querySelectorAll("button[data-sens]");
+      var a = window.anneeAgendaLocale();
+      if (bts[0]) bts[0].disabled = a <= window.ANNEE_AGENDA_MIN;
+      if (bts[1]) bts[1].disabled = a >= window.ANNEE_AGENDA_MAX;
+    }
+  };
+  window.changerAnneeAffichee = function (a) {
+    var v = window.definirAnneeAgendaLocale(a);
+    window.majSelecteurAnnee();
+    if (typeof window.anneeAfficheeChangee === "function") {
+      try { window.anneeAfficheeChangee(v); } catch (e3) { /* la page se réaffichera */ }
+    }
+    return v;
+  };
+  // Ajoute ‹ année › dans un conteneur (élément ou id) ; cliquer appelle
+  // window.changerAnneeAffichee, que chaque page relie à son réaffichage.
+  window.injecterSelecteurAnnee = function (conteneur) {
+    var cible = (typeof conteneur === "string") ? document.getElementById(conteneur) : conteneur;
+    if (!cible || document.getElementById("selecteur-annee-partage")) return null;
+    var bloc = document.createElement("div");
+    bloc.className = "selecteur-annee";
+    bloc.id = "selecteur-annee-partage";
+    bloc.innerHTML =
+      '<button type="button" data-sens="-1" title="Année précédente">‹</button>' +
+      '<span id="annee-affichee-partage">' + window.anneeAgendaLocale() + '</span>' +
+      '<button type="button" data-sens="1" title="Année suivante">›</button>';
+    cible.appendChild(bloc);
+    bloc.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-sens]");
+      if (!b) return;
+      window.changerAnneeAffichee(window.anneeAgendaLocale() + Number(b.getAttribute("data-sens")));
+    });
+    window.majSelecteurAnnee();
+    return bloc;
+  };
+
   // Un même jour ne doit pas afficher deux fois la même option (ex. créée
   // une fois sans client puis recréée avec le client) : on garde la version
   // la plus complète (celle qui porte le client). Ne touche pas aux OP.

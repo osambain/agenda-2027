@@ -110,8 +110,15 @@
   // Trimestre « en cours » : celui de la date du jour dans l'année de l'agenda.
   // Avant l'année → T1 ; après l'année → T4.
   // Mois « en cours » de l'agenda : avant l'année → janvier, après → décembre, sinon le mois réel
+  // Année affichée : celle choisie au sélecteur ‹ 2027 › (partagée entre les
+  // pages), à défaut l'année de l'agenda publiée.
+  function anneeAffichee() {
+    if (window.anneeAgendaLocale) return window.anneeAgendaLocale();
+    return (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
+  }
+
   function moisAgendaEnCours() {
-    var annee = (window.AGENDA && window.AGENDA.annee) || (new Date()).getFullYear();
+    var annee = anneeAffichee();
     var auj = new Date();
     if (auj.getFullYear() < annee) return 1;
     if (auj.getFullYear() > annee) return 12;
@@ -120,7 +127,7 @@
 
   function trimestreEnCours() {
     var maintenant = new Date();
-    var annee = (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
+    var annee = anneeAffichee();
     var y = maintenant.getFullYear();
     if (y < annee) return 1;
     if (y > annee) return 4;
@@ -192,7 +199,7 @@
   function reportAnneePrecedente(ops) {
     var parMois = [0], total = 0;
     for (var i = 1; i <= 12; i++) parMois.push(0);
-    var annee = (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
+    var annee = anneeAffichee();
     ops.forEach(function (op) {
       if (!op.paiement || !anneeDeSite(op.paiement)) return;
       var anOp = parseInt(String(op.date || "").slice(0, 4), 10) || 0;
@@ -261,7 +268,7 @@
     // Deux carrés jumeaux : mois en cours + moyenne mensuelle sur l'année (mêmes indicateurs, même ordre)
     var bs = caParStatut(ops);
     var rep = reportAnneePrecedente(ops);
-    var annee = (window.AGENDA && window.AGENDA.annee) || 2027;
+    var annee = anneeAffichee();
     var libReport = "dont report " + (annee - 1) + " : " + formaterEuro(rep.parMois[m]);
     var libReportTotal = "dont report " + (annee - 1) + " : " + formaterEuro(rep.total);
     var cartesMois = [
@@ -403,7 +410,7 @@
   // payée fin décembre 2026 soit comptée dans le mois de décembre 2027
   function anneeDeSite(iso) {
     var a = parseInt(String(iso || "").slice(0, 4), 10) || 0;
-    return a === ((window.AGENDA && Number(window.AGENDA.annee)) || 2027);
+    return a === anneeAffichee();
   }
 
   function sommesParTrimestre(ops) {
@@ -461,7 +468,7 @@
     var tetes = document.getElementById("thead-mensuel");
     if (!corps || !tetes) return;
     var t = sommesParMois(ops);
-    var moisActuel = (window.AGENDA && window.AGENDA.annee) === (new Date()).getFullYear() ? (new Date()).getMonth() + 1 : 0;
+    var moisActuel = anneeAffichee() === (new Date()).getFullYear() ? (new Date()).getMonth() + 1 : 0;
     // En-tête : 12 mois + Total, le mois en cours est surligné
     tetes.innerHTML = '<tr><th></th>' + MOIS_COURTS.map(function (nom, i) {
       return '<th' + (i + 1 === moisActuel ? ' class="mois-courant"' : '') + '>' + nom + '</th>';
@@ -546,7 +553,7 @@
     var tetes = document.getElementById("thead-frais");
     if (!corps || !tetes) return;
     var t = fraisParMois(ops);
-    var moisActuel = (window.AGENDA && window.AGENDA.annee) === (new Date()).getFullYear() ? (new Date()).getMonth() + 1 : 0;
+    var moisActuel = anneeAffichee() === (new Date()).getFullYear() ? (new Date()).getMonth() + 1 : 0;
     tetes.innerHTML = '<tr><th></th>' + MOIS_COURTS.map(function (nom, i) {
       return '<th' + (i + 1 === moisActuel ? ' class="mois-courant"' : '') + '>' + nom + '</th>';
     }).join("") + '<th>Total</th></tr>';
@@ -1284,6 +1291,11 @@ return passe.then(function (contenuFinal) {
   installerVerrouAdmin();
   installerTvaHistorique();
   installerPaiements();
+  // Sélecteur d'année ‹ 2027 › partagé avec les autres pages : tous les
+  // indicateurs (CA, TVA, URSSAF, trimestres, report N-1) suivent l'année.
+  var enteteDash = document.querySelector("header.site");
+  if (enteteDash && window.injecterSelecteurAnnee) window.injecterSelecteurAnnee(enteteDash);
+  window.anneeAfficheeChangee = function () { if (adminOk()) afficher(); };
   if (adminOk()) {
     afficher();
   } else {

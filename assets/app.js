@@ -464,19 +464,17 @@
      Le planning affiche l'année de l'agenda par défaut ; les boutons ‹ ›
      permettent de parcourir les années suivantes. Les événements, OP,
      fériés et vacances s'affichent automatiquement selon leurs dates. */
-  var ANNEE_MIN = 2027, ANNEE_MAX = 2031;
-  var anneeAffichee = 0;
+  var ANNEE_MIN = (window.ANNEE_AGENDA_MIN != null) ? window.ANNEE_AGENDA_MIN : 2027;
+  var ANNEE_MAX = (window.ANNEE_AGENDA_MAX != null) ? window.ANNEE_AGENDA_MAX : 2031;
+  // L'année choisie est mémorisée et partagée avec les autres pages
+  // (tableau de bord, fiches OP, achats, charges) via auto-publie.js.
   function anneeRendue() {
-    if (!anneeAffichee) anneeAffichee = Number((window.AGENDA && window.AGENDA.annee) || 2027) || 2027;
-    return anneeAffichee;
+    if (window.anneeAgendaLocale) return window.anneeAgendaLocale();
+    return Number((window.AGENDA && window.AGENDA.annee) || 2027) || 2027;
   }
   function changerAnnee(a) {
-    a = Number(a) || 0;
-    if (a < ANNEE_MIN) a = ANNEE_MIN;
-    if (a > ANNEE_MAX) a = ANNEE_MAX;
-    if (a === anneeRendue()) return;
-    anneeAffichee = a;
-    renderAnnee();
+    if (window.changerAnneeAffichee) window.changerAnneeAffichee(a);
+    else renderAnnee();
   }
   function installerSelecteurAnnee() {
     var sel = document.getElementById("selecteur-annee");
@@ -1370,6 +1368,9 @@ return passe.then(function (contenuFinal) {
   function demarrerApplication() {
     initMasques();
     installerSelecteurAnnee(); // visiteurs comme responsable
+    // Les autres pages (tableau de bord, fiches OP…) réagissent au changement
+    // d'année ; ici, on réaffiche le planning quand l'année change.
+    window.anneeAfficheeChangee = function () { renderAnnee(); };
     renderAnnee();
     installerClicsPlanner();
     appliquerModeAdmin();

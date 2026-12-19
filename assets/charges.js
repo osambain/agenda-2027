@@ -38,11 +38,23 @@
     return window.filtrerSupprCles ? window.filtrerSupprCles(liste) : liste;
   }
 
+  // Année affichée : celle du sélecteur ‹ 2027 › (partagée entre les pages).
+  function anneeAffichee() {
+    if (window.anneeAgendaLocale) return window.anneeAgendaLocale();
+    return (window.AGENDA && Number(window.AGENDA.annee)) || 2027;
+  }
+  function anneeDe(iso) { return parseInt(String(iso || "").slice(0, 4), 10) || 0; }
+
+  // Achats HT + frais de déplacement de l'année affichée uniquement
   function achatsHT() {
     var loc = lireJson(CLE_ACHATS, null);
     var achats = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []);
     var total = 0;
-    achats.forEach(function (a) { total += parserMontant(a.ht) || 0; });
+    var an = anneeAffichee();
+    achats.forEach(function (a) {
+      if (a && a.date && anneeDe(a.date) && anneeDe(a.date) !== an) return; // autre année
+      total += parserMontant(a.ht) || 0;
+    });
     return total;
   }
 
@@ -96,7 +108,7 @@
 
   function renderTable() {
     var charges = chargesCourantes();
-    var annee = (window.AGENDA && window.AGENDA.annee) || "";
+    var annee = anneeAffichee();
     var anneeEl = document.getElementById("annee-charges");
     if (anneeEl) anneeEl.textContent = annee;
 
@@ -365,4 +377,11 @@ return passe.then(function (contenuFinal) {
   }
 
   renderTable();
+
+  // Sélecteur d'année ‹ 2027 › partagé : la ligne « Achats HT et frais de
+  // déplacement (auto) » ne compte que les achats de l'année affichée.
+  var enteteCharges = document.querySelector("header.site");
+  if (enteteCharges && window.injecterSelecteurAnnee) window.injecterSelecteurAnnee(enteteCharges);
+  window.anneeAfficheeChangee = function () { renderTable(); };
+
 })();
