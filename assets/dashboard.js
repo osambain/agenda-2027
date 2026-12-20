@@ -748,11 +748,19 @@
     return def[champ] != null ? def[champ] : null;
   }
 
-  // Échéance Décembre an = Collecté an − Échéance Juillet an (juillet inconnu → null)
-  function tvaDecembreAnnee(hist, diff, an) {
+  // Reste à payer en Décembre = Collecté de l'année − Échéance Juillet (juillet inconnu → null)
+  function tvaResteDecembre(hist, diff, an) {
     var juillet = valeurTva(hist, an, "juillet");
     if (juillet == null) return null;
     return diff - juillet;
+  }
+
+  // Proposition d'échéance : 60 % (Juillet) et 40 % (Décembre) de la TVA due de
+  // l'année précédente (la déclaration N-1, ex. 8 507,81 € pour 2027)
+  function tvaPropositionEcheance(hist, an, champ) {
+    var base = valeurTva(hist, an, "decl");
+    if (base == null) return null;
+    return Math.round(base * (champ === "juillet" ? 0.6 : 0.4) * 100) / 100;
   }
 
   // Rattrapage Mai an = Déclaration N-1 an − Échéance Juillet (an−1) − Échéance Décembre (an−1)
@@ -782,9 +790,18 @@
           // Collecté de l'année en cours = TVA à payer calculée automatiquement
           return '<td class="ligne-auto"><strong data-tva-collecte>' + formaterEuro(diff) + '</strong></td>';
         }
-        if (an === anCour && champ === "decembre") {
-          var dec = tvaDecembreAnnee(hist, diff, an);
-          return '<td class="ligne-auto"><strong data-tva-decembre>' + (dec == null ? "—" : formaterEuro(dec)) + '</strong></td>';
+        if (an === anCour && (champ === "juillet" || champ === "decembre")) {
+          // Échéances Juillet et Décembre de l'année en cours : deux cases libres.
+          // Décembre sans saisie = reste à payer (Collecté − Juillet) ;
+          // proposition en filigrane : 60 % (juillet) / 40 % (décembre) de la TVA N−1.
+          var manuel = (hist[an] && hist[an][champ] != null) ? hist[an][champ] : null;
+          var valeur = manuel;
+          if (valeur == null && champ === "decembre") valeur = tvaResteDecembre(hist, diff, an);
+          var prop = tvaPropositionEcheance(hist, an, champ);
+          var titre = prop == null ? "" : ' title="Proposition : ' + (champ === "juillet" ? "60" : "40") + ' % de la TVA ' + (Number(an) - 1) + '"';
+          return '<td><input type="text" class="cellule-edit" data-annee="' + an + '" data-champ="' + champ + '"' +
+            ' inputmode="decimal" maxlength="14" value="' + (valeur == null ? "" : valeur) + '"' +
+            ' placeholder="' + (prop == null ? "—" : "≈ " + String(prop).replace(".", ",")) + '"' + titre + '></td>';
         }
         if (an === anCour && champ === "rattrapage") {
           var rat = tvaRattrapageAnnee(hist, an);
@@ -792,12 +809,8 @@
         }
         var def = TVA_HIST_DEFAUT[an] || {};
         var val = (hist[an] && hist[an][champ] != null) ? hist[an][champ] : (def[champ] != null ? def[champ] : null);
-        // Valeurs figées pour les années passées, sauf l'Échéance Juillet de l'année en cours (seule case libre)
-        if (!(champ === "juillet" && an === anCour)) {
-          return '<td>' + (val == null ? "—" : formaterEuro(val)) + '</td>';
-        }
-        return '<td><input type="text" class="cellule-edit" data-annee="' + an + '" data-champ="' + champ + '"' +
-          ' inputmode="decimal" maxlength="14" value="' + (val == null ? "" : val) + '" placeholder="—"></td>';
+        // Valeurs figées pour les années passées (et la Déclaration N-1 de l'année en cours)
+        return '<td>' + (val == null ? "—" : formaterEuro(val)) + '</td>';
       }).join("");
       return '<tr><td>' + libelle + '</td>' + cellules + '</tr>';
     }).join("");
@@ -817,6 +830,13 @@
       d.tvaHist[an] = d.tvaHist[an] || {};
       var n = parserMontant(inp.value);
       if (n == null) delete d.tvaHist[an][champ]; else d.tvaHist[an][champ] = n;
+      // Juillet saisi → Décembre recalculé : reste à payer = Collecté de l'année − Juillet
+      if (champ === "juillet") {
+        var reste = tvaResteDecembre(d.tvaHist, tvaAnnee(opsTriees()).diff, an);
+        if (reste == null) delete d.tvaHist[an].decembre; else d.tvaHist[an].decembre = reste;
+        var inpDec = corps.querySelector('input.cellule-edit[data-annee="' + an + '"][data-champ="decembre"]');
+        if (inpDec && inpDec !== inp) inpDec.value = reste == null ? "" : String(reste).replace(".", ",");
+      }
       ecrireJson(CLE_DIVERS, d);
       // Recalcul des cellules automatiques de l'année affichée sans re-render (le focus de saisie est conservé)
       var hist2 = tvaHistCourants();
@@ -824,11 +844,6 @@
       var anCour2 = String(anneeAffichee());
       var celCol = corps.querySelector("[data-tva-collecte]");
       if (celCol) celCol.textContent = formaterEuro(diff2);
-      var celDec = corps.querySelector("[data-tva-decembre]");
-      if (celDec) {
-        var dec2 = tvaDecembreAnnee(hist2, diff2, anCour2);
-        celDec.textContent = dec2 == null ? "—" : formaterEuro(dec2);
-      }
       var celRat = corps.querySelector("[data-tva-rattrapage]");
       if (celRat) {
         var rat2 = tvaRattrapageAnnee(hist2, anCour2);
