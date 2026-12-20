@@ -693,10 +693,10 @@
 
   // ===== Historique TVA (bloc année en cours + historique 2024 → 2027) =====
 
-  // Colonnes affichées : l'année choisie + les 2 précédentes (suit le sélecteur d'année)
+  // Colonnes affichées : l'année choisie + les 3 précédentes (suit le sélecteur d'année)
   function tvaHistAnnees() {
     var a = Number(anneeAffichee());
-    return [String(a - 2), String(a - 1), String(a)];
+    return [String(a - 3), String(a - 2), String(a - 1), String(a)];
   }
 
   var TVA_HIST_CHAMPS = [
@@ -772,6 +772,9 @@
     var diff = tvaAnnee(ops).diff;
     var anCour = String(anneeAffichee());
     var annees = tvaHistAnnees();
+    // En-tête : les années suivent le sélecteur (l'HTML statique n'est qu'un repli)
+    var tete = document.getElementById("tr-entete-tva");
+    if (tete) tete.innerHTML = "<th></th>" + annees.map(function (an) { return "<th>" + an + "</th>"; }).join("");
     corps.innerHTML = TVA_HIST_CHAMPS.map(function (paire) {
       var champ = paire[0], libelle = paire[1];
       var cellules = annees.map(function (an) {
