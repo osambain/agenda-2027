@@ -8,7 +8,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-20T16:07:32.747Z",
+  "dateMaj": "2026-12-20T16:22:59.356Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -67,8 +67,7 @@ window.AGENDA = {
       },
       "2027": {
         "decl": 8507.81,
-        "rattrapage": 207.81,
-        "juillet": 4500
+        "rattrapage": 207.81
       }
     },
     "paiements": {
