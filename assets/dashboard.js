@@ -708,9 +708,9 @@
   ];
   // Chiffres repris de l'Excel (modifiables directement sur la page)
   var TVA_HIST_DEFAUT = {
-    "2024": { collecte: 7955.79, decl: 7955.79, rattrapage: null, juillet: 3500, decembre: 4000 },
-    "2025": { collecte: 7499, decl: 7499, rattrapage: 44.21, juillet: 3500, decembre: 4000 },
-    "2026": { collecte: 8507.81, decl: 8507.81, rattrapage: 1, juillet: 4500, decembre: 3800 },
+    "2024": { collecte: 7955.79, decl: 9032.64, rattrapage: 1032.64, juillet: 4500, decembre: 3500 },
+    "2025": { collecte: 7499, decl: 7955.79, rattrapage: -44.21, juillet: 3500, decembre: 4000 },
+    "2026": { collecte: 8507.81, decl: 7499, rattrapage: -1, juillet: 4500, decembre: 3800 },
     "2027": { decl: 8507.81 }
   };
 
