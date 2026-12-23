@@ -39,7 +39,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-23T11:06:06.448Z",
+  "dateMaj": "2026-12-23T16:08:01.024Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -174,9 +174,9 @@ window.AGENDA = {
       "client": "Quizzbox",
       "commentaire": "OP 13",
       "envoi": "2026-11-28",
-      "paiement": "",
+      "paiement": "2026-12-23",
       "paiementFrais": "2026-12-04",
-      "urssaf": "",
+      "urssaf": "Trimestre 4",
       "num": 48,
       "lignes": [
         {
