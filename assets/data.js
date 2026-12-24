@@ -39,7 +39,7 @@ window.AGENDA = {
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-23T16:08:01.024Z",
+  "dateMaj": "2026-12-24T11:08:52.215Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -205,9 +205,9 @@ window.AGENDA = {
       "client": "Netkin",
       "commentaire": "OP 75",
       "envoi": "2026-12-04",
-      "paiement": "",
-      "paiementFrais": "",
-      "urssaf": "",
+      "paiement": "2026-12-24",
+      "paiementFrais": "2026-12-24",
+      "urssaf": "Trimestre 4",
       "num": 49,
       "lignes": [
         {
