@@ -578,6 +578,22 @@ return passe.then(function (contenuFinal) {
     btnAfficher.hidden = false;
     btnMasquer.hidden = true;
   });
+  // Remplacement du jeton (après création/regénération sur github.com)
+  var btnRemplacer = document.getElementById("btn-remplacer-jeton");
+  if (btnRemplacer) btnRemplacer.addEventListener("click", function () {
+    if (!confirm("Remplacer le jeton GitHub enregistr\u00e9 sur cet appareil ?\n\n\u00c0 utiliser apr\u00e8s avoir cr\u00e9\u00e9 ou reg\u00e9n\u00e9r\u00e9 votre jeton sur github.com (bouton \u00ab Generate new token \u00bb).")) return;
+    try { localStorage.removeItem(CLE_TOKEN); } catch (e) { /* ignore */ }
+    var saisie = prompt("Nouveau jeton d'acc\u00e8s personnel GitHub\n\nCollez le nouveau jeton (github_pat_...).\nIl sera stock\u00e9 uniquement sur cet appareil.");
+    if (saisie == null) return;
+    var token = saisie.trim();
+    if (!token) return;
+    try { localStorage.setItem(CLE_TOKEN, token); } catch (e) { /* ignore */ }
+    jetonChamp.value = "";
+    jetonChamp.hidden = true;
+    btnAfficher.hidden = false;
+    btnMasquer.hidden = true;
+    alert("\u2705 Nouveau jeton enregistr\u00e9 sur cet appareil. Les prochaines publications l'utiliseront. Vous pouvez le v\u00e9rifier avec \u00ab Afficher le jeton \u00bb.");
+  });
 
   installerVerrouAdmin();
   appliquerPending();

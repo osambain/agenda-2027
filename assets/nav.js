@@ -99,7 +99,7 @@
     // Marqueur de version : permet de vérifier d'un coup d'œil qu'un appareil
     // affiche bien la dernière version du site.
     try {
-      var VERSION_SITE = "2026.12.27-D";
+      var VERSION_SITE = "2026.12.27-E";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";
