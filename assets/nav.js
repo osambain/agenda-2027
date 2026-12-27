@@ -28,7 +28,7 @@
     try {
       var h = (window.AGENDA && window.AGENDA.codeAdminHash) || "";
       var flag = localStorage.getItem("agenda-2027-admin") || "";
-      if (h) return flag === h;
+      if (h) return flag === h || (window.codeAdminAutorise && window.codeAdminAutorise(flag));
       // Repli : données publiées sans empreinte — on fait confiance à la
       // session déjà validée sur cet appareil (flag posé par une connexion
       // responsable réussie ; un visiteur n'a jamais ce flag).
@@ -99,7 +99,7 @@
     // Marqueur de version : permet de vérifier d'un coup d'œil qu'un appareil
     // affiche bien la dernière version du site.
     try {
-      var VERSION_SITE = "2026.12.15-C";
+      var VERSION_SITE = "2026.12.27-A";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";

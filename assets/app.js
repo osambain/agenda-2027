@@ -267,13 +267,14 @@
     var code = "";
     try { code = localStorage.getItem(CLE_ACCES) || ""; } catch (e) { return false; }
     if (codeAdminValeur() && window.hacherCode && window.hacherCode(code) === codeAdminValeur()) return true;
+    if (window.codeAdminCorrespond && window.codeAdminCorrespond(code)) return true;
     return !!visiteurDeCode(code);
   }
 
   function adminOk() {
     var code = codeAdminValeur();
     try { var flag = localStorage.getItem(CLE_ADMIN) || ""; } catch (e) { return false; }
-    if (code) return flag === code;
+    if (code) return (window.codeAdminAutorise ? window.codeAdminAutorise(flag) : flag === code);
     // Repli : données publiées sans empreinte (publication depuis un appareil
     // non actualisé) — on fait confiance à la session déjà validée sur cet
     // appareil. Un visiteur n'a jamais ce flag, donc aucune faille.
@@ -961,6 +962,7 @@
         annee: data.annee,
         codeAcces: data.codeAcces,
         codeAdminHash: data.codeAdminHash || (data.codeAdmin && window.hacherCode ? window.hacherCode(data.codeAdmin) : ""),
+        codeAdminHashFinances: data.codeAdminHashFinances || "",
         loginAdmin: data.loginAdmin || "",
         dateMaj: new Date().toISOString(),
         moisMasques: masquesRuntime.slice().sort(function (a, b) { return a - b; }),
@@ -1247,11 +1249,13 @@ return passe.then(function (contenuFinal) {
       try { flagAdmin = localStorage.getItem(CLE_ADMIN) || ""; } catch (err) { /* ignore */ }
       var adminValide = (codeAdminValeur() && hashSaisi === codeAdminValeur()) ||
         (window.AGENDA && window.AGENDA.codeAdmin && codeSaisi === window.AGENDA.codeAdmin) ||
-        (flagAdmin && hashSaisi && hashSaisi === flagAdmin);
+        (flagAdmin && hashSaisi && hashSaisi === flagAdmin) ||
+        (window.codeAdminCorrespond && !!window.codeAdminCorrespond(codeSaisi));
       if (adminValide && (!nomSaisi || (loginAdminValeur() && slugVisiteur(nomSaisi) === slugVisiteur(loginAdminValeur())))) {
         try {
+          var refConnexion = window.codeAdminCorrespond ? window.codeAdminCorrespond(codeSaisi) : null;
           localStorage.setItem(CLE_ACCES, codeSaisi);
-          localStorage.setItem(CLE_ADMIN, hashSaisi || codeSaisi);
+          localStorage.setItem(CLE_ADMIN, refConnexion || hashSaisi || codeSaisi);
           localStorage.removeItem(CLE_NOM);
         } catch (err) { /* stockage indisponible */ }
         document.body.classList.remove("verrouille");
@@ -1319,8 +1323,10 @@ return passe.then(function (contenuFinal) {
       if (saisie == null) return;
       var hashSaisie = window.hacherCode ? window.hacherCode(saisie) : "";
       if ((codeAdminValeur() && hashSaisie === codeAdminValeur()) ||
-          (window.AGENDA && window.AGENDA.codeAdmin && saisie === window.AGENDA.codeAdmin)) {
-        try { localStorage.setItem(CLE_ADMIN, hashSaisie || saisie); } catch (err) { /* ignore */ }
+          (window.AGENDA && window.AGENDA.codeAdmin && saisie === window.AGENDA.codeAdmin) ||
+          (window.codeAdminCorrespond && !!window.codeAdminCorrespond(saisie))) {
+        var refSaisie = window.codeAdminCorrespond ? window.codeAdminCorrespond(saisie) : null;
+        try { localStorage.setItem(CLE_ADMIN, refSaisie || hashSaisie || saisie); } catch (err) { /* ignore */ }
         appliquerModeAdmin();
       } else {
         alert("Code responsable incorrect.");

@@ -33,7 +33,7 @@
   function adminOk() {
     var code = codeAdminValeur();
     try { var flag = localStorage.getItem(CLE_ADMIN) || ""; } catch (e) { return false; }
-    if (code) return flag === code;
+    if (code) return (window.codeAdminAutorise ? window.codeAdminAutorise(flag) : flag === code);
     // Repli : données publiées sans empreinte (publication depuis un appareil
     // non actualisé) — on fait confiance à la session déjà validée sur cet
     // appareil. Un visiteur n'a jamais ce flag, donc aucune faille.
@@ -285,7 +285,8 @@
         try { flagActuel = localStorage.getItem(CLE_ADMIN) || ""; } catch (err) { /* ignore */ }
         var ancienOk = (codeAdminValeur() && hashAncien === codeAdminValeur()) ||
           (window.AGENDA && window.AGENDA.codeAdmin && ancien === window.AGENDA.codeAdmin) ||
-          (flagActuel && hashAncien && hashAncien === flagActuel);
+          (flagActuel && hashAncien && hashAncien === flagActuel) ||
+          (window.codeAdminCorrespond && !!window.codeAdminCorrespond(ancien));
         if (!ancienOk) { alert("Le code actuel est incorrect — le changement est refusé."); return; }
         if (c1 !== c2) { alert("Les deux codes ne sont pas identiques."); return; }
         if (c1.trim().length < 4) { alert("Le code doit contenir au moins 4 caractères."); return; }
@@ -364,6 +365,7 @@
       codeAcces: data.codeAcces || "",
       // Seule l'EMPREINTE du code responsable est publiée, jamais le code
       codeAdminHash: data.codeAdminHash || (data.codeAdmin && window.hacherCode ? window.hacherCode(data.codeAdmin) : ""),
+        codeAdminHashFinances: data.codeAdminHashFinances || "",
       loginAdmin: data.loginAdmin || "",
       dateMaj: new Date().toISOString(),
       moisMasques: (data.moisMasques || []).slice().sort(function (a, b) { return a - b; }),
@@ -499,9 +501,11 @@ return passe.then(function (contenuFinal) {
       try { flagAdmin = localStorage.getItem(CLE_ADMIN) || ""; } catch (err) { /* ignore */ }
       var ok = (codeAdminValeur() && hashSaisi === codeAdminValeur()) ||
         (window.AGENDA && window.AGENDA.codeAdmin && String(code || "") === window.AGENDA.codeAdmin) ||
-        (flagAdmin && hashSaisi && hashSaisi === flagAdmin);
+        (flagAdmin && hashSaisi && hashSaisi === flagAdmin) ||
+        (window.codeAdminCorrespond && !!window.codeAdminCorrespond(code));
       if (!ok) return false;
-      try { localStorage.setItem(CLE_ADMIN, hashSaisi || code); } catch (err) { /* ignore */ }
+      var refConnexion = window.codeAdminCorrespond ? window.codeAdminCorrespond(code) : null;
+      try { localStorage.setItem(CLE_ADMIN, refConnexion || hashSaisi || code); } catch (err) { /* ignore */ }
       document.body.classList.remove("verrouille");
       verrou.hidden = true;
       demarrer();

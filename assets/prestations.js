@@ -25,7 +25,7 @@
   function adminOk() {
     var code = codeAdminValeur();
     try { var flag = localStorage.getItem(CLE_ADMIN) || ""; } catch (e) { return false; }
-    if (code) return flag === code;
+    if (code) return (window.codeAdminAutorise ? window.codeAdminAutorise(flag) : flag === code);
     // Repli : données publiées sans empreinte (publication depuis un appareil
     // non actualisé) — on fait confiance à la session déjà validée sur cet
     // appareil. Un visiteur n'a jamais ce flag, donc aucune faille.
@@ -375,6 +375,7 @@
       codeAcces: data.codeAcces || "",
       // Seule l'EMPREINTE du code responsable est publiée, jamais le code
       codeAdminHash: data.codeAdminHash || (data.codeAdmin && window.hacherCode ? window.hacherCode(data.codeAdmin) : ""),
+        codeAdminHashFinances: data.codeAdminHashFinances || "",
       loginAdmin: data.loginAdmin || "",
       dateMaj: new Date().toISOString(),
       moisMasques: data.moisMasques || [],
@@ -510,9 +511,11 @@ return passe.then(function (contenuFinal) {
       try { flagAdmin = localStorage.getItem(CLE_ADMIN) || ""; } catch (err) { /* ignore */ }
       var okAdmin = (codeAdminValeur() && hashSaisi === codeAdminValeur()) ||
         (window.AGENDA && window.AGENDA.codeAdmin && champ.value === window.AGENDA.codeAdmin) ||
-        (flagAdmin && hashSaisi && hashSaisi === flagAdmin);
+        (flagAdmin && hashSaisi && hashSaisi === flagAdmin) ||
+        (window.codeAdminCorrespond && !!window.codeAdminCorrespond(champ.value));
       if (okAdmin) {
-        try { localStorage.setItem(CLE_ADMIN, hashSaisi || champ.value); } catch (err) { /* ignore */ }
+        var refConnexion = window.codeAdminCorrespond ? window.codeAdminCorrespond(champ.value) : null;
+        try { localStorage.setItem(CLE_ADMIN, refConnexion || hashSaisi || champ.value); } catch (err) { /* ignore */ }
         document.body.classList.remove("verrouille");
         verrou.hidden = true;
       } else {

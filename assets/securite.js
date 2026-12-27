@@ -22,9 +22,9 @@
 
   function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
 
-  // hacherCode("monCode") → empreinte hexadécimale (64 caractères)
-  window.hacherCode = function (texte) {
-    var entree = SEL + String(texte == null ? "" : texte);
+  // hacher(sel, "monCode") → empreinte hexadécimale (64 caractères)
+  function hacher(sel, texte) {
+    var entree = sel + String(texte == null ? "" : texte);
     // Conversion en octets UTF-8
     var octets = [];
     var uf;
@@ -71,5 +71,34 @@
     }
     function hex(x) { var s = (x >>> 0).toString(16); while (s.length < 8) s = "0" + s; return s; }
     return hex(h0) + hex(h1) + hex(h2) + hex(h3) + hex(h4) + hex(h5) + hex(h6) + hex(h7);
+  }
+
+  // Code agenda-2027 (comportement historique, inchangé)
+  window.hacherCode = function (texte) { return hacher(SEL, texte); };
+
+  // Même algorithme avec le sel du site Finances : permet d'utiliser LE MÊME
+  // code responsable sur les deux sites (voir codeAdminHashFinances dans data.js).
+  var SEL_FINANCES = "finances::v1::";
+  window.hacherCodeFinances = function (texte) { return hacher(SEL_FINANCES, texte); };
+
+  // Valide un code responsable saisi : code agenda-2027 OU code Finances.
+  // Retourne l'empreinte publiée validée (à mémoriser en session) ou null.
+  window.codeAdminCorrespond = function (code) {
+    var c = String(code == null ? "" : code);
+    if (!c) return null;
+    var ag = String((window.AGENDA && window.AGENDA.codeAdminHash) || "").trim();
+    var fin = String((window.AGENDA && window.AGENDA.codeAdminHashFinances) || "").trim();
+    if (ag && hacher(SEL, c) === ag) return ag;
+    if (fin && hacher(SEL_FINANCES, c) === fin) return fin;
+    return null;
+  };
+
+  // Valide la session responsable mémorisée (drapeau) contre les empreintes publiées.
+  window.codeAdminAutorise = function (flag) {
+    var f = String(flag || "");
+    if (!f) return false;
+    var ag = String((window.AGENDA && window.AGENDA.codeAdminHash) || "").trim();
+    var fin = String((window.AGENDA && window.AGENDA.codeAdminHashFinances) || "").trim();
+    return (ag && f === ag) || (fin && f === fin);
   };
 })();
