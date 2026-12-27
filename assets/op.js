@@ -417,7 +417,8 @@
     document.getElementById("compteur").textContent = nbAgenda + " OP " + anneeAgenda();
     tbody.innerHTML = ops.map(function (op) {
       var calc = calculsOp(op);
-      var st = op.paiement ? ["Payée", "statut-paye"]
+      var fraisAttente = op.paiement && op.frais && !op.paiementFrais;
+      var st = op.paiement ? ["Payée", fraisAttente ? "statut-frais" : "statut-paye"]
         : (op.envoi || op.facture ? ["Facturée", "statut-facture"] : ["En attente", "statut-attente"]);
       var horsAnnee = anneeOp(op) !== anneeAgenda();
       var numCell = horsAnnee
@@ -426,7 +427,7 @@
       // Ligne entièrement cliquable : ouvre la fiche dans le formulaire au-dessus
       return '<tr data-id="' + escapeHtml(op.id) + '" style="cursor:pointer;">' +
         '<td>' + numCell + '</td>' +
-        '<td><span class="statut ' + st[1] + '">' + st[0] + '</span></td>' +
+        '<td><span class="statut ' + st[1] + '"' + (fraisAttente ? ' title="Facture payée mais frais non encaissés"' : '') + '>' + st[0] + '</span></td>' +
         '<td>' + escapeHtml(formaterDate(op.date)) + '</td>' +
         '<td>' + escapeHtml(op.client || "—") + '</td>' +
         '<td>' + escapeHtml(op.societe || "—") + '</td>' +
