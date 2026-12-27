@@ -419,11 +419,6 @@
       var calc = calculsOp(op);
       var st = op.paiement ? ["Payée", "statut-paye"]
         : (op.envoi || op.facture ? ["Facturée", "statut-facture"] : ["En attente", "statut-attente"]);
-      // Facture payée mais frais de déplacement non encaissés : badge d'alerte
-      var stHtml = '<span class="statut ' + st[1] + '">' + st[0] + '</span>' +
-        ((op.paiement && op.frais && !op.paiementFrais)
-          ? ' <span class="statut statut-frais" title="Facture payée mais frais non payés">Frais en attente</span>'
-          : '');
       var horsAnnee = anneeOp(op) !== anneeAgenda();
       var numCell = horsAnnee
         ? '<input type="text" class="cellule-edit num-libre" inputmode="numeric" data-id="' + escapeHtml(op.id) + '" value="' + escapeHtml(op.num != null && op.num !== "" ? op.num : (numeros[op.id] != null ? numeros[op.id] : "")) + '" placeholder="n°" style="width:52px;text-align:center;">'
@@ -431,16 +426,17 @@
       // Ligne entièrement cliquable : ouvre la fiche dans le formulaire au-dessus
       return '<tr data-id="' + escapeHtml(op.id) + '" style="cursor:pointer;">' +
         '<td>' + numCell + '</td>' +
-        '<td>' + stHtml + '</td>' +
+        '<td><span class="statut ' + st[1] + '">' + st[0] + '</span></td>' +
         '<td>' + escapeHtml(formaterDate(op.date)) + '</td>' +
         '<td>' + escapeHtml(op.client || "—") + '</td>' +
         '<td>' + escapeHtml(op.societe || "—") + '</td>' +
         '<td>' + (op.forfait ? escapeHtml(op.forfait) + " €" : "—") + '</td>' +
-        '<td>' + (op.frais ? escapeHtml(op.frais) + " €" : "—") + '</td>' +
+        '<td' + ((op.paiement && op.frais && !op.paiementFrais) ? ' style="color:#b45309;font-weight:600" title="Facture payée mais frais non encaissés"' : '') + '>' + (op.frais ? escapeHtml(op.frais) + " €" : "—") + '</td>' +
         '<td>' + (calc ? escapeHtml(formaterEuro(calc.montant)) : "—") + '</td>' +
         '<td><strong>' + (calc ? escapeHtml(formaterEuro(calc.benefice)) : "—") + '</strong></td>' +
         '<td>' + escapeHtml(formaterDate(op.paiement) || "—") + '</td>' +
-        '<td>' + escapeHtml(formaterDate(op.paiementFrais) || "—") + '</td>' +
+        '<td>' + (op.paiementFrais ? escapeHtml(formaterDate(op.paiementFrais))
+          : ((op.paiement && op.frais) ? '<span style="color:#b45309;font-weight:600" title="Facture payée mais frais de déplacement non encaissés">en attente</span>' : "—")) + '</td>' +
         '<td class="actions">' +
           '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + escapeHtml(op.id) + '">✏️</button> ' +
           '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + escapeHtml(op.id) + '">🗑</button>' +
