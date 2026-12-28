@@ -1077,12 +1077,13 @@
       var an = parseInt(p[0], 10), mo = parseInt(p[1], 10);
       if (!an || !(mo >= 1 && mo <= 12)) return;
       var cle = "T" + (Math.floor((mo - 1) / 3) + 1) + " " + an;
-      if (!res[cle]) res[cle] = 0;
-      res[cle] += c[champ];
+      if (!res[cle]) res[cle] = { v: 0, base: 0 };
+      res[cle].v += c[champ];
+      res[cle].base += parserMontant(op.forfait) || 0; // forfaits encaissés = base URSSAF
     });
     function cleTri(k) { var p = k.split(" "); return Number(p[1]) * 10 + Number(p[0].slice(1)); }
     return Object.keys(res).sort(function (a, b) { return cleTri(a) - cleTri(b); })
-      .map(function (k) { return { cle: k, v: res[k] }; });
+      .map(function (k) { return { cle: k, v: res[k].v, base: res[k].base }; });
   }
 
   function majUrssaf(ops) {
@@ -1158,15 +1159,37 @@
     if (!secteurs.length) {
       donutSecteurs(el, [{ v: 0, txt: "0", label: "aucun encaissement", c: "#e2e8f0" }],
         { petit: "TOTAL", grand: formaterEuro(0) }, 270);
+      majTableUrssaf(secteurs);
       return;
     }
     var total = 0;
     secteurs.forEach(function (s) { total += s.v; });
+    majTableUrssaf(secteurs);
     var libTotal = formaterEuro(total);
     // Trimestres dans l'ordre chronologique, T1 d'une année en haut à gauche
     donutSecteurs(el, secteurs.map(function (s, i) {
       return { v: s.v, txt: compact(s.v), label: s.cle, c: couleurs[i % couleurs.length], fs: 15 };
     }), { petit: "TOTAL", grand: libTotal, fs: libTotal.length > 9 ? 10 : 12.5 }, 270);
+  }
+
+  // Tableau URSSAF : par trimestre encaissé, la somme à déclarer (forfaits
+  // encaissés, base des 25,6 % de charges sociales) et ces charges
+  function majTableUrssaf(secteurs) {
+    var corps = document.getElementById("tbody-urssaf");
+    if (!corps) return;
+    var pied = document.getElementById("tfoot-urssaf");
+    if (!secteurs.length) {
+      corps.innerHTML = '<tr><td colspan="3" style="color:#64748b">Aucun encaissement pour l\u2019instant \u2014 le trimestre appara\u00eet d\u00e8s la premi\u00e8re OP pay\u00e9e.</td></tr>';
+      if (pied) pied.innerHTML = "";
+      return;
+    }
+    var totCa = 0, totCh = 0;
+    corps.innerHTML = secteurs.map(function (s) {
+      totCa += s.base;
+      totCh += s.v;
+      return '<tr><td><strong>' + escapeHtml(s.cle) + '</strong></td><td>' + formaterEuro(s.base) + '</td><td>' + formaterEuro(s.v) + '</td></tr>';
+    }).join("");
+    if (pied) pied.innerHTML = '<tr><td><strong>TOTAL</strong></td><td><strong>' + formaterEuro(totCa) + '</strong></td><td><strong>' + formaterEuro(totCh) + '</strong></td></tr>';
   }
 
   function afficher() {
