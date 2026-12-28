@@ -101,10 +101,13 @@
     return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : (d || "");
   }
 
+  // Trimestre avec année (ex. « T4 2026 ») : l'URSSAF étant payée en décalé,
+  // le trimestre qui compte est celui de l'encaissement (date de paiement).
   function trimestreDeDate(iso) {
-    var m = parseInt(String(iso || "").slice(5, 7), 10);
-    if (!m || m < 1 || m > 12) return "";
-    return "Trimestre " + (Math.floor((m - 1) / 3) + 1);
+    var p = String(iso || "").split("-");
+    var m = parseInt(p[1], 10);
+    if (!m || m < 1 || m > 12 || !p[0]) return "";
+    return "T" + (Math.floor((m - 1) / 3) + 1) + " " + p[0];
   }
 
   // Trimestre « en cours » : celui de la date du jour dans l'année de l'agenda.
@@ -1060,17 +1063,26 @@
 
   // ===== URSSAF : charges sociales (25,6 %) et TVA (20 %) par trimestre, prévu et payé =====
 
-  function parTrimestre(ops, champ) {
-    var prevu = { 1: 0, 2: 0, 3: 0, 4: 0 }, paye = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  // Charges regroupées par trimestre d'ENCAISSEMENT (date de paiement), toutes
+  // années confondues : l'URSSAF est payée en décalé, ce qui compte est le
+  // trimestre où l'argent est encaissé (T4 2026, T1 2027…). La mécanique est
+  // la même chaque année : il suffit de saisir les OP avec leur date de
+  // paiement, le trimestre correspondant apparaît automatiquement.
+  function chargesParTrimestre(ops, champ) {
+    var res = {};
     ops.forEach(function (op) {
       var c = calculsOp(op);
       if (!c) return;
-      var mp = parseInt(String(op.date || "").slice(5, 7), 10);
-      if (mp >= 1 && mp <= 12 && anneeDeSite(op.date)) prevu[Math.floor((mp - 1) / 3) + 1] += c[champ];
-      var my = moisDe(op.paiement);
-      if (my && anneeDeSite(op.paiement)) paye[Math.floor((my - 1) / 3) + 1] += c[champ];
+      var p = String(op.paiement || "").split("-");
+      var an = parseInt(p[0], 10), mo = parseInt(p[1], 10);
+      if (!an || !(mo >= 1 && mo <= 12)) return;
+      var cle = "T" + (Math.floor((mo - 1) / 3) + 1) + " " + an;
+      if (!res[cle]) res[cle] = 0;
+      res[cle] += c[champ];
     });
-    return { prevu: prevu, paye: paye };
+    function cleTri(k) { var p = k.split(" "); return Number(p[1]) * 10 + Number(p[0].slice(1)); }
+    return Object.keys(res).sort(function (a, b) { return cleTri(a) - cleTri(b); })
+      .map(function (k) { return { cle: k, v: res[k] }; });
   }
 
   function majUrssaf(ops) {
@@ -1131,22 +1143,29 @@
     ], { petit: "TOTAL", grand: total });
   }
 
-  // Camembert URSSAF : charges sociales "À Payer" par trimestre, total au centre
+  // Camembert URSSAF : charges sociales "À Payer" par trimestre encaissé
+  // (toutes années, ex. T4 2026 puis T1 2027…), total au centre
   function majDonutUrssaf(ops) {
     var el = document.getElementById("donut-urssaf");
     if (!el) return;
-    var q = parTrimestre(ops, "charges").paye;
-    var couleurs = ["#1d4ed8", "#0891b2", "#15803d", "#d97706"];
+    var secteurs = chargesParTrimestre(ops, "charges");
+    var couleurs = ["#1d4ed8", "#0891b2", "#15803d", "#d97706", "#7c3aed", "#be123c"];
     function compact(v) {
       if (v >= 10000) return Math.round(v / 1000) + "k";
       if (v >= 1000) return (v / 1000).toFixed(1).replace(".", ",") + "k";
       return String(Math.round(v));
     }
-    var total = q[1] + q[2] + q[3] + q[4];
+    if (!secteurs.length) {
+      donutSecteurs(el, [{ v: 0, txt: "0", label: "aucun encaissement", c: "#e2e8f0" }],
+        { petit: "TOTAL", grand: formaterEuro(0) }, 270);
+      return;
+    }
+    var total = 0;
+    secteurs.forEach(function (s) { total += s.v; });
     var libTotal = formaterEuro(total);
-    // T1 en haut à gauche, puis T2/T3/T4 dans l'ordre horaire
-    donutSecteurs(el, [1, 2, 3, 4].map(function (t, i) {
-      return { v: q[t] || 0, txt: compact(q[t] || 0), label: "T" + t, c: couleurs[i], fs: 15 };
+    // Trimestres dans l'ordre chronologique, T1 d'une année en haut à gauche
+    donutSecteurs(el, secteurs.map(function (s, i) {
+      return { v: s.v, txt: compact(s.v), label: s.cle, c: couleurs[i % couleurs.length], fs: 15 };
     }), { petit: "TOTAL", grand: libTotal, fs: libTotal.length > 9 ? 10 : 12.5 }, 270);
   }
 

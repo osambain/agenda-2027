@@ -295,12 +295,15 @@
     return feuilles;
   }
 
+  // Trimestre avec année (ex. « T4 2026 »), calculé de préférence depuis la
+  // date de paiement (encaissement) — même mécanique que les fiches OP.
   function trimestreDeDate(d) {
     if (!d) return "";
-    var m = String(d).match(/^\d{4}-(\d{2})/);
+    var m = String(d).match(/^(\d{4})-(\d{2})/);
     if (!m) return "";
-    var mois = parseInt(m[1], 10);
-    return "T" + (Math.floor((mois - 1) / 3) + 1);
+    var mois = parseInt(m[2], 10);
+    if (!(mois >= 1 && mois <= 12)) return "";
+    return "T" + (Math.floor((mois - 1) / 3) + 1) + " " + m[1];
   }
 
   // ------------------------------------------------------------------

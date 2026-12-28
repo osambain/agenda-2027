@@ -246,10 +246,13 @@
     };
   }
 
+  // Trimestre avec année (ex. « T4 2026 ») : l'URSSAF étant payée en décalé,
+  // le trimestre qui compte est celui de l'encaissement (date de paiement).
   function trimestreDeDate(iso) {
-    var m = parseInt(String(iso || "").slice(5, 7), 10);
-    if (!m || m < 1 || m > 12) return "";
-    return "Trimestre " + (Math.floor((m - 1) / 3) + 1);
+    var p = String(iso || "").split("-");
+    var m = parseInt(p[1], 10);
+    if (!m || m < 1 || m > 12 || !p[0]) return "";
+    return "T" + (Math.floor((m - 1) / 3) + 1) + " " + p[0];
   }
 
   function majTrimestre() {
