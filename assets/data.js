@@ -1,15 +1,46 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE TABLEAU DE BORD
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-28T18:19:41.553Z",
+  "dateMaj": "2026-12-28T18:21:13.113Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -47,61 +78,6 @@ window.AGENDA = {
       "codeHash": "96b014868a950dfd76a006631370c7f85d4799c4a66c1629635d3defa09566b1"
     }
   ],
-  "suivi": {
-    "rev": {},
-    "inv": {},
-    "sal": {},
-    "tvaHist": {
-      "2024": {
-        "collecte": 7955.79,
-        "juillet": 4500,
-        "decembre": 3500,
-        "rattrapage": 1032.64
-      },
-      "2025": {
-        "decl": 7955.79,
-        "rattrapage": -44.21
-      },
-      "2026": {
-        "decl": 7499,
-        "rattrapage": -1
-      },
-      "2027": {
-        "decl": 8352.81,
-        "rattrapage": 207.81
-      }
-    },
-    "paiements": {
-      "2025": [
-        1189,
-        111,
-        3064,
-        1206,
-        2148,
-        5161,
-        1657,
-        718,
-        994,
-        2163,
-        2908,
-        4417
-      ],
-      "2026": [
-        1017,
-        1087,
-        836,
-        2813,
-        5738,
-        3017,
-        5510,
-        410.6,
-        2226.8,
-        1050.4,
-        2397.4,
-        2896
-      ]
-    }
-  },
   "ops": [
     {
       "id": "op-1798458160398",
@@ -114,6 +90,7 @@ window.AGENDA = {
       "paiement": "2026-10-07",
       "paiementFrais": "2026-10-07",
       "urssaf": "T4 2026",
+      "num": 37,
       "lignes": [
         {
           "nom": "Forfait interactivité journée longue",
@@ -136,8 +113,7 @@ window.AGENDA = {
       "lieu": "Les Fontaines",
       "region": "Hauts-de-France",
       "forfait": "1600",
-      "frais": "182,10 €",
-      "num": 37
+      "frais": "182,10 €"
     },
     {
       "id": "op-1798458232972",
@@ -150,6 +126,7 @@ window.AGENDA = {
       "paiement": "2026-11-09",
       "paiementFrais": "",
       "urssaf": "T4 2026",
+      "num": 40,
       "lignes": [
         {
           "nom": "Forfait Préparation et prestation Online",
@@ -162,8 +139,7 @@ window.AGENDA = {
       "lieu": "Online",
       "region": "Occitanie",
       "forfait": "400",
-      "frais": "",
-      "num": 40
+      "frais": ""
     },
     {
       "id": "op-1798458333273",
@@ -176,6 +152,7 @@ window.AGENDA = {
       "paiement": "2026-11-11",
       "paiementFrais": "2026-11-11",
       "urssaf": "T4 2026",
+      "num": 41,
       "lignes": [
         {
           "nom": "Forfait interactivité journée",
@@ -188,8 +165,7 @@ window.AGENDA = {
       "lieu": "Comet Arboretum",
       "region": "Île-de-France",
       "forfait": "800",
-      "frais": "111,93 €",
-      "num": 41
+      "frais": "111,93 €"
     },
     {
       "id": "op-1798458454221",
@@ -202,6 +178,7 @@ window.AGENDA = {
       "paiement": "2026-11-06",
       "paiementFrais": "2026-11-06",
       "urssaf": "T4 2026",
+      "num": 42,
       "lignes": [
         {
           "nom": "Forfait interactivité journée",
@@ -224,8 +201,7 @@ window.AGENDA = {
       "lieu": "Les Fontaines",
       "region": "Hauts-de-France",
       "forfait": "1100",
-      "frais": "173,23 €",
-      "num": 42
+      "frais": "173,23 €"
     },
     {
       "id": "op-1798458562892",
@@ -238,6 +214,7 @@ window.AGENDA = {
       "paiement": "2026-11-06",
       "paiementFrais": "2026-11-06",
       "urssaf": "T4 2026",
+      "num": 43,
       "lignes": [
         {
           "nom": "Forfait interactivité journée",
@@ -250,8 +227,7 @@ window.AGENDA = {
       "lieu": "Siege",
       "region": "Île-de-France",
       "forfait": "800",
-      "frais": "99,10 €",
-      "num": 43
+      "frais": "99,10 €"
     },
     {
       "id": "op-1798458777955",
@@ -264,6 +240,7 @@ window.AGENDA = {
       "paiement": "2026-11-26",
       "paiementFrais": "2026-11-26",
       "urssaf": "T4 2026",
+      "num": 44,
       "lignes": [
         {
           "nom": "Forfait Préparation et prestation Présentiel",
@@ -281,8 +258,7 @@ window.AGENDA = {
       "lieu": "Hall des Sports",
       "region": "Auvergne-Rhône-Alpes",
       "forfait": "625",
-      "frais": "144,72 €",
-      "num": 44
+      "frais": "144,72 €"
     },
     {
       "id": "op-1797262252571",
@@ -666,37 +642,6 @@ window.AGENDA = {
       "telephone": "+33 6 33 81 33 83"
     }
   ],
-  "achats": [],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
-  ],
   "suppr": [
     "local-1796546642857",
     "local-1796546675331",
@@ -859,5 +804,60 @@ window.AGENDA = {
       "client": "Quizzbox",
       "description": ""
     }
-  ]
+  ],
+  "suivi": {
+    "rev": {},
+    "inv": {},
+    "sal": {},
+    "tvaHist": {
+      "2024": {
+        "collecte": 7955.79,
+        "juillet": 4500,
+        "decembre": 3500,
+        "rattrapage": 1032.64
+      },
+      "2025": {
+        "decl": 7955.79,
+        "rattrapage": -44.21
+      },
+      "2026": {
+        "decl": 7499,
+        "rattrapage": -1
+      },
+      "2027": {
+        "decl": 8352.81,
+        "rattrapage": 207.81
+      }
+    },
+    "paiements": {
+      "2025": [
+        1189,
+        111,
+        3064,
+        1206,
+        2148,
+        5161,
+        1657,
+        718,
+        994,
+        2163,
+        2908,
+        4417
+      ],
+      "2026": [
+        1017,
+        1087,
+        836,
+        2813,
+        5738,
+        3017,
+        5510,
+        410.6,
+        2226.8,
+        1050.4,
+        2397.4,
+        2896
+      ]
+    }
+  }
 };
