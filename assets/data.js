@@ -40,7 +40,7 @@ window.AGENDA = {
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-28T11:44:28.423Z",
+  "dateMaj": "2026-12-28T11:46:06.764Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -140,6 +140,32 @@ window.AGENDA = {
       "region": "Occitanie",
       "forfait": "400",
       "frais": ""
+    },
+    {
+      "id": "op-1798458333273",
+      "date": "2026-10-14",
+      "dateFin": "2026-10-15",
+      "facture": "F-202610149",
+      "client": "Appcraft",
+      "commentaire": "OP 92",
+      "envoi": "2026-10-14",
+      "paiement": "2026-11-11",
+      "paiementFrais": "2026-11-11",
+      "urssaf": "T4 2026",
+      "num": 41,
+      "lignes": [
+        {
+          "nom": "Forfait interactivité journée",
+          "prix": "400",
+          "coef": 2
+        }
+      ],
+      "societe": "SNCF Voyageurs",
+      "ville": "Nanterre",
+      "lieu": "Comet Arboretum",
+      "region": "Île-de-France",
+      "forfait": "800",
+      "frais": "111,93 €"
     },
     {
       "id": "op-1797262252571",
