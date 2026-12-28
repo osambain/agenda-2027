@@ -810,9 +810,22 @@
           var rat = tvaRattrapageAnnee(hist, an);
           return '<td class="ligne-auto"><strong data-tva-rattrapage>' + (rat == null ? "—" : formaterEuro(rat)) + '</strong></td>';
         }
+        if (an === anCour && champ === "decl") {
+          // Déclaration N-1 de l'année en cours (ex. déclaration 2026 pour 2027) :
+          // case libre modifiable, pré-remplie avec la valeur estimî (collecté N-1).
+          // Sert au Rattrapage Mai et aux propositions d'échéances Juillet/Décembre.
+          var defD = TVA_HIST_DEFAUT[an] || {};
+          var defautD = defD.decl != null ? defD.decl : null;
+          var manuelD = (hist[an] && hist[an].decl != null) ? hist[an].decl : null;
+          var valD = manuelD != null ? manuelD : defautD;
+          return '<td><input type="text" class="cellule-edit" data-annee="' + an + '" data-champ="decl"' +
+            ' inputmode="decimal" maxlength="14" value="' + (valD == null ? "" : valD) + '"' +
+            ' placeholder="' + (defautD == null ? "—" : "≈ " + String(defautD).replace(".", ",")) + '"' +
+            (defautD == null ? "" : ' title="Déclaration ' + (Number(an) - 1) + ' — modifiable"') + '></td>';
+        }
         var def = TVA_HIST_DEFAUT[an] || {};
         var val = (hist[an] && hist[an][champ] != null) ? hist[an][champ] : (def[champ] != null ? def[champ] : null);
-        // Valeurs figées pour les années passées (et la Déclaration N-1 de l'année en cours)
+        // Valeurs figées pour les années passées
         return '<td>' + (val == null ? "—" : formaterEuro(val)) + '</td>';
       }).join("");
       return '<tr><td>' + libelle + '</td>' + cellules + '</tr>';
