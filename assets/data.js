@@ -40,7 +40,7 @@ window.AGENDA = {
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-28T11:48:00.392Z",
+  "dateMaj": "2026-12-28T11:49:54.728Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -202,6 +202,32 @@ window.AGENDA = {
       "region": "Hauts-de-France",
       "forfait": "1100",
       "frais": "173,23 €"
+    },
+    {
+      "id": "op-1798458562892",
+      "date": "2026-10-21",
+      "dateFin": "2026-10-22",
+      "facture": "F-2026102211",
+      "client": "Netkin",
+      "commentaire": "OP 92",
+      "envoi": "2026-10-22",
+      "paiement": "2026-11-06",
+      "paiementFrais": "2026-11-06",
+      "urssaf": "T4 2026",
+      "num": 43,
+      "lignes": [
+        {
+          "nom": "Forfait interactivité journée",
+          "prix": "400",
+          "coef": 2
+        }
+      ],
+      "societe": "TotalEnergies",
+      "ville": "Nanterre",
+      "lieu": "Siege",
+      "region": "Île-de-France",
+      "forfait": "800",
+      "frais": "99,10 €"
     },
     {
       "id": "op-1797262252571",
