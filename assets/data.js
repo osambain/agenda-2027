@@ -40,7 +40,7 @@ window.AGENDA = {
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-28T11:46:06.764Z",
+  "dateMaj": "2026-12-28T11:48:00.392Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -166,6 +166,42 @@ window.AGENDA = {
       "region": "Île-de-France",
       "forfait": "800",
       "frais": "111,93 €"
+    },
+    {
+      "id": "op-1798458454221",
+      "date": "2026-10-14",
+      "dateFin": "2026-10-15",
+      "facture": "F-2026101510",
+      "client": "Netkin",
+      "commentaire": "OP 60",
+      "envoi": "2026-10-15",
+      "paiement": "2026-11-06",
+      "paiementFrais": "2026-11-06",
+      "urssaf": "T4 2026",
+      "num": 42,
+      "lignes": [
+        {
+          "nom": "Forfait interactivité journée",
+          "prix": "400",
+          "coef": 1
+        },
+        {
+          "nom": "Forfait interactivité journée longue",
+          "prix": "500",
+          "coef": 1
+        },
+        {
+          "nom": "Forfait Préparation OP",
+          "prix": "200",
+          "coef": 1
+        }
+      ],
+      "societe": "TotalEnergies",
+      "ville": "Gouvieux",
+      "lieu": "Les Fontaines",
+      "region": "Hauts-de-France",
+      "forfait": "1100",
+      "frais": "173,23 €"
     },
     {
       "id": "op-1797262252571",
