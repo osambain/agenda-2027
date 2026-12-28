@@ -10,6 +10,7 @@
   var CLE_ACHATS = "agenda-2027-achats";
   var CLE_CHARGES = "agenda-2027-charges";
   var CLE_PRESTATIONS = "agenda-2027-prestations";
+  var CLE_FILTRE = "agenda-2027-op-filtre";
 
   function lireJson(cle, defaut) {
     try {
@@ -413,11 +414,31 @@
     remplirChampsClient("");
   }
 
+  // OP entièrement payée : facture encaissée ET frais de déplacement encaissés
+  // (ou pas de frais du tout) : c’est elle que le filtre masque par défaut.
+  function opEntierementPayee(op) {
+    return !!op.paiement && (!op.frais || !!op.paiementFrais);
+  }
+  function filtreMode() {
+    var sel = document.getElementById("op-filtre");
+    var v = sel ? sel.value : "encours";
+    if (v !== "toutes" && v !== "payees") v = "encours";
+    return v;
+  }
+
   function renderTable() {
-    var ops = opsTriees();
-    var numeros = numerosOps(ops);
+    // num\u00e9rotation calcul\u00e9e sur la liste compl\u00e8te : les num\u00e9ros ne bougent pas
+    // quand le filtre masque des OP
+    var toutes = opsTriees();
+    var numeros = numerosOps(toutes);
+    var mode = filtreMode();
+    var ops = toutes.filter(function (op) {
+      if (mode === "payees") return opEntierementPayee(op);
+      if (mode === "toutes") return true;
+      return !opEntierementPayee(op);
+    });
     var nbAgenda = ops.filter(function (op) { return anneeOp(op) === anneeAgenda(); }).length;
-    document.getElementById("compteur").textContent = nbAgenda + " OP " + anneeAgenda();
+    document.getElementById("compteur").textContent = nbAgenda + " OP " + anneeAgenda() + (mode === "toutes" ? "" : " affich\u00e9es");
     tbody.innerHTML = ops.map(function (op) {
       var calc = calculsOp(op);
       var fraisAttente = op.paiement && op.frais && !op.paiementFrais;
@@ -980,6 +1001,21 @@ return passe.then(function (contenuFinal) {
   majTrimestre();
   majUrssaf();
   majCalculs();
+
+  // Filtre du tableau : par défaut, seules les OP en cours (non entièrement
+  // payées) sont affichées ; le choix est mémorisé sur l’appareil.
+  var selFiltre = document.getElementById("op-filtre");
+  if (selFiltre) {
+    try {
+      var fSaved = localStorage.getItem(CLE_FILTRE);
+      if (fSaved === "toutes" || fSaved === "payees" || fSaved === "encours") selFiltre.value = fSaved;
+    } catch (eF) { /* ignore */ }
+    selFiltre.addEventListener("change", function () {
+      try { localStorage.setItem(CLE_FILTRE, selFiltre.value); } catch (eF2) { /* ignore */ }
+      renderTable();
+    });
+  }
+
   renderTable();
 
   // Sélecteur d'année ‹ 2027 › partagé avec les autres pages : la numérotation,

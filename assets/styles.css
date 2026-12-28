@@ -1096,3 +1096,26 @@ body.verrouille header.site .infos-connexion { display: none; }
 }
 .table-mensuel th:first-child,
 .table-mensuel td:first-child { text-align: left; }
+
+/* Filtre d'affichage du tableau des OP (page Fiches OP) */
+.filtre-ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.2rem 0 0.7rem;
+  flex-wrap: wrap;
+}
+.filtre-ligne label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+.filtre-ligne select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  background: #fff;
+  color: var(--texte);
+}
