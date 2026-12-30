@@ -9,7 +9,7 @@ window.AGENDA = {
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-30T17:33:00.945Z",
+  "dateMaj": "2026-12-30T17:35:05.745Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -114,16 +114,16 @@ window.AGENDA = {
       "etat": "En service"
     },
     {
-      "id": "mat-init-24",
       "materiel": "Souris",
       "marque": "Logitech",
-      "ref": "",
+      "ref": "MX Anywhere 3S",
       "date": "2026-11-19",
       "caracteristiques": "",
-      "ttc": "45,82",
       "ht": "",
       "tva": "",
-      "etat": "En service"
+      "ttc": "45,82",
+      "etat": "En service",
+      "id": "mat-init-24"
     },
     {
       "id": "mat-init-23",
