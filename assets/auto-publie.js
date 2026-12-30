@@ -169,10 +169,10 @@
           });
           return ajouts;
         }
-        ["ops", "prestations", "clients", "achats", "charges", "evenements"].forEach(fusionner);
+        ["ops", "prestations", "clients", "achats", "charges", "evenements", "materiel"].forEach(fusionner);
         // Purge des éléments supprimés qui traînent encore dans la copie locale
         // (appareil non actualisé) : ils ne seront pas republiés.
-        ["ops", "prestations", "clients", "achats", "charges", "evenements"].forEach(function (cle) {
+        ["ops", "prestations", "clients", "achats", "charges", "evenements", "materiel"].forEach(function (cle) {
           if (local[cle] && local[cle].length) {
             local[cle] = local[cle].filter(function (x) { return !tombe(x); });
           }

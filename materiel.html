@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matériel pro — Agenda</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css?v=38">
+</head>
+<body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Espace responsable</h2>
+      <p>Liste du matériel professionnel — réservé au responsable.<br>Merci de saisir le code responsable.</p>
+      <input type="password" id="code-acces" placeholder="Code responsable" autocomplete="off" required>
+      <button type="submit" class="btn-primaire">Ouvrir le matériel</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
+  <header class="site">
+    <h1>Matériel professionnel</h1>
+  </header>
+
+  <main>
+    <div class="barre-ajout">
+      <button type="button" id="btn-export" class="btn-primaire">&#11014; Publier sur GitHub</button>
+    </div>
+
+    <div class="admin-layout empile">
+      <section class="panneau">
+        <h2 id="titre-formulaire">Nouveau matériel</h2>
+        <form id="form-materiel">
+          <input type="hidden" id="mat-id">
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="m-materiel">Matériel *</label>
+              <input type="text" id="m-materiel" maxlength="60" placeholder="PC Portable, Tablette…" required>
+            </div>
+            <div class="champ">
+              <label for="m-marque">Marque</label>
+              <input type="text" id="m-marque" maxlength="60" placeholder="Apple, Asus…">
+            </div>
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="m-ref">Référence</label>
+              <input type="text" id="m-ref" maxlength="120" placeholder="Modèle, n° série…">
+            </div>
+            <div class="champ">
+              <label for="m-date">Date d'achat</label>
+              <input type="date" id="m-date">
+            </div>
+          </div>
+          <div class="champ">
+            <label for="m-caracs">Caractéristiques</label>
+            <input type="text" id="m-caracs" maxlength="250" placeholder="Écran, processeur, RAM, stockage…">
+          </div>
+          <div class="champ-ligne">
+            <div class="champ">
+              <label for="m-ht">Prix HT (€)</label>
+              <input type="text" id="m-ht" inputmode="decimal" maxlength="20" placeholder="0,00">
+            </div>
+            <div class="champ">
+              <label for="m-tva">TVA (€)</label>
+              <input type="text" id="m-tva" inputmode="decimal" maxlength="20" placeholder="0,00">
+            </div>
+            <div class="champ">
+              <label for="m-ttc">Prix TTC (€)</label>
+              <input type="text" id="m-ttc" inputmode="decimal" maxlength="20" placeholder="0,00">
+            </div>
+          </div>
+          <div class="champ">
+            <label for="m-etat">État</label>
+            <select id="m-etat">
+              <option value="En service">En service</option>
+              <option value="Backup">Backup</option>
+              <option value="Sortie">Sortie</option>
+            </select>
+          </div>
+          <div class="boutons">
+            <button type="submit" class="btn-primaire" id="btn-enregistrer">Enregistrer le matériel</button>
+            <button type="button" class="btn-secondaire" id="btn-annuler" hidden>Annuler</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panneau">
+        <h2>Matériel (<span id="compteur">0</span>) — TTC affiché : <span id="total-ttc">0,00 €</span> · TVA : <span id="total-tva">0,00 €</span></h2>
+        <div class="filtres-materiel" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <input type="search" id="filtre-texte" placeholder="Rechercher (matériel, marque, référence…)" style="flex:1 1 220px;min-height:44px;padding:.5rem .6rem;">
+          <select id="filtre-etat" style="flex:0 1 180px;min-height:44px;padding:.5rem .6rem;">
+            <option value="">Tous les états</option>
+            <option value="En service">En service</option>
+            <option value="Backup">Backup</option>
+            <option value="Sortie">Sortie</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="table-evenements">
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Matériel</th>
+                <th>Marque</th>
+                <th>Réf.</th>
+                <th>Acheté le</th>
+                <th>Caractéristiques</th>
+                <th>Prix TTC</th>
+                <th>HT</th>
+                <th>TVA</th>
+                <th>État</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-materiel"></tbody>
+            <tfoot id="tfoot-materiel"></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/securite.js?v=2"></script>
+  <script src="assets/nav.js?v=16"></script>
+  <script src="assets/auto-publie.js?v=14"></script>
+  <script src="assets/materiel.js?v=1"></script>
+</body>
+</html>

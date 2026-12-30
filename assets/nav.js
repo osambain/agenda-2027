@@ -9,6 +9,7 @@
     { href: "op.html", label: "Fiches OP" },
     { href: "tableau-de-bord.html", label: "Tableau de bord" },
     { href: "achats.html", label: "Achats Pro" },
+    { href: "materiel.html", label: "Matériel" },
     { href: "charges.html", label: "Charges pro" },
     { href: "back-office.html", label: "MDP" },
     { href: "prestations.html", label: "Client" }
@@ -99,7 +100,7 @@
     // Marqueur de version : permet de vérifier d'un coup d'œil qu'un appareil
     // affiche bien la dernière version du site.
     try {
-      var VERSION_SITE = "2026.12.27-J";
+      var VERSION_SITE = "2026.12.30-A";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";

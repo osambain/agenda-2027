@@ -1119,3 +1119,11 @@ body.verrouille header.site .infos-connexion { display: none; }
   background: #fff;
   color: var(--texte);
 }
+
+/* ===== Matériel pro ===== */
+.etat { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.etat-service { background: #e8f7ee; color: #1e7d47; }
+.etat-backup { background: #fff3e0; color: #b26a00; }
+.etat-sortie { background: #fdeaea; color: #b3261e; }
+.case-inline { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: .95rem; cursor: pointer; }
+.case-inline input { width: 20px; height: 20px; accent-color: #2e7d32; flex: none; }

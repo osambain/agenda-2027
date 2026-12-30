@@ -5,6 +5,7 @@
   var CLE_TOKEN = "agenda-2027-token";
   var CLE_ACHATS = "agenda-2027-achats";
   var CLE_CHARGES = "agenda-2027-charges";
+  var CLE_MATERIEL = "agenda-2027-materiel";
 
   function lireJson(cle, defaut) {
     try {
@@ -34,6 +35,12 @@
   function achatsCourants() {
     var loc = lireJson(CLE_ACHATS, null);
     var liste = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.achats) || []).slice();
+    return window.filtrerSupprCles ? window.filtrerSupprCles(liste) : liste;
+  }
+
+  function materielCourant() {
+    var loc = lireJson(CLE_MATERIEL, null);
+    var liste = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.materiel) || []).slice();
     return window.filtrerSupprCles ? window.filtrerSupprCles(liste) : liste;
   }
 
@@ -159,6 +166,8 @@
     document.getElementById("a-ht").value = achat.ht || "";
     document.getElementById("a-tva").value = achat.tva || "";
     document.getElementById("a-ttc").value = achat.ttc || "";
+    var ligneMat = document.getElementById("ligne-materiel");
+    if (ligneMat) ligneMat.hidden = true; // la case ne sert qu'à la création
     document.getElementById("btn-annuler").hidden = false;
     document.getElementById("titre-formulaire").textContent = "Modifier l'achat";
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -168,6 +177,8 @@
     form.reset();
     document.getElementById("achat-id").value = "";
     document.getElementById("btn-annuler").hidden = true;
+    var ligneMat = document.getElementById("ligne-materiel");
+    if (ligneMat) { ligneMat.hidden = false; document.getElementById("a-materiel").checked = false; }
     document.getElementById("titre-formulaire").textContent = "Nouvel achat";
   }
 
@@ -214,6 +225,24 @@
     } else {
       achatData.id = "achat-" + Date.now();
       achats.push(achatData);
+      // Matériel pro : si la case est cochée, l'achat rejoint aussi la page Matériel.
+      var caseMat = document.getElementById("a-materiel");
+      if (caseMat && caseMat.checked) {
+        var matListe = materielCourant();
+        matListe.push({
+          id: "mat-" + Date.now(),
+          materiel: achatData.objet || "Matériel",
+          marque: achatData.fournisseur || "",
+          ref: "",
+          date: achatData.date,
+          caracteristiques: "",
+          ht: achatData.ht || "",
+          tva: achatData.tva || "",
+          ttc: achatData.ttc || "",
+          etat: "En service"
+        });
+        ecrireJson(CLE_MATERIEL, matListe);
+      }
     }
     ecrireJson(CLE_ACHATS, achats);
     viderFormulaire();
@@ -257,6 +286,16 @@
         });
       })(),
       achats: achatsTriees(),
+      materiel: (function () {
+        var loc = lireJson(CLE_MATERIEL, null);
+        var liste = (loc && loc.length !== undefined) ? loc : ((window.AGENDA && window.AGENDA.materiel) || []).slice();
+        liste = window.filtrerSupprCles ? window.filtrerSupprCles(liste) : liste;
+        return liste.slice().sort(function (a, b) {
+          if (a.date !== b.date) return a.date > b.date ? -1 : 1;
+          var la = (a.materiel || "").toLowerCase(), lb = (b.materiel || "").toLowerCase();
+          return la < lb ? -1 : (la > lb ? 1 : 0);
+        });
+      })(),
       charges: (function () {
         var loc = lireJson(CLE_CHARGES, null);
         if (loc && loc.length !== undefined) return loc;
