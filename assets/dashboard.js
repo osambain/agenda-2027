@@ -1163,6 +1163,15 @@
     var el = document.getElementById("donut-urssaf");
     if (!el) return;
     var secteurs = chargesParTrimestre(ops, "charges");
+    // Suit l'année affichée au sélecteur : on ne montre que les trimestres
+    // À DÉCLARER pendant cette année, c'est-à-dire le T4 de l'année
+    // précédente (déclaré en janvier–février) puis T1 à T4 de l'année.
+    var anUrssaf = anneeAffichee();
+    secteurs = secteurs.filter(function (s) {
+      var pq = s.cle.split(" ");
+      var tq = parseInt(pq[0].slice(1), 10), ta = parseInt(pq[1], 10);
+      return ta === anUrssaf || (ta === anUrssaf - 1 && tq === 4);
+    });
     var couleurs = ["#1d4ed8", "#0891b2", "#15803d", "#d97706", "#7c3aed", "#be123c"];
     function compact(v) {
       if (v >= 10000) return Math.round(v / 1000) + "k";
@@ -1192,7 +1201,7 @@
     if (!corps) return;
     var pied = document.getElementById("tfoot-urssaf");
     if (!secteurs.length) {
-      corps.innerHTML = '<tr><td colspan="3" style="color:#64748b">Aucun encaissement pour l\u2019instant \u2014 le trimestre appara\u00eet d\u00e8s la premi\u00e8re OP pay\u00e9e.</td></tr>';
+      corps.innerHTML = '<tr><td colspan="3" style="color:#64748b">Aucun encaissement \u00e0 d\u00e9clarer pour ' + anneeAffichee() + ' \u2014 le trimestre appara\u00eet d\u00e8s la premi\u00e8re OP pay\u00e9e.</td></tr>';
       if (pied) pied.innerHTML = "";
       return;
     }
