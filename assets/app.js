@@ -1194,8 +1194,9 @@ return passe.then(function (contenuFinal) {
       }
     }
     var emplNom = document.getElementById("nom-visiteur");
+    var nom = "";
     if (emplNom) {
-      var nom = adminOk() ? (loginAdminValeur() || "Responsable") : nomConnecte();
+      nom = adminOk() ? (loginAdminValeur() || "Responsable") : nomConnecte();
       if (nom) {
         emplNom.textContent = "Connecté : " + nom;
         emplNom.hidden = false;
@@ -1203,6 +1204,58 @@ return passe.then(function (contenuFinal) {
         emplNom.hidden = true;
       }
     }
+    // Bouton « Changer mon code » : visiteur connecté uniquement (le
+    // responsable gère tous les codes sur la page MDP).
+    var btnCode = document.getElementById("btn-changer-code");
+    if (btnCode) btnCode.hidden = !(nom && !adminOk() && visiteurParNom(nom));
+  }
+
+  // ===== Changer son propre code (visiteur, sur cet appareil) =====
+  // Le visiteur tape son code actuel puis deux fois le nouveau. La nouvelle
+  // empreinte est mémorisée dans la liste LOCALE des visiteurs, qui prime sur
+  // la liste publiée pour son nom (fusion « locaux d'abord »). Le changement
+  // est donc immédiat sur cet appareil, sans intervention du responsable.
+  function installerChangerCode() {
+    var btn = document.getElementById("btn-changer-code");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      if (adminOk()) return; // le responsable passe par la page MDP
+      var nom = nomConnecte();
+      var v = nom ? visiteurParNom(nom) : null;
+      if (!v) { alert("Impossible de trouver votre compte visiteur."); return; }
+      var actuel = prompt("Changer mon code \u2014 étape 1/3\n\nTapez votre code actuel :");
+      if (actuel == null) return;
+      actuel = String(actuel).trim();
+      var hashActuel = window.hacherCode ? window.hacherCode(actuel) : "";
+      var codeSession = "";
+      try { codeSession = localStorage.getItem(CLE_ACCES) || ""; } catch (e0) { /* ignore */ }
+      var okActuel = (v.codeHash && v.codeHash === hashActuel) || (!v.codeHash && v.code === actuel) ||
+        (actuel && actuel === codeSession);
+      if (!okActuel) { alert("Code actuel incorrect \u2014 rien n'a été modifié."); return; }
+      var nouveau = prompt("Étape 2/3\n\nNouveau code (6 caractères minimum) :");
+      if (nouveau == null) return;
+      nouveau = String(nouveau).trim();
+      if (nouveau.length < 6) { alert("Le nouveau code doit contenir au moins 6 caractères \u2014 rien n'a été modifié."); return; }
+      var confirmation = prompt("Étape 3/3\n\nConfirmez le nouveau code :");
+      if (confirmation == null) return;
+      if (String(confirmation).trim() !== nouveau) { alert("Les deux saisies ne correspondent pas \u2014 rien n'a été modifié."); return; }
+      var hash = window.hacherCode ? window.hacherCode(nouveau) : "";
+      if (!hash) { alert("Impossible de chiffrer le code \u2014 rien n'a été modifié."); return; }
+      // Liste locale : uniquement l'entrée du visiteur (la liste publiée
+      // complète le reste). L'absorption est additive : cette entrée tiendra.
+      var loc = lireJson(CLE_VISITEURS, null);
+      if (!loc || loc.length === undefined) loc = [];
+      var trouve = false;
+      for (var i = 0; i < loc.length; i++) {
+        if (loc[i] && slugVisiteur(loc[i].nom || "") === slugVisiteur(v.nom)) {
+          loc[i] = { nom: loc[i].nom, codeHash: hash }; trouve = true; break;
+        }
+      }
+      if (!trouve) loc.push({ nom: v.nom, codeHash: hash });
+      ecrireJson(CLE_VISITEURS, loc);
+      try { localStorage.setItem(CLE_ACCES, nouveau); } catch (e1) { /* ignore */ }
+      alert("\u2705 Code modifié !\n\nVotre nouveau code fonctionne dès maintenant sur cet appareil (l'ancien ne marche plus ici).\n\nSur un autre appareil, utilisez encore votre ancien code : il reste valable tant que le responsable n'a pas mis à jour votre code sur la page MDP.");
+    });
   }
 
   // ===== Suivi des consultations (compteur externe Abacus, sans inscription) =====
@@ -1385,6 +1438,7 @@ return passe.then(function (contenuFinal) {
 
   function initialiser() {
     installerVerrou();
+    installerChangerCode();
     installerModeAdmin();
     installerDeconnexion();
     installerBoutonMaj();
