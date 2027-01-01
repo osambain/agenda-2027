@@ -1,15 +1,56 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LE TABLEAU DE BORD
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
 // =====================================================================
 
 window.AGENDA = {
+  "achats": [
+    {
+      "date": "2026-12-30",
+      "objet": "DD Externe",
+      "fournisseur": "Amazon",
+      "ht": "149,99",
+      "tva": "30",
+      "ttc": "179,99",
+      "id": "achat-1798627636164"
+    }
+  ],
+  "charges": [
+    {
+      "id": "charge-1",
+      "objet": "Assurance perte salaire",
+      "fournisseur": "Swisslife",
+      "prix": "85,24",
+      "recurrence": "Mois"
+    },
+    {
+      "id": "charge-2",
+      "objet": "Responsabilité Civile",
+      "fournisseur": "Hiscox",
+      "prix": "41,00",
+      "recurrence": "Mois"
+    },
+    {
+      "objet": "Abonnement SNCF",
+      "fournisseur": "SNCF",
+      "prix": "299,00",
+      "recurrence": "Décembre",
+      "id": "charge-3"
+    },
+    {
+      "id": "charge-4",
+      "objet": "CFE",
+      "fournisseur": "Impot",
+      "prix": "510,00",
+      "recurrence": "Décembre"
+    }
+  ],
   "titre": "Agenda 2027",
   "annee": 2027,
   "codeAcces": "",
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "loginAdmin": "Sambain",
-  "dateMaj": "2026-12-31T10:05:55.400Z",
+  "dateMaj": "2027-01-01T18:14:45.198Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -47,61 +88,6 @@ window.AGENDA = {
       "codeHash": "96b014868a950dfd76a006631370c7f85d4799c4a66c1629635d3defa09566b1"
     }
   ],
-  "suivi": {
-    "rev": {},
-    "inv": {},
-    "sal": {},
-    "tvaHist": {
-      "2024": {
-        "collecte": 7955.79,
-        "juillet": 4500,
-        "decembre": 3500,
-        "rattrapage": 1032.64
-      },
-      "2025": {
-        "decl": 7955.79,
-        "rattrapage": -44.21
-      },
-      "2026": {
-        "decl": 7499,
-        "rattrapage": -1
-      },
-      "2027": {
-        "decl": 8352.81,
-        "rattrapage": 207.81
-      }
-    },
-    "paiements": {
-      "2025": [
-        1189,
-        111,
-        3064,
-        1206,
-        2148,
-        5161,
-        1657,
-        718,
-        994,
-        2163,
-        2908,
-        4417
-      ],
-      "2026": [
-        1017,
-        1087,
-        836,
-        2813,
-        5738,
-        3017,
-        5510,
-        410.6,
-        2226.8,
-        1050.4,
-        2397.4,
-        2896
-      ]
-    }
-  },
   "ops": [
     {
       "id": "op-1798458160398",
@@ -447,9 +433,9 @@ window.AGENDA = {
       "client": "Quizzbox",
       "commentaire": "OP 01",
       "envoi": "2026-12-12",
-      "paiement": "",
+      "paiement": "2027-01-08",
       "paiementFrais": "2026-12-16",
-      "urssaf": "",
+      "urssaf": "T1 2027",
       "num": 50,
       "lignes": [
         {
@@ -666,47 +652,6 @@ window.AGENDA = {
       "telephone": "+33 6 33 81 33 83"
     }
   ],
-  "achats": [
-    {
-      "date": "2026-12-30",
-      "objet": "DD Externe",
-      "fournisseur": "Amazon",
-      "ht": "149,99",
-      "tva": "30",
-      "ttc": "179,99",
-      "id": "achat-1798627636164"
-    }
-  ],
-  "charges": [
-    {
-      "id": "charge-1",
-      "objet": "Assurance perte salaire",
-      "fournisseur": "Swisslife",
-      "prix": "85,24",
-      "recurrence": "Mois"
-    },
-    {
-      "id": "charge-2",
-      "objet": "Responsabilité Civile",
-      "fournisseur": "Hiscox",
-      "prix": "41,00",
-      "recurrence": "Mois"
-    },
-    {
-      "objet": "Abonnement SNCF",
-      "fournisseur": "SNCF",
-      "prix": "299,00",
-      "recurrence": "Décembre",
-      "id": "charge-3"
-    },
-    {
-      "id": "charge-4",
-      "objet": "CFE",
-      "fournisseur": "Impot",
-      "prix": "510,00",
-      "recurrence": "Décembre"
-    }
-  ],
   "suppr": [
     "local-1796546642857",
     "local-1796546675331",
@@ -867,9 +812,65 @@ window.AGENDA = {
       "titre": "Option 38",
       "lieu": "",
       "categorie": "option",
+      "client": "",
       "description": ""
     }
   ],
+  "suivi": {
+    "rev": {},
+    "inv": {},
+    "sal": {},
+    "tvaHist": {
+      "2024": {
+        "collecte": 7955.79,
+        "juillet": 4500,
+        "decembre": 3500,
+        "rattrapage": 1032.64
+      },
+      "2025": {
+        "decl": 7955.79,
+        "rattrapage": -44.21
+      },
+      "2026": {
+        "decl": 7499,
+        "rattrapage": -1
+      },
+      "2027": {
+        "decl": 8352.81,
+        "rattrapage": 207.81
+      }
+    },
+    "paiements": {
+      "2025": [
+        1189,
+        111,
+        3064,
+        1206,
+        2148,
+        5161,
+        1657,
+        718,
+        994,
+        2163,
+        2908,
+        4417
+      ],
+      "2026": [
+        1017,
+        1087,
+        836,
+        2813,
+        5738,
+        3017,
+        5510,
+        410.6,
+        2226.8,
+        1050.4,
+        2397.4,
+        2896
+      ]
+    }
+  },
   "materiel": [
     {
       "materiel": "DD Externe",
