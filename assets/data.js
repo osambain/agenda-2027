@@ -50,7 +50,7 @@ window.AGENDA = {
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "loginAdmin": "Sambain",
-  "dateMaj": "2027-01-01T18:33:19.374Z",
+  "dateMaj": "2027-01-01T18:34:36.233Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -441,9 +441,9 @@ window.AGENDA = {
       "client": "Quizzbox",
       "commentaire": "OP 01",
       "envoi": "2026-12-12",
-      "paiement": "2027-01-08",
+      "paiement": "",
       "paiementFrais": "2026-12-16",
-      "urssaf": "T1 2027",
+      "urssaf": "",
       "num": 50,
       "lignes": [
         {
