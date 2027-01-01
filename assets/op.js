@@ -1082,7 +1082,7 @@ return passe.then(function (contenuFinal) {
     var ttc = Math.round((info.ht + info.tva) * 100) / 100;
     var html = "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Note de débours " + escapeHtml(info.numero || "") + "</title><style>" +
       "* { box-sizing: border-box; }" +
-      "body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; margin: 14mm; font-size: 12px; }" +
+      "body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; margin: 14mm; font-size: 13.5px; }" +
       ".entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }" +
       ".emetteur { line-height: 1.55; }" +
       ".note-titre { font-size: 17px; font-weight: bold; letter-spacing: 1px; margin-bottom: 6px; }" +
@@ -1093,7 +1093,7 @@ return passe.then(function (contenuFinal) {
       "th, td { border: 1px solid #94a3b8; padding: 8px 10px; text-align: left; vertical-align: top; }" +
       "th { background: #f1f5f9; font-size: 11px; letter-spacing: .5px; }" +
       "td.montant, th.montant { text-align: right; white-space: nowrap; width: 110px; }" +
-      ".bloc-client { margin: 0 0 18px auto; width: 45%; line-height: 1.55; }" +
+      ".bloc-client { margin: 0 0 18px auto; width: 36%; line-height: 1.6; font-size: 14px; }" +
       ".bloc-objet { margin-top: 86px; }" +
       ".bloc-client .client-nom { font-weight: bold; }" +
       ".annexe { color: #64748b; font-style: italic; font-size: 11px; }" +
