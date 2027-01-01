@@ -165,7 +165,11 @@
       </form>
 
       <!-- Boîte de saisie de la note de débours (hors formulaire : reste utilisable même sur une OP payée) -->
-      <div id="lightbox-debours" hidden style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;">
+      <style>
+        #lightbox-debours { position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:80; display:flex; align-items:center; justify-content:center; padding:16px; }
+        #lightbox-debours[hidden] { display:none; }
+      </style>
+      <div id="lightbox-debours" hidden>
         <div style="background:#fff;border-radius:12px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 18px 50px rgba(2,6,23,.35);">
           <h3 style="margin-top:0">🧾 Note de débours</h3>
           <p class="aide">Ces informations génèrent le document à imprimer (ou à enregistrer en PDF depuis la fenêtre d'impression). Elles sont mémorisées sur l'OP pour pouvoir la régénérer à l'identique.</p>
