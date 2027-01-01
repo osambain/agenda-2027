@@ -50,7 +50,7 @@ window.AGENDA = {
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "loginAdmin": "Sambain",
-  "dateMaj": "2027-01-01T18:15:15.872Z",
+  "dateMaj": "2027-01-01T18:20:00.746Z",
   "moisMasques": [],
   "categories": {
     "option": {
