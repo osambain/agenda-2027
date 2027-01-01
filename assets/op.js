@@ -125,7 +125,7 @@
     var els = form.querySelectorAll("input, select, textarea, button");
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (el.id === "btn-deverrouiller" || el.id === "btn-annuler") continue;
+      if (el.id === "btn-deverrouiller" || el.id === "btn-annuler" || el.id === "btn-debours") continue;
       if (formFige) { el._figeAvant = el.disabled; el.disabled = true; }
       else { el.disabled = el._figeAvant || false; el._figeAvant = false; }
     }
@@ -407,6 +407,8 @@
     form.reset();
     document.getElementById("op-id").value = "";
     document.getElementById("btn-annuler").hidden = true;
+    var btnDeb = document.getElementById("btn-debours");
+    if (btnDeb) btnDeb.hidden = true;
     document.getElementById("titre-formulaire").textContent = "Nouvelle OP";
     lignesOpCourantes = [];
     lignesRender();
@@ -554,6 +556,8 @@
     majTrimestre();
     majUrssaf();
     majCalculs();
+    var btnDebours = document.getElementById("btn-debours");
+    if (btnDebours) btnDebours.hidden = !(parserMontant(op.frais) > 0);
     document.getElementById("btn-annuler").hidden = false;
     var numerosTitre = numerosOps();
     document.getElementById("titre-formulaire").textContent = "Modifier l'OP n° " + (numerosTitre[op.id] != null ? numerosTitre[op.id] : "");
@@ -820,6 +824,7 @@
         var out = { id: op.id, date: op.date, dateFin: op.dateFin || "", facture: op.facture || "", client: op.client || "", commentaire: op.commentaire || "", envoi: op.envoi || "", paiement: op.paiement || "", paiementFrais: op.paiementFrais || "", urssaf: op.urssaf || "" };
         if (op.num != null && op.num !== "") out.num = op.num; // numéro libre des OP hors année de l'agenda
         if (op.lignes && op.lignes.length) out.lignes = op.lignes; // prestations ajoutées au forfait
+        if (op.debours) out.debours = op.debours; // note de débours mémorisée
         CHAMPS_CLIENT.forEach(function (cle) { out[cle] = op[cle] || ""; });
         return out;
       }),
@@ -989,4 +994,128 @@ return passe.then(function (contenuFinal) {
     var idFiche = paramsFiche.get("op");
     if (idFiche) ouvrirFiche(idFiche);
   } catch (e) { /* ignore */ }
+
+  // ===== Note de débours (remboursement des frais d'une OP) =====
+
+  var DEBOURS_EMETTEUR = [
+    "Olivier Sambain",
+    "Amuico",
+    "Impasse Fréderic Mistral",
+    "Pérols, 34470",
+    "Téléphone : 06 60 50 21 51",
+    "SIRET : 80845429200018",
+    "Mail : amuico34@gmail.com",
+    "N° TVA Intracommunautaire : FR 11808454292"
+  ];
+
+  function deboursEuro(n) { return n.toFixed(2).replace(".", ",") + " €"; }
+
+  function ouvrirDebours() {
+    var id = document.getElementById("op-id").value;
+    if (!id) { alert("Ouvrez d'abord une OP enregistrée (bouton ✏️ du tableau) pour générer sa note de débours."); return; }
+    var ops = opsCourantes();
+    var op = null;
+    for (var i = 0; i < ops.length; i++) { if (ops[i].id === id) { op = ops[i]; break; } }
+    if (!op) return;
+    if (!(parserMontant(op.frais) > 0)) { alert("Cette OP n'a pas de frais : rien à rembourser, pas de note de débours."); return; }
+    var d = op.debours || {};
+    document.getElementById("debours-numero").value = d.numero || op.facture || "";
+    document.getElementById("debours-date").value = d.date || new Date().toISOString().slice(0, 10);
+    document.getElementById("debours-objet").value = d.objet || op.commentaire || "";
+    document.getElementById("debours-lieu").value = d.lieu || op.lieu || "";
+    document.getElementById("debours-dateprestation").value = d.datePrestation || op.dateFin || op.date || "";
+    document.getElementById("debours-tva").value = d.tva || "";
+    document.getElementById("lightbox-debours").hidden = false;
+  }
+
+  function fermerDebours() {
+    document.getElementById("lightbox-debours").hidden = true;
+  }
+
+  function genererDebours() {
+    var id = document.getElementById("op-id").value;
+    var ops = opsCourantes();
+    var op = null;
+    for (var i = 0; i < ops.length; i++) { if (ops[i].id === id) { op = ops[i]; break; } }
+    if (!op) { fermerDebours(); return; }
+    var ht = parserMontant(op.frais) || 0;
+    if (!(ht > 0)) { alert("Cette OP n'a pas de frais : rien à rembourser, pas de note de débours."); return; }
+    var tva = parserMontant(document.getElementById("debours-tva").value) || 0;
+    var numero = document.getElementById("debours-numero").value.trim();
+    var dateNote = document.getElementById("debours-date").value;
+    var objet = document.getElementById("debours-objet").value.trim();
+    var lieu = document.getElementById("debours-lieu").value.trim();
+    var datePrest = document.getElementById("debours-dateprestation").value;
+    if (!dateNote) { alert("Indiquez la date de la note."); return; }
+    // Mémorisé sur l'OP pour pouvoir régénérer la note à l'identique
+    for (var j = 0; j < ops.length; j++) {
+      if (ops[j].id === id) {
+        ops[j].debours = { numero: numero, date: dateNote, objet: objet, lieu: lieu, datePrestation: datePrest, tva: document.getElementById("debours-tva").value.trim() };
+        break;
+      }
+    }
+    enregistrerOps(ops);
+    imprimerDebours({ numero: numero, dateNote: dateNote, objet: objet, lieu: lieu, datePrestation: datePrest, ht: ht, tva: tva });
+  }
+
+  function imprimerDebours(info) {
+    var lignesEmetteur = DEBOURS_EMETTEUR.map(function (l) { return escapeHtml(l); }).join("<br>");
+    var ttc = Math.round((info.ht + info.tva) * 100) / 100;
+    var html = "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Note de débours " + escapeHtml(info.numero || "") + "</title><style>" +
+      "* { box-sizing: border-box; }" +
+      "body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; margin: 14mm; font-size: 12px; }" +
+      ".entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }" +
+      ".emetteur { line-height: 1.55; }" +
+      ".note-titre { font-size: 17px; font-weight: bold; letter-spacing: 1px; margin-bottom: 6px; }" +
+      ".titre-droite { text-align: right; line-height: 1.5; }" +
+      ".bloc-objet { margin: 28px 0 20px; line-height: 1.6; }" +
+      ".bloc-objet p { margin: 0; }" +
+      "table { width: 100%; border-collapse: collapse; margin-top: 8px; }" +
+      "th, td { border: 1px solid #94a3b8; padding: 8px 10px; text-align: left; vertical-align: top; }" +
+      "th { background: #f1f5f9; font-size: 11px; letter-spacing: .5px; }" +
+      "td.montant, th.montant { text-align: right; white-space: nowrap; width: 110px; }" +
+      ".annexe { color: #64748b; font-style: italic; font-size: 11px; }" +
+      ".iban { margin-top: 26px; line-height: 1.6; }" +
+      "@media print { @page { size: A4; margin: 0; } body { margin: 14mm; } }" +
+      "</style></head><body>" +
+      '<div class="entete">' +
+      '<div class="emetteur">' + lignesEmetteur + "</div>" +
+      '<div class="titre-droite"><div class="note-titre">NOTE DE DEBOURS</div>' +
+      (info.numero ? "<div>" + escapeHtml(info.numero) + "</div>" : "") +
+      "<div>" + escapeHtml(formatDateFr(info.dateNote)) + "</div></div>" +
+      "</div>" +
+      '<div class="bloc-objet">' +
+      (info.objet ? "<p><strong>Objet :</strong> " + escapeHtml(info.objet) + "</p>" : "") +
+      (info.lieu ? "<p><strong>Lieu :</strong> " + escapeHtml(info.lieu) + "</p>" : "") +
+      (info.datePrestation ? "<p><strong>Date :</strong> " + escapeHtml(formatDateFr(info.datePrestation)) + "</p>" : "") +
+      "</div>" +
+      "<table><thead><tr><th>DESCRIPTION</th><th class=\"montant\">FRAIS HT</th><th class=\"montant\">TVA</th><th class=\"montant\">FRAIS TTC</th></tr></thead><tbody>" +
+      "<tr><td>Frais de déplacement TTC<br><span class=\"annexe\">Détail et justificatifs en annexe</span></td>" +
+      "<td class=\"montant\">" + deboursEuro(info.ht) + "</td>" +
+      "<td class=\"montant\">" + deboursEuro(info.tva) + "</td>" +
+      "<td class=\"montant\">" + deboursEuro(ttc) + "</td></tr></tbody></table>" +
+      '<p class="iban">Veuillez établir les virements sur le compte IBAN FR76 4061 8804 8000 0402 1565 833<br>Les règlements doivent être effectués dans les 30 jours.</p>' +
+      "</body></html>";
+    var iframe = document.createElement("iframe");
+    iframe.style.position = "fixed"; iframe.style.right = "0"; iframe.style.bottom = "0";
+    iframe.style.width = "0"; iframe.style.height = "0"; iframe.style.border = "0";
+    document.body.appendChild(iframe);
+    var doc = iframe.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+    var nettoyer = function () { if (iframe.parentNode) iframe.parentNode.removeChild(iframe); };
+    if (iframe.contentWindow.addEventListener) iframe.contentWindow.addEventListener("afterprint", nettoyer);
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+    setTimeout(nettoyer, 60000); // repli si afterprint ne se déclenche pas
+    fermerDebours();
+  }
+
+  var btnDebours = document.getElementById("btn-debours");
+  if (btnDebours) btnDebours.addEventListener("click", ouvrirDebours);
+  var btnDeboursGenerer = document.getElementById("btn-debours-generer");
+  if (btnDeboursGenerer) btnDeboursGenerer.addEventListener("click", genererDebours);
+  var btnDeboursFermer = document.getElementById("btn-debours-fermer");
+  if (btnDeboursFermer) btnDeboursFermer.addEventListener("click", fermerDebours);
+  var lightboxDebours = document.getElementById("lightbox-debours");
+  if (lightboxDebours) lightboxDebours.addEventListener("click", function (e) { if (e.target === this) fermerDebours(); });
 })();
