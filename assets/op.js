@@ -1040,6 +1040,20 @@ return passe.then(function (contenuFinal) {
     if (!op) { fermerDebours(); return; }
     var ht = parserMontant(op.frais) || 0;
     if (!(ht > 0)) { alert("Cette OP n'a pas de frais : rien à rembourser, pas de note de débours."); return; }
+    // Coordonnées du client (fiche client de l'OP), pour l'en-tête du document
+    var fiche = null;
+    clientsCourants().forEach(function (c) { if (c.nom === op.client) fiche = c; });
+    var lignesClient = [];
+    if (fiche) {
+      if (fiche.societe) lignesClient.push(fiche.societe);
+      if (fiche.nom && fiche.nom !== fiche.societe) lignesClient.push(fiche.nom);
+      if (fiche.contact) lignesClient.push(fiche.contact);
+      if (fiche.adresseFacturation) lignesClient.push(fiche.adresseFacturation);
+      if (fiche.mail) lignesClient.push(fiche.mail);
+      if (fiche.telephone) lignesClient.push(fiche.telephone);
+    } else if (op.client) {
+      lignesClient.push(op.client);
+    }
     var tva = parserMontant(document.getElementById("debours-tva").value) || 0;
     var numero = document.getElementById("debours-numero").value.trim();
     var dateNote = document.getElementById("debours-date").value;
@@ -1055,7 +1069,7 @@ return passe.then(function (contenuFinal) {
       }
     }
     enregistrerOps(ops);
-    imprimerDebours({ numero: numero, dateNote: dateNote, objet: objet, lieu: lieu, datePrestation: datePrest, ht: ht, tva: tva });
+    imprimerDebours({ numero: numero, dateNote: dateNote, objet: objet, lieu: lieu, datePrestation: datePrest, ht: ht, tva: tva, client: lignesClient });
   }
 
   function imprimerDebours(info) {
@@ -1074,6 +1088,8 @@ return passe.then(function (contenuFinal) {
       "th, td { border: 1px solid #94a3b8; padding: 8px 10px; text-align: left; vertical-align: top; }" +
       "th { background: #f1f5f9; font-size: 11px; letter-spacing: .5px; }" +
       "td.montant, th.montant { text-align: right; white-space: nowrap; width: 110px; }" +
+      ".bloc-client { margin: 0 0 18px auto; width: 50%; line-height: 1.55; }" +
+      ".bloc-client .client-nom { font-weight: bold; }" +
       ".annexe { color: #64748b; font-style: italic; font-size: 11px; }" +
       ".iban { margin-top: 26px; line-height: 1.6; }" +
       "@media print { @page { size: A4; margin: 0; } body { margin: 14mm; } }" +
@@ -1084,6 +1100,9 @@ return passe.then(function (contenuFinal) {
       (info.numero ? "<div>" + escapeHtml(info.numero) + "</div>" : "") +
       "<div>" + escapeHtml(formatDateFr(info.dateNote)) + "</div></div>" +
       "</div>" +
+      (info.client && info.client.length
+        ? '<div class="bloc-client">' + info.client.map(function (l, i) { return (i === 0 ? '<div class="client-nom">' : '<div>') + escapeHtml(l) + "</div>"; }).join("") + "</div>"
+        : "") +
       '<div class="bloc-objet">' +
       (info.objet ? "<p><strong>Objet :</strong> " + escapeHtml(info.objet) + "</p>" : "") +
       (info.lieu ? "<p><strong>Lieu :</strong> " + escapeHtml(info.lieu) + "</p>" : "") +
