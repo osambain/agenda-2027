@@ -1048,7 +1048,12 @@ return passe.then(function (contenuFinal) {
       if (fiche.societe) lignesClient.push(fiche.societe);
       if (fiche.nom && fiche.nom !== fiche.societe) lignesClient.push(fiche.nom);
       if (fiche.contact) lignesClient.push(fiche.contact);
-      if (fiche.adresseFacturation) lignesClient.push(fiche.adresseFacturation);
+      if (fiche.adresseFacturation) {
+        // Rue sur une ligne, code postal + ville sur la ligne suivante
+        var mAddr = String(fiche.adresseFacturation).match(/^(.*?)[,\s]+(\d{5}\b.*)$/);
+        if (mAddr) { lignesClient.push(mAddr[1].trim()); lignesClient.push(mAddr[2].trim()); }
+        else lignesClient.push(fiche.adresseFacturation);
+      }
       if (fiche.mail) lignesClient.push(fiche.mail);
       if (fiche.telephone) lignesClient.push(fiche.telephone);
     } else if (op.client) {
@@ -1088,7 +1093,8 @@ return passe.then(function (contenuFinal) {
       "th, td { border: 1px solid #94a3b8; padding: 8px 10px; text-align: left; vertical-align: top; }" +
       "th { background: #f1f5f9; font-size: 11px; letter-spacing: .5px; }" +
       "td.montant, th.montant { text-align: right; white-space: nowrap; width: 110px; }" +
-      ".bloc-client { margin: 0 0 18px auto; width: 50%; line-height: 1.55; }" +
+      ".bloc-client { margin: 0 0 18px auto; width: 45%; line-height: 1.55; }" +
+      ".bloc-objet { margin-top: 86px; }" +
       ".bloc-client .client-nom { font-weight: bold; }" +
       ".annexe { color: #64748b; font-style: italic; font-size: 11px; }" +
       ".iban { margin-top: 26px; line-height: 1.6; }" +
