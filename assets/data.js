@@ -1,8 +1,52 @@
 // =====================================================================
-// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LES FICHES OP
+// DONNÉES DE L'AGENDA — GÉNÉRÉ DEPUIS LA PAGE MATERIEL
 // =====================================================================
 
 window.AGENDA = {
+  "titre": "Agenda 2027",
+  "annee": 2027,
+  "codeAcces": "",
+  "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
+  "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
+  "loginAdmin": "Sambain",
+  "dateMaj": "2027-01-02T13:41:45.012Z",
+  "moisMasques": [],
+  "categories": {
+    "option": {
+      "label": "Option",
+      "couleur": "#e07a3f"
+    },
+    "op": {
+      "label": "OP",
+      "couleur": "#2e7d32"
+    },
+    "perso": {
+      "label": "Perso",
+      "couleur": "#2563eb"
+    }
+  },
+  "visiteurs": [
+    {
+      "nom": "Olivier",
+      "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
+    },
+    {
+      "nom": "Netkin",
+      "codeHash": "9b1fe10e2e1c0ddbcab7c260c23b4584572b4b775fabf8ce7f9ef55a2f9d2f34"
+    },
+    {
+      "nom": "Quizzbox",
+      "codeHash": "da48de9ee9b693654d98d63b9473f3cca61b7438eb2894159aa90e6069cec46a"
+    },
+    {
+      "nom": "Appcraft",
+      "codeHash": "3f0daf9d9708efbdf92098898a07b07e6af79f44a016e49874ddac6aba50264e"
+    },
+    {
+      "nom": "Bewi",
+      "codeHash": "96b014868a950dfd76a006631370c7f85d4799c4a66c1629635d3defa09566b1"
+    }
+  ],
   "achats": [
     {
       "date": "2026-12-30",
@@ -44,48 +88,318 @@ window.AGENDA = {
       "recurrence": "Décembre"
     }
   ],
-  "titre": "Agenda 2027",
-  "annee": 2027,
-  "codeAcces": "",
-  "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
-  "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
-  "loginAdmin": "Sambain",
-  "dateMaj": "2027-01-02T11:02:57.187Z",
-  "moisMasques": [],
-  "categories": {
-    "option": {
-      "label": "Option",
-      "couleur": "#e07a3f"
-    },
-    "op": {
-      "label": "OP",
-      "couleur": "#2e7d32"
-    },
-    "perso": {
-      "label": "Perso",
-      "couleur": "#2563eb"
-    }
-  },
-  "visiteurs": [
+  "materiel": [
     {
-      "nom": "Olivier",
-      "codeHash": "c8c3030ba05a32c335b40c3323e7e05a73e3256d19d3adbc805d55dbdf5c36e3"
+      "materiel": "DD Externe",
+      "marque": "LaCie",
+      "ref": "Rugged Mini 2To",
+      "date": "2026-12-30",
+      "caracteristiques": "Portable 2.5\", Disque Dur Externe pour PC Mac iPad & iPhone, Data Rescue Service (LAC900 0298)",
+      "ht": "149,99",
+      "tva": "0,00",
+      "ttc": "149,99",
+      "etat": "En service",
+      "id": "mat-init-26"
     },
     {
-      "nom": "Netkin",
-      "codeHash": "9b1fe10e2e1c0ddbcab7c260c23b4584572b4b775fabf8ce7f9ef55a2f9d2f34"
+      "materiel": "Chargeur 100W",
+      "marque": "Ugreen",
+      "ref": "Nexode 100W",
+      "date": "2026-11-19",
+      "caracteristiques": "Chargeur USB C Rapide 4 Ports GaN Tech Prise USB C",
+      "ht": "26,66",
+      "tva": "0,00",
+      "ttc": "26,66",
+      "etat": "En service",
+      "id": "mat-init-25"
     },
     {
-      "nom": "Quizzbox",
-      "codeHash": "da48de9ee9b693654d98d63b9473f3cca61b7438eb2894159aa90e6069cec46a"
+      "materiel": "Souris",
+      "marque": "Logitech",
+      "ref": "MX Anywhere 3S",
+      "date": "2026-11-19",
+      "caracteristiques": "",
+      "ht": "26,66",
+      "tva": "0,00",
+      "ttc": "26,66",
+      "etat": "En service",
+      "id": "mat-init-24"
     },
     {
-      "nom": "Appcraft",
-      "codeHash": "3f0daf9d9708efbdf92098898a07b07e6af79f44a016e49874ddac6aba50264e"
+      "id": "mat-init-23",
+      "materiel": "Sac a dos",
+      "marque": "Haize",
+      "ref": "Rolltop 25 Original edt.",
+      "date": "2025-12-24",
+      "caracteristiques": "",
+      "ttc": "289,00",
+      "ht": "",
+      "tva": "",
+      "etat": "En service"
     },
     {
-      "nom": "Bewi",
-      "codeHash": "96b014868a950dfd76a006631370c7f85d4799c4a66c1629635d3defa09566b1"
+      "id": "mat-init-21",
+      "materiel": "HDD NAS",
+      "marque": "Seagate",
+      "ref": "IronWolf 2To ST2000VNZ03",
+      "date": "2025-12-08",
+      "caracteristiques": "Disque dur interne NAS HDD, CMR 3.5 pouces, SATA 6 Gb/s, 5900 tr/min, 256 Mo de cache, pour NAS RAID, Services Rescue",
+      "ttc": "109,19",
+      "ht": "90,99",
+      "tva": "18,20",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-22",
+      "materiel": "HDD NAS",
+      "marque": "WD Red",
+      "ref": "WD Red Plus 2 To",
+      "date": "2025-12-08",
+      "caracteristiques": "Disque dur interne NAS 3,5 pouces, 5400 RPM, SATA 6 Gb/s, CMR, cache 64 Mo",
+      "ttc": "94,99",
+      "ht": "79,16",
+      "tva": "15,83",
+      "etat": "En service"
+    },
+    {
+      "materiel": "NAS",
+      "marque": "Ugreen",
+      "ref": "DH2300",
+      "date": "2025-12-08",
+      "caracteristiques": "",
+      "ht": "157,49",
+      "tva": "31,50",
+      "ttc": "188,99",
+      "etat": "En service",
+      "id": "mat-init-20"
+    },
+    {
+      "id": "mat-init-19",
+      "materiel": "Iphone Backup",
+      "marque": "Apple",
+      "ref": "Iphone 14",
+      "date": "2025-09-13",
+      "caracteristiques": "",
+      "ttc": "399,00",
+      "ht": "319,20",
+      "tva": "79,80",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-18",
+      "materiel": "Clavier",
+      "marque": "Logitech",
+      "ref": "Logitech MX Keys Mini",
+      "date": "2024-11-18",
+      "caracteristiques": "",
+      "ttc": "69,99",
+      "ht": "58,32",
+      "tva": "11,67",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-17",
+      "materiel": "PC Portable",
+      "marque": "Asus",
+      "ref": "ASUS Zenbook Pro 14 OLED UX6404",
+      "date": "2024-11-16",
+      "caracteristiques": "13th Gen Intel Core i9-13900H, 16GB DDR5, 1TB M.2 NVMe PCIe 4.0 SSD, NVIDIA GeForce RTX 4060 Laptop, Intel UHD Graphics, Windows 11 Home",
+      "ttc": "1899,99",
+      "ht": "1583,32",
+      "tva": "316,67",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-16",
+      "materiel": "Routeur wifi box",
+      "marque": "TP-Link",
+      "ref": "Deco Wifi 6 X1500",
+      "date": "2024-10-29",
+      "caracteristiques": "",
+      "ttc": "129,99",
+      "ht": "108,32",
+      "tva": "21,67",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-15",
+      "materiel": "Sac a dos",
+      "marque": "Kapten & Son",
+      "ref": "Banff All Black 28 à 35l",
+      "date": "2024-01-10",
+      "caracteristiques": "",
+      "ttc": "121,06",
+      "ht": "100,88",
+      "tva": "20,18",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-14",
+      "materiel": "Switch HDMI",
+      "marque": "Blackmagic",
+      "ref": "Atem mini",
+      "date": "2023-10-27",
+      "caracteristiques": "Atem mini",
+      "ttc": "229,99",
+      "ht": "191,66",
+      "tva": "38,33",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-13",
+      "materiel": "Ecran portable",
+      "marque": "Koorui",
+      "ref": "B0BK3BR1MY",
+      "date": "2023-07-09",
+      "caracteristiques": "Ecran Portable - KOORUI 15.6 Pouces 1080P FHD Moniteur Portable IPS",
+      "ttc": "100,00",
+      "ht": "76,38",
+      "tva": "15,28",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-12",
+      "materiel": "Valise",
+      "marque": "Delsey",
+      "ref": "205880211",
+      "date": "2023-07-04",
+      "caracteristiques": "SEG 2 VA TR CAB BUS EXT 4DR 55",
+      "ttc": "151,32",
+      "ht": "126,10",
+      "tva": "25,22",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-11",
+      "materiel": "CPL Haut Débit",
+      "marque": "Netgear",
+      "ref": "PLP2000-100FRS",
+      "date": "2023-01-15",
+      "caracteristiques": "2000 Mbps avec Prise filtrée et 2 Ports Ethernet",
+      "ttc": "95,20",
+      "ht": "79,33",
+      "tva": "15,87",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-10",
+      "materiel": "Iphone",
+      "marque": "Apple",
+      "ref": "14 pro Max",
+      "date": "2022-12-30",
+      "caracteristiques": "",
+      "ttc": "1234,88",
+      "ht": "1029,06",
+      "tva": "205,82",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-09",
+      "materiel": "CPL Haut Débit",
+      "marque": "Netgear",
+      "ref": "PLP2000-100FRS",
+      "date": "2022-07-22",
+      "caracteristiques": "2000 Mbps avec Prise filtrée et 2 Ports Ethernet",
+      "ttc": "109,00",
+      "ht": "90,83",
+      "tva": "18,17",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-08",
+      "materiel": "PC Portable",
+      "marque": "Asus",
+      "ref": "X515F",
+      "date": "2022-02-26",
+      "caracteristiques": "Ram 8Go SSS 512Go",
+      "ttc": "499,00",
+      "ht": "415,83",
+      "tva": "83,17",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-07",
+      "materiel": "Tablette",
+      "marque": "Microsoft",
+      "ref": "Surface GO 2",
+      "date": "2021-12-20",
+      "caracteristiques": "Ram 4Go SSD 64Go",
+      "ttc": "270,00",
+      "ht": "225,00",
+      "tva": "45,00",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-04",
+      "materiel": "PC Portable",
+      "marque": "MSI",
+      "ref": "GE66 Raider 11UG-407FR",
+      "date": "2021-12-12",
+      "caracteristiques": "15,6 pouces I7 11gen Ram 32Go 1023Go Nvidia GeGorce RTX3070",
+      "ttc": "1710,99",
+      "ht": "1425,00",
+      "tva": "285,00",
+      "etat": "Backup"
+    },
+    {
+      "id": "mat-init-06",
+      "materiel": "Routeur 4G",
+      "marque": "TP-Link",
+      "ref": "Archer MR600",
+      "date": "2020-10-31",
+      "caracteristiques": "",
+      "ttc": "143,98",
+      "ht": "143,98",
+      "tva": "",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-05",
+      "materiel": "PC Portable",
+      "marque": "Asus",
+      "ref": "Zenbook UX434FQ-AI074T",
+      "date": "2020-10-05",
+      "caracteristiques": "14 pouces I7 10gen Ram16go SSD 1023Go Nvidia GeForce MX350",
+      "ttc": "1298,50",
+      "ht": "1298,50",
+      "tva": "",
+      "etat": "En service"
+    },
+    {
+      "id": "mat-init-03",
+      "materiel": "Tablette",
+      "marque": "Apple",
+      "ref": "Ipad Mini 4",
+      "date": "2019-05-22",
+      "caracteristiques": "Wifi 64 Go Gris",
+      "ttc": "228,24",
+      "ht": "228,24",
+      "tva": "",
+      "etat": "Backup"
+    },
+    {
+      "id": "mat-init-02",
+      "materiel": "PC Portable",
+      "marque": "HP",
+      "ref": "Pavillon 15-cx0008nf",
+      "date": "2018-09-18",
+      "caracteristiques": "15 pouces I5 8gen Ram 8Go SSD 512Go Nvidia GeForce GTX1050",
+      "ttc": "680,07",
+      "ht": "680,07",
+      "tva": "",
+      "etat": "Sortie"
+    },
+    {
+      "id": "mat-init-01",
+      "materiel": "Macbook pro",
+      "marque": "Apple",
+      "ref": "Macbook pro",
+      "date": "2017-03-03",
+      "caracteristiques": "",
+      "ttc": "1490,00",
+      "ht": "1490,00",
+      "tva": "",
+      "etat": "Sortie"
     }
   ],
   "ops": [
@@ -740,7 +1054,6 @@ window.AGENDA = {
       "titre": "Perso",
       "lieu": "",
       "categorie": "perso",
-      "client": "",
       "description": ""
     },
     {
@@ -751,7 +1064,6 @@ window.AGENDA = {
       "titre": "Perso",
       "lieu": "",
       "categorie": "perso",
-      "client": "",
       "description": ""
     },
     {
@@ -762,7 +1074,6 @@ window.AGENDA = {
       "titre": "Option 75",
       "lieu": "",
       "categorie": "option",
-      "client": "",
       "description": ""
     },
     {
@@ -773,7 +1084,6 @@ window.AGENDA = {
       "titre": "Option 01",
       "lieu": "",
       "categorie": "option",
-      "client": "",
       "description": ""
     },
     {
@@ -784,7 +1094,6 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "",
       "description": ""
     },
     {
@@ -795,7 +1104,6 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "",
       "description": ""
     },
     {
@@ -806,7 +1114,6 @@ window.AGENDA = {
       "titre": "Option 59",
       "lieu": "",
       "categorie": "option",
-      "client": "",
       "description": ""
     },
     {
@@ -817,7 +1124,6 @@ window.AGENDA = {
       "titre": "Option 38",
       "lieu": "",
       "categorie": "option",
-      "client": "",
       "description": ""
     },
     {
@@ -828,7 +1134,6 @@ window.AGENDA = {
       "titre": "Option 38",
       "lieu": "",
       "categorie": "option",
-      "client": "",
       "description": ""
     }
   ],
@@ -886,319 +1191,5 @@ window.AGENDA = {
         2896
       ]
     }
-  },
-  "materiel": [
-    {
-      "materiel": "DD Externe",
-      "marque": "LaCie",
-      "ref": "Rugged Mini 2To",
-      "date": "2026-12-30",
-      "caracteristiques": "Portable 2.5\", Disque Dur Externe pour PC Mac iPad & iPhone, Data Rescue Service (LAC900 0298)",
-      "ht": "149,99",
-      "tva": "0,00",
-      "ttc": "149,99",
-      "etat": "En service",
-      "id": "mat-init-26"
-    },
-    {
-      "materiel": "Chargeur 100W",
-      "marque": "Ugreen",
-      "ref": "Nexode 100W",
-      "date": "2026-11-19",
-      "caracteristiques": "Chargeur USB C Rapide 4 Ports GaN Tech Prise USB C",
-      "ht": "26,66",
-      "tva": "0,00",
-      "ttc": "26,66",
-      "etat": "En service",
-      "id": "mat-init-25"
-    },
-    {
-      "materiel": "Souris",
-      "marque": "Logitech",
-      "ref": "MX Anywhere 3S",
-      "date": "2026-11-19",
-      "caracteristiques": "",
-      "ht": "26,66",
-      "tva": "0,00",
-      "ttc": "26,66",
-      "etat": "En service",
-      "id": "mat-init-24"
-    },
-    {
-      "id": "mat-init-23",
-      "materiel": "Sac a dos",
-      "marque": "Haize",
-      "ref": "Rolltop 25 Original edt.",
-      "date": "2025-12-24",
-      "caracteristiques": "",
-      "ttc": "289,00",
-      "ht": "",
-      "tva": "",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-21",
-      "materiel": "HDD NAS",
-      "marque": "Seagate",
-      "ref": "IronWolf 2To ST2000VNZ03",
-      "date": "2025-12-08",
-      "caracteristiques": "Disque dur interne NAS HDD, CMR 3.5 pouces, SATA 6 Gb/s, 5900 tr/min, 256 Mo de cache, pour NAS RAID, Services Rescue",
-      "ttc": "109,19",
-      "ht": "90,99",
-      "tva": "18,20",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-22",
-      "materiel": "HDD NAS",
-      "marque": "WD Red",
-      "ref": "WD Red Plus 2 To",
-      "date": "2025-12-08",
-      "caracteristiques": "Disque dur interne NAS 3,5 pouces, 5400 RPM, SATA 6 Gb/s, CMR, cache 64 Mo",
-      "ttc": "94,99",
-      "ht": "79,16",
-      "tva": "15,83",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-20",
-      "materiel": "NAS",
-      "marque": "Ugreen",
-      "ref": "",
-      "date": "2025-12-08",
-      "caracteristiques": "",
-      "ttc": "188,99",
-      "ht": "157,49",
-      "tva": "31,50",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-19",
-      "materiel": "Iphone Backup",
-      "marque": "Apple",
-      "ref": "Iphone 14",
-      "date": "2025-09-13",
-      "caracteristiques": "",
-      "ttc": "399,00",
-      "ht": "319,20",
-      "tva": "79,80",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-18",
-      "materiel": "Clavier",
-      "marque": "Logitech",
-      "ref": "Logitech MX Keys Mini",
-      "date": "2024-11-18",
-      "caracteristiques": "",
-      "ttc": "69,99",
-      "ht": "58,32",
-      "tva": "11,67",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-17",
-      "materiel": "PC Portable",
-      "marque": "Asus",
-      "ref": "ASUS Zenbook Pro 14 OLED UX6404",
-      "date": "2024-11-16",
-      "caracteristiques": "13th Gen Intel Core i9-13900H, 16GB DDR5, 1TB M.2 NVMe PCIe 4.0 SSD, NVIDIA GeForce RTX 4060 Laptop, Intel UHD Graphics, Windows 11 Home",
-      "ttc": "1899,99",
-      "ht": "1583,32",
-      "tva": "316,67",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-16",
-      "materiel": "Routeur wifi box",
-      "marque": "TP-Link",
-      "ref": "Deco Wifi 6 X1500",
-      "date": "2024-10-29",
-      "caracteristiques": "",
-      "ttc": "129,99",
-      "ht": "108,32",
-      "tva": "21,67",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-15",
-      "materiel": "Sac a dos",
-      "marque": "Kapten & Son",
-      "ref": "Banff All Black 28 à 35l",
-      "date": "2024-01-10",
-      "caracteristiques": "",
-      "ttc": "121,06",
-      "ht": "100,88",
-      "tva": "20,18",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-14",
-      "materiel": "Switch HDMI",
-      "marque": "Blackmagic",
-      "ref": "Atem mini",
-      "date": "2023-10-27",
-      "caracteristiques": "Atem mini",
-      "ttc": "229,99",
-      "ht": "191,66",
-      "tva": "38,33",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-13",
-      "materiel": "Ecran portable",
-      "marque": "Koorui",
-      "ref": "B0BK3BR1MY",
-      "date": "2023-07-09",
-      "caracteristiques": "Ecran Portable - KOORUI 15.6 Pouces 1080P FHD Moniteur Portable IPS",
-      "ttc": "100,00",
-      "ht": "76,38",
-      "tva": "15,28",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-12",
-      "materiel": "Valise",
-      "marque": "Delsey",
-      "ref": "205880211",
-      "date": "2023-07-04",
-      "caracteristiques": "SEG 2 VA TR CAB BUS EXT 4DR 55",
-      "ttc": "151,32",
-      "ht": "126,10",
-      "tva": "25,22",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-11",
-      "materiel": "CPL Haut Débit",
-      "marque": "Netgear",
-      "ref": "PLP2000-100FRS",
-      "date": "2023-01-15",
-      "caracteristiques": "2000 Mbps avec Prise filtrée et 2 Ports Ethernet",
-      "ttc": "95,20",
-      "ht": "79,33",
-      "tva": "15,87",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-10",
-      "materiel": "Iphone",
-      "marque": "Apple",
-      "ref": "14 pro Max",
-      "date": "2022-12-30",
-      "caracteristiques": "",
-      "ttc": "1234,88",
-      "ht": "1029,06",
-      "tva": "205,82",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-09",
-      "materiel": "CPL Haut Débit",
-      "marque": "Netgear",
-      "ref": "PLP2000-100FRS",
-      "date": "2022-07-22",
-      "caracteristiques": "2000 Mbps avec Prise filtrée et 2 Ports Ethernet",
-      "ttc": "109,00",
-      "ht": "90,83",
-      "tva": "18,17",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-08",
-      "materiel": "PC Portable",
-      "marque": "Asus",
-      "ref": "X515F",
-      "date": "2022-02-26",
-      "caracteristiques": "Ram 8Go SSS 512Go",
-      "ttc": "499,00",
-      "ht": "415,83",
-      "tva": "83,17",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-07",
-      "materiel": "Tablette",
-      "marque": "Microsoft",
-      "ref": "Surface GO 2",
-      "date": "2021-12-20",
-      "caracteristiques": "Ram 4Go SSD 64Go",
-      "ttc": "270,00",
-      "ht": "225,00",
-      "tva": "45,00",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-04",
-      "materiel": "PC Portable",
-      "marque": "MSI",
-      "ref": "GE66 Raider 11UG-407FR",
-      "date": "2021-12-12",
-      "caracteristiques": "15,6 pouces I7 11gen Ram 32Go 1023Go Nvidia GeGorce RTX3070",
-      "ttc": "1710,99",
-      "ht": "1425,00",
-      "tva": "285,00",
-      "etat": "Backup"
-    },
-    {
-      "id": "mat-init-06",
-      "materiel": "Routeur 4G",
-      "marque": "TP-Link",
-      "ref": "Archer MR600",
-      "date": "2020-10-31",
-      "caracteristiques": "",
-      "ttc": "143,98",
-      "ht": "143,98",
-      "tva": "",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-05",
-      "materiel": "PC Portable",
-      "marque": "Asus",
-      "ref": "Zenbook UX434FQ-AI074T",
-      "date": "2020-10-05",
-      "caracteristiques": "14 pouces I7 10gen Ram16go SSD 1023Go Nvidia GeForce MX350",
-      "ttc": "1298,50",
-      "ht": "1298,50",
-      "tva": "",
-      "etat": "En service"
-    },
-    {
-      "id": "mat-init-03",
-      "materiel": "Tablette",
-      "marque": "Apple",
-      "ref": "Ipad Mini 4",
-      "date": "2019-05-22",
-      "caracteristiques": "Wifi 64 Go Gris",
-      "ttc": "228,24",
-      "ht": "228,24",
-      "tva": "",
-      "etat": "Backup"
-    },
-    {
-      "id": "mat-init-02",
-      "materiel": "PC Portable",
-      "marque": "HP",
-      "ref": "Pavillon 15-cx0008nf",
-      "date": "2018-09-18",
-      "caracteristiques": "15 pouces I5 8gen Ram 8Go SSD 512Go Nvidia GeForce GTX1050",
-      "ttc": "680,07",
-      "ht": "680,07",
-      "tva": "",
-      "etat": "Sortie"
-    },
-    {
-      "id": "mat-init-01",
-      "materiel": "Macbook pro",
-      "marque": "Apple",
-      "ref": "Macbook pro",
-      "date": "2017-03-03",
-      "caracteristiques": "",
-      "ttc": "1490,00",
-      "ht": "1490,00",
-      "tva": "",
-      "etat": "Sortie"
-    }
-  ]
+  }
 };
