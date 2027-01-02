@@ -50,7 +50,7 @@ window.AGENDA = {
   "codeAdminHash": "35b69c6f6a8cbc4d88f670c07296a53095a8df5e3db45192efe0b98f8ad7b6b0",
   "codeAdminHashFinances": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "loginAdmin": "Sambain",
-  "dateMaj": "2027-01-01T18:34:36.233Z",
+  "dateMaj": "2027-01-02T10:00:01.715Z",
   "moisMasques": [],
   "categories": {
     "option": {
@@ -359,6 +359,14 @@ window.AGENDA = {
           "coef": 2.5
         }
       ],
+      "debours": {
+        "numero": "F-2026112615",
+        "date": "2027-01-02",
+        "objet": "OP 14",
+        "lieu": "Palais des congrés",
+        "datePrestation": "2026-11-26",
+        "tva": ""
+      },
       "societe": "FFB",
       "ville": "Deauville",
       "lieu": "Palais des congrés",
