@@ -1002,9 +1002,9 @@ return passe.then(function (contenuFinal) {
     "Amuico",
     "Impasse Fréderic Mistral",
     "Pérols, 34470",
-    "Téléphone : 06 60 50 21 51",
+    "06 60 50 21 51",
     "SIRET : 80845429200018",
-    "Mail : amuico34@gmail.com",
+    "osambain@gmail.com",
     "N° TVA Intracommunautaire : FR 11808454292"
   ];
 
@@ -1074,7 +1074,7 @@ return passe.then(function (contenuFinal) {
       }
     }
     enregistrerOps(ops);
-    imprimerDebours({ numero: numero, dateNote: dateNote, objet: objet, lieu: lieu, datePrestation: datePrest, ht: ht, tva: tva, client: lignesClient });
+    imprimerDebours({ numero: numero, dateNote: dateNote, objet: objet, lieu: lieu, ville: op.ville || "", datePrestation: datePrest, ht: ht, tva: tva, client: lignesClient });
   }
 
   function imprimerDebours(info) {
@@ -1084,7 +1084,8 @@ return passe.then(function (contenuFinal) {
       "* { box-sizing: border-box; }" +
       "body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; margin: 14mm; font-size: 13.5px; }" +
       ".entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }" +
-      ".emetteur { line-height: 1.55; }" +
+      ".emetteur { line-height: 1.55; border: 4px double #1e293b; padding: 8px 12px; }" +
+      ".note-numero { font-size: 16px; font-weight: bold; }" +
       ".note-titre { font-size: 17px; font-weight: bold; letter-spacing: 1px; margin-bottom: 6px; }" +
       ".titre-droite { text-align: right; line-height: 1.5; }" +
       ".bloc-objet { margin: 28px 0 20px; line-height: 1.6; }" +
@@ -1103,7 +1104,7 @@ return passe.then(function (contenuFinal) {
       '<div class="entete">' +
       '<div class="emetteur">' + lignesEmetteur + "</div>" +
       '<div class="titre-droite"><div class="note-titre">NOTE DE DEBOURS</div>' +
-      (info.numero ? "<div>" + escapeHtml(info.numero) + "</div>" : "") +
+      (info.numero ? '<div class="note-numero">' + escapeHtml(info.numero) + "</div>" : "") +
       "<div>" + escapeHtml(formatDateFr(info.dateNote)) + "</div></div>" +
       "</div>" +
       (info.client && info.client.length
@@ -1111,7 +1112,7 @@ return passe.then(function (contenuFinal) {
         : "") +
       '<div class="bloc-objet">' +
       (info.objet ? "<p><strong>Objet :</strong> " + escapeHtml(info.objet) + "</p>" : "") +
-      (info.lieu ? "<p><strong>Lieu :</strong> " + escapeHtml(info.lieu) + "</p>" : "") +
+      (info.lieu ? "<p><strong>Lieu :</strong> " + escapeHtml(info.lieu) + (info.ville ? ", " + escapeHtml(info.ville) : "") + "</p>" : "") +
       (info.datePrestation ? "<p><strong>Date :</strong> " + escapeHtml(formatDateFr(info.datePrestation)) + "</p>" : "") +
       "</div>" +
       "<table><thead><tr><th>DESCRIPTION</th><th class=\"montant\">FRAIS HT</th><th class=\"montant\">TVA</th><th class=\"montant\">FRAIS TTC</th></tr></thead><tbody>" +
