@@ -999,7 +999,6 @@ return passe.then(function (contenuFinal) {
 
   var DEBOURS_EMETTEUR = [
     "Olivier Sambain",
-    "Amuico",
     "Impasse Fréderic Mistral",
     "Pérols, 34470",
     "06 60 50 21 51",
@@ -1084,7 +1083,10 @@ return passe.then(function (contenuFinal) {
       "* { box-sizing: border-box; }" +
       "body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; margin: 14mm; font-size: 13.5px; }" +
       ".entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }" +
-      ".emetteur { line-height: 1.55; border: 4px double #1e293b; padding: 8px 12px; }" +
+      ".emetteur { line-height: 1.55; }" +
+      ".cadre-double { border: 1.5px solid #1e293b; padding: 3px; }" +
+      ".cadre-interieur { border: 3px solid #1e293b; padding: 7px 11px; }" +
+      ".cadre-label { font-size: 11px; color: #475569; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }" +
       ".note-numero { font-size: 16px; font-weight: bold; }" +
       ".note-titre { font-size: 17px; font-weight: bold; letter-spacing: 1px; margin-bottom: 6px; }" +
       ".titre-droite { text-align: right; line-height: 1.5; }" +
@@ -1102,13 +1104,19 @@ return passe.then(function (contenuFinal) {
       "@media print { @page { size: A4; margin: 0; } body { margin: 14mm; } }" +
       "</style></head><body>" +
       '<div class="entete">' +
-      '<div class="emetteur">' + lignesEmetteur + "</div>" +
+      '<div class="cadre-double"><div class="cadre-interieur emetteur">' +
+      '<div class="cadre-label">Envoyée par</div>' +
+      lignesEmetteur +
+      "</div></div>" +
       '<div class="titre-droite"><div class="note-titre">NOTE DE DEBOURS</div>' +
       (info.numero ? '<div class="note-numero">' + escapeHtml(info.numero) + "</div>" : "") +
       "<div>" + escapeHtml(formatDateFr(info.dateNote)) + "</div></div>" +
       "</div>" +
       (info.client && info.client.length
-        ? '<div class="bloc-client">' + info.client.map(function (l, i) { return (i === 0 ? '<div class="client-nom">' : '<div>') + escapeHtml(l) + "</div>"; }).join("") + "</div>"
+        ? '<div class="bloc-client cadre-double"><div class="cadre-interieur">' +
+          '<div class="cadre-label">À destination de</div>' +
+          info.client.map(function (l, i) { return (i === 0 ? '<div class="client-nom">' : '<div>') + escapeHtml(l) + "</div>"; }).join("") +
+          "</div></div>"
         : "") +
       '<div class="bloc-objet">' +
       (info.objet ? "<p><strong>Objet :</strong> " + escapeHtml(info.objet) + "</p>" : "") +
